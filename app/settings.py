@@ -29,7 +29,7 @@ class Settings(BaseSettings):
     session_secret: str
 
     # Database
-    database_url: str = "sqlite+aiosqlite:///./data/dart_bms.db"
+    database_url: str = "sqlite+aiosqlite:///./data/dart-bms.db"
     history_retention_days: int = 90
 
     # App

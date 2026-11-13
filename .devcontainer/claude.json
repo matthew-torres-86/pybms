@@ -1,0 +1,20 @@
+{
+    "model": "haiku",
+    "availableModels": [
+        "opus",
+        "sonnet",
+        "haiku"
+    ],
+    "env": {
+        "ANTHROPIC_API_KEY": "sk-************",
+        "ANTHROPIC_BASE_URL": "https://chat.dartmouth.edu/api",
+        "ANTHROPIC_DEFAULT_OPUS_MODEL": "CSTS.anthropic.claude-opus-4-6",
+        "ANTHROPIC_DEFAULT_SONNET_MODEL": "CSTS.anthropic.claude-sonnet-4-6",
+        "ANTHROPIC_DEFAULT_HAIKU_MODEL": "CSTS.anthropic.claude-haiku-4-5-20251001",
+        "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1",
+        "DISABLE_NON_ESSENTIAL_MODEL_CALLS": "1",
+        "API_TIMEOUT_MS": "3000000",
+        "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1"
+    }
+}

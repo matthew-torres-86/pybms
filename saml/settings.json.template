@@ -1,0 +1,27 @@
+{
+  "sp": {
+    "entityId": "{{ SAML_SP_ENTITY_ID }}",
+    "assertionConsumerService": {
+      "url": "{{ SAML_SP_BASE_URL }}/saml/acs",
+      "binding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
+    },
+    "singleLogoutService": {
+      "url": "{{ SAML_SP_BASE_URL }}/saml/sls",
+      "binding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+    },
+    "x509cert": "{{ SP_CERT }}",
+    "privateKey": "{{ SP_KEY }}"
+  },
+  "idp": {
+    "entityId": "{{ IDP_ENTITY_ID }}",
+    "singleSignOnService": {
+      "url": "{{ IDP_SSO_URL }}",
+      "binding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+    },
+    "singleLogoutService": {
+      "url": "{{ IDP_SLO_URL }}",
+      "binding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect"
+    },
+    "x509cert": "{{ IDP_CERT }}"
+  }
+}

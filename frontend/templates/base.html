@@ -22,7 +22,14 @@
         // Update UI based on auth status
         checkAuth().then(isAuthenticated => {
             const userMenu = document.querySelector('.user-menu');
+            const graphicsNav = document.getElementById('graphics-nav');
+            const loginNav = document.getElementById('login-nav');
+            
             if (isAuthenticated) {
+                // Show graphics nav in sidebar
+                if (graphicsNav) graphicsNav.style.display = '';
+                if (loginNav) loginNav.style.display = 'none';
+                
                 fetch('/api/auth/me')
                     .then(r => r.json())
                     .then(user => {
@@ -32,6 +39,10 @@
                             <button class="btn btn-sm" onclick="logout()">Logout</button>
                         `;
                     });
+            } else {
+                // Hide graphics nav, show login
+                if (graphicsNav) graphicsNav.style.display = 'none';
+                if (loginNav) loginNav.style.display = '';
             }
         });
         

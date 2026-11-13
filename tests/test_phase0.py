@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 from app.main import app
 from app.settings import get_settings
+from app.bacnet import BACnetManager, COVManager
 
 
 def test_app_created():
@@ -21,6 +22,8 @@ def test_health_endpoint():
     assert response.status_code == 200
     data = response.json()
     assert data["status"] == "ok"
+    assert "bacnet" in data
+    assert "db" in data
 
 
 def test_settings_loaded():

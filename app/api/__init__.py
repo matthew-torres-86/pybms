@@ -1,0 +1,14 @@
+"""FastAPI route handlers."""
+
+from fastapi import APIRouter
+
+from app.api.bacnet_routes import router as bacnet_router
+from app.api.auth_routes import router as auth_router
+from app.auth.saml import create_saml_router
+
+api_router = APIRouter()
+api_router.include_router(bacnet_router)
+api_router.include_router(auth_router)
+api_router.include_router(create_saml_router())
+
+__all__ = ["api_router"]

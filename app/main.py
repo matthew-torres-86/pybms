@@ -2,16 +2,19 @@
 FastAPI application factory.
 """
 
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse
 
+from app.api import api_router
+from app.bacnet import BACnetManager, COVManager
+from app.db.engine import init_db, dispose_db
 from app.settings import get_settings
 from config import get_logger
 
@@ -19,20 +22,48 @@ logger = get_logger(__name__)
 
 
 async def startup():
-    """Startup event - placeholder for future initialization."""
+    """Startup event - initialize database and BACnet."""
     logger.info("dart-bms startup")
+    await init_db()
 
 
 async def shutdown():
-    """Shutdown event - placeholder for cleanup."""
+    """Shutdown event - cleanup."""
     logger.info("dart-bms shutdown")
+    await dispose_db()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """FastAPI lifespan context manager."""
     await startup()
+
+    # Initialize BACnet manager
+    settings = get_settings()
+    bacnet_manager = BACnetManager(use_mock=settings.bacnet_mock)
+    cov_manager = COVManager()
+
+    try:
+        await bacnet_manager.start()
+    except Exception as e:
+        logger.error(f"Failed to start BACnet: {e}")
+
+    app.state.bacnet = bacnet_manager
+    app.state.cov = cov_manager
+
+    # Start COV dispatcher task
+    cov_task = asyncio.create_task(cov_manager.dispatch_loop())
+
     yield
+
+    # Cleanup
+    cov_task.cancel()
+    try:
+        await cov_task
+    except asyncio.CancelledError:
+        pass
+
+    await bacnet_manager.stop()
     await shutdown()
 
 
@@ -59,15 +90,23 @@ app.add_middleware(
     same_site="lax",
 )
 
+# Include API routers
+app.include_router(api_router)
+
 
 # Health check endpoint
 @app.get("/health", tags=["system"])
 async def health():
     """Health check endpoint for load balancers and monitoring."""
+    try:
+        bacnet_status = "connected" if app.state.bacnet.is_connected else "disconnected"
+    except AttributeError:
+        bacnet_status = "not_initialized"
+
     return {
         "status": "ok",
-        "bacnet": "not_initialized",
-        "db": "not_initialized",
+        "bacnet": bacnet_status,
+        "db": "ok",
         "version": "0.1.0",
     }
 

@@ -1,0 +1,381 @@
+<!-- Widget Rendering Templates -->
+
+<!-- Value Display Widget -->
+<template id="widget-value-display">
+    <div class="widget widget-value-display" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <div class="value-display-value">--</div>
+            <div class="value-display-unit">--</div>
+        </div>
+    </div>
+</template>
+
+<!-- Gauge Widget -->
+<template id="widget-gauge">
+    <div class="widget widget-gauge" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <svg class="gauge-svg" viewBox="0 0 200 120">
+                <defs>
+                    <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" style="stop-color:#2196F3;stop-opacity:1" />
+                        <stop offset="50%" style="stop-color:#4CAF50;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#FF9800;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <!-- Gauge background -->
+                <path d="M 30 100 A 70 70 0 0 1 170 100" stroke="#eee" stroke-width="10" fill="none"/>
+                <!-- Gauge progress -->
+                <path d="M 30 100 A 70 70 0 0 1 100 35" stroke="url(#gaugeGradient)" stroke-width="10" fill="none" class="gauge-progress"/>
+                <!-- Needle -->
+                <g class="gauge-needle">
+                    <line x1="100" y1="100" x2="100" y2="35" stroke="#333" stroke-width="2"/>
+                    <circle cx="100" cy="100" r="5" fill="#333"/>
+                </g>
+            </svg>
+            <div class="gauge-value">--</div>
+        </div>
+    </div>
+</template>
+
+<!-- Status Light Widget -->
+<template id="widget-status-light">
+    <div class="widget widget-status-light" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <div class="status-light"></div>
+            <div class="status-text">--</div>
+        </div>
+    </div>
+</template>
+
+<!-- Toggle Widget -->
+<template id="widget-toggle">
+    <div class="widget widget-toggle" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <label class="toggle-switch">
+                <input type="checkbox" class="toggle-input">
+                <span class="toggle-slider"></span>
+            </label>
+            <div class="toggle-text">--</div>
+        </div>
+    </div>
+</template>
+
+<!-- Slider Widget -->
+<template id="widget-slider">
+    <div class="widget widget-slider" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <input type="range" class="slider-input" min="0" max="100" value="50">
+            <div class="slider-value">--</div>
+        </div>
+    </div>
+</template>
+
+<!-- Setpoint Widget -->
+<template id="widget-setpoint">
+    <div class="widget widget-setpoint" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <div class="setpoint-display">--</div>
+            <div class="setpoint-controls">
+                <button class="btn-setpoint" data-action="minus">−</button>
+                <input type="number" class="setpoint-input" min="0" max="100" value="50">
+                <button class="btn-setpoint" data-action="plus">+</button>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Chart Widget -->
+<template id="widget-chart">
+    <div class="widget widget-chart" data-widget-id="">
+        <div class="widget-header">
+            <h3 class="widget-title">--</h3>
+        </div>
+        <div class="widget-body">
+            <svg class="chart-svg" viewBox="0 0 300 150">
+                <g class="chart-grid"></g>
+                <polyline class="chart-line" points=""></polyline>
+                <polyline class="chart-fill" points=""></polyline>
+            </svg>
+        </div>
+    </div>
+</template>
+
+<style>
+    /* Widget Base Styles */
+    .widget {
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+    }
+    
+    .widget:hover {
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    .widget.editing {
+        border: 2px solid #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .widget-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 0.75rem;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    
+    .widget-title {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .widget-body {
+        flex: 1;
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    /* Value Display */
+    .value-display-value {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #667eea;
+    }
+    
+    .value-display-unit {
+        font-size: 0.9rem;
+        color: #999;
+    }
+    
+    /* Gauge */
+    .gauge-svg {
+        width: 100%;
+        height: 100%;
+        max-width: 150px;
+        max-height: 100px;
+    }
+    
+    .gauge-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #333;
+    }
+    
+    /* Status Light */
+    .status-light {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #ccc;
+        margin-bottom: 0.5rem;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+    
+    .status-light.on {
+        background: #4CAF50;
+        box-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+    }
+    
+    .status-light.blinking {
+        animation: blink 0.5s infinite;
+    }
+    
+    @keyframes blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+    
+    .status-text {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    /* Toggle Switch */
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 60px;
+        height: 34px;
+        cursor: pointer;
+    }
+    
+    .toggle-input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.3s;
+        border-radius: 34px;
+    }
+    
+    .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 26px;
+        width: 26px;
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        transition: 0.3s;
+        border-radius: 50%;
+    }
+    
+    .toggle-input:checked + .toggle-slider {
+        background-color: #4CAF50;
+    }
+    
+    .toggle-input:checked + .toggle-slider:before {
+        transform: translateX(26px);
+    }
+    
+    .toggle-text {
+        font-weight: 600;
+        color: #333;
+        margin-top: 0.5rem;
+    }
+    
+    /* Slider */
+    .slider-input {
+        width: 90%;
+        height: 8px;
+        border-radius: 5px;
+        background: #ddd;
+        outline: none;
+        -webkit-appearance: none;
+    }
+    
+    .slider-input::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .slider-input::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #667eea;
+        cursor: pointer;
+        border: none;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .slider-value {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #667eea;
+    }
+    
+    /* Setpoint */
+    .setpoint-display {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+    }
+    
+    .setpoint-controls {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+    }
+    
+    .btn-setpoint {
+        width: 30px;
+        height: 30px;
+        border: none;
+        background: #667eea;
+        color: white;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-setpoint:hover {
+        background: #5568d3;
+        transform: scale(1.05);
+    }
+    
+    .setpoint-input {
+        width: 60px;
+        height: 30px;
+        padding: 0.25rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        text-align: center;
+        font-weight: 600;
+    }
+    
+    /* Chart */
+    .chart-svg {
+        width: 100%;
+        height: 100%;
+    }
+    
+    .chart-line {
+        fill: none;
+        stroke: #667eea;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    
+    .chart-fill {
+        fill: rgba(102, 126, 234, 0.1);
+    }
+    
+    .chart-grid line {
+        stroke: #f0f0f0;
+        stroke-width: 1;
+    }
+</style>

@@ -22,12 +22,14 @@
         // Update UI based on auth status
         checkAuth().then(isAuthenticated => {
             const userMenu = document.querySelector('.user-menu');
-            const graphicsNav = document.getElementById('graphics-nav');
+            const graphicsEditorNav = document.getElementById('graphics-editor-nav');
+            const graphicsViewerNav = document.getElementById('graphics-viewer-nav');
             const loginNav = document.getElementById('login-nav');
             
             if (isAuthenticated) {
-                // Show graphics nav in sidebar
-                if (graphicsNav) graphicsNav.style.display = '';
+                // Show graphics navs in sidebar
+                if (graphicsEditorNav) graphicsEditorNav.style.display = '';
+                if (graphicsViewerNav) graphicsViewerNav.style.display = '';
                 if (loginNav) loginNav.style.display = 'none';
                 
                 fetch('/api/auth/me')
@@ -40,8 +42,9 @@
                         `;
                     });
             } else {
-                // Hide graphics nav, show login
-                if (graphicsNav) graphicsNav.style.display = 'none';
+                // Hide graphics navs, show login
+                if (graphicsEditorNav) graphicsEditorNav.style.display = 'none';
+                if (graphicsViewerNav) graphicsViewerNav.style.display = 'none';
                 if (loginNav) loginNav.style.display = '';
             }
         });
@@ -71,7 +74,8 @@
         <aside class="sidebar">
             <ul class="nav-list">
                 <li><a href="/">Home</a></li>
-                <li id="graphics-nav" style="display:none;"><a href="/graphics">Graphics</a></li>
+                <li id="graphics-editor-nav" style="display:none;"><a href="/graphics">My Graphics</a></li>
+                <li id="graphics-viewer-nav" style="display:none;"><a href="/graphics/published">Published</a></li>
                 <li id="login-nav"><a href="/login">Login</a></li>
             </ul>
         </aside>

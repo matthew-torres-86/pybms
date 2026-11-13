@@ -35,13 +35,33 @@ def register_page_routes(app: FastAPI, templates: Jinja2Templates):
         return template.render(request=request, user=user)
     
     
+    @app.get("/graphics/published", tags=["pages"], response_class=HTMLResponse)
+    async def published_graphics_page(
+        request: Request,
+        user: User = Depends(get_current_user),
+    ):
+        """View all published graphics. Requires authentication."""
+        template = templates.get_template("graphics/published.html")
+        return template.render(request=request, user=user)
+
     @app.get("/graphics/{graphic_id}", tags=["pages"], response_class=HTMLResponse)
     async def view_graphic_page(
         graphic_id: int,
         request: Request,
         user: User = Depends(get_current_user),
     ):
-        """View/edit graphic page. Requires authentication."""
+        """View graphic page with widgets and real-time data. Requires authentication."""
+        template = templates.get_template("graphics/viewer.html")
+        return template.render(request=request, user=user, graphic_id=graphic_id)
+    
+    
+    @app.get("/graphics/edit/{graphic_id}", tags=["pages"], response_class=HTMLResponse)
+    async def edit_graphic_page(
+        graphic_id: int,
+        request: Request,
+        user: User = Depends(get_current_user),
+    ):
+        """Edit graphic page. Requires authentication."""
         template = templates.get_template("graphics/editor.html")
         return template.render(request=request, user=user, graphic_id=graphic_id)
     
@@ -52,7 +72,7 @@ def register_page_routes(app: FastAPI, templates: Jinja2Templates):
         request: Request,
     ):
         """View published graphic by slug (public)."""
-        template = templates.get_template("graphics/viewer.html")
+        template = templates.get_template("graphics/view-by-slug.html")
         return template.render(request=request, slug=slug)
     
     
@@ -64,6 +84,7 @@ def register_page_routes(app: FastAPI, templates: Jinja2Templates):
         """Devices page. Requires authentication."""
         template = templates.get_template("devices.html")
         return template.render(request=request, user=user)
+    
     
     
     @app.get("/live-demo", tags=["pages"], response_class=HTMLResponse)

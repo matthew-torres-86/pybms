@@ -16,17 +16,38 @@
         background: white;
         border-bottom: 1px solid #eee;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
     
-    .viewer-header h1 {
+    .header-info h1 {
         margin: 0 0 0.5rem 0;
         font-size: 1.5rem;
     }
     
-    .viewer-header p {
+    .header-info p {
         margin: 0;
         color: #666;
         font-size: 0.95rem;
+    }
+    
+    .connection-status {
+        text-align: right;
+        font-size: 0.9rem;
+    }
+    
+    .status-dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ccc;
+        margin-right: 0.5rem;
+    }
+    
+    .status-dot.connected {
+        background: #4CAF50;
     }
     
     .viewer-body {
@@ -37,15 +58,61 @@
         justify-content: center;
         padding: 2rem;
         background: #fafafa;
+        position: relative;
     }
     
-    .svg-viewer {
+    .graphic-canvas {
         background: white;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
         max-width: 100%;
         max-height: 100%;
         overflow: auto;
+        width: 800px;
+        height: 600px;
+    }
+    
+    .graphic-canvas svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+    
+    .svg-background {
+        width: 100%;
+        height: 100%;
+    }
+    
+    .widgets-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: auto;
+    }
+    
+    .widget-instance {
+        position: absolute;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 0.75rem;
+        font-size: 0.85rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .widget-title {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    
+    .widget-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #667eea;
     }
     
     .loading {
@@ -56,12 +123,18 @@
 
 <div class="viewer-container">
     <div class="viewer-header">
-        <h1 id="graphic-title">Loading...</h1>
-        <p id="graphic-description"></p>
+        <div class="header-info">
+            <h1 id="graphic-title">Loading...</h1>
+            <p id="graphic-description"></p>
+        </div>
+        <div class="connection-status">
+            <span class="status-dot" id="connection-indicator"></span>
+            <span id="connection-text">Connecting...</span>
+        </div>
     </div>
     
     <div class="viewer-body">
-        <div id="svg-viewer" class="svg-viewer">
+        <div id="graphic-canvas" class="graphic-canvas">
             <div class="loading">
                 <p>Loading graphic...</p>
             </div>
@@ -69,12 +142,18 @@
     </div>
 </div>
 
+<!-- Widget Templates -->
+{% include "graphics/widgets.html" %}
+
 <script>
-const slug = '{{ slug }}';
+const graphicId = {{ graphic_id }};
+let ws = null;
+let widgets = new Map();
+let dataCache = new Map();
 
 async function loadGraphic() {
     try {
-        const response = await fetch(`/api/graphics/by-slug/${slug}`);
+        const response = await fetch(`/api/graphics/${graphicId}`);
         if (!response.ok) {
             throw new Error('Graphic not found');
         }
@@ -85,23 +164,179 @@ async function loadGraphic() {
         document.getElementById('graphic-title').textContent = graphic.name;
         document.getElementById('graphic-description').textContent = graphic.description || '';
         
-        // Display SVG
-        const viewer = document.getElementById('svg-viewer');
+        // Create canvas
+        const canvas = document.getElementById('graphic-canvas');
+        canvas.innerHTML = '';
+        canvas.style.position = 'relative';
+        
+        // Add SVG background if present
         if (graphic.svg_background && graphic.svg_background !== '<svg></svg>') {
-            viewer.innerHTML = graphic.svg_background;
+            const svgContainer = document.createElement('div');
+            svgContainer.className = 'svg-background';
+            svgContainer.style.position = 'absolute';
+            svgContainer.style.top = '0';
+            svgContainer.style.left = '0';
+            svgContainer.style.width = '100%';
+            svgContainer.style.height = '100%';
+            svgContainer.style.zIndex = '1';
+            svgContainer.innerHTML = graphic.svg_background;
+            canvas.appendChild(svgContainer);
         } else {
-            viewer.innerHTML = '<div class="loading"><p>This graphic has no content</p></div>';
+            // Minimal background
+            const bg = document.createElement('div');
+            bg.style.position = 'absolute';
+            bg.style.top = '0';
+            bg.style.left = '0';
+            bg.style.width = '100%';
+            bg.style.height = '100%';
+            bg.style.background = '#f9f9f9';
+            bg.style.zIndex = '1';
+            canvas.appendChild(bg);
         }
+        
+        // Add widgets overlay on top
+        const overlay = document.createElement('div');
+        overlay.className = 'widgets-overlay';
+        overlay.style.position = 'absolute';
+        overlay.style.top = '0';
+        overlay.style.left = '0';
+        overlay.style.width = '100%';
+        overlay.style.height = '100%';
+        overlay.style.zIndex = '2';
+        canvas.appendChild(overlay);
+        
+        // Render widgets
+        if (graphic.widgets && Array.isArray(graphic.widgets)) {
+            graphic.widgets.forEach(widgetConfig => {
+                const widget = createWidgetElement(widgetConfig);
+                overlay.appendChild(widget);
+                widgets.set(widgetConfig.id, {config: widgetConfig, element: widget});
+                
+                // Subscribe to point updates if bound
+                if (widgetConfig.point_binding) {
+                    if (!dataCache.has(widgetConfig.point_binding.point_id)) {
+                        dataCache.set(widgetConfig.point_binding.point_id, null);
+                    }
+                }
+            });
+        }
+        
+        // Connect WebSocket for real-time updates
+        connectWebSocket();
+        
     } catch (error) {
         console.error('Error loading graphic:', error);
-        document.getElementById('svg-viewer').innerHTML = `
+        document.getElementById('graphic-canvas').innerHTML = `
             <div class="loading">
-                <p>Failed to load graphic: ${error.message}</p>
+                <p>Error: ${error.message}</p>
             </div>
         `;
     }
 }
 
+function createWidgetElement(config) {
+    const div = document.createElement('div');
+    div.className = 'widget-instance';
+    div.id = `widget-${config.id}`;
+    div.style.left = config.x + 'px';
+    div.style.top = config.y + 'px';
+    div.style.width = config.width + 'px';
+    div.style.height = config.height + 'px';
+    
+    let content = `<div class="widget-title">${config.title}</div>`;
+    
+    if (config.point_binding) {
+        content += `<div class="widget-value" id="value-${config.id}">--</div>`;
+    } else {
+        content += `<div class="widget-value">${config.type}</div>`;
+    }
+    
+    div.innerHTML = content;
+    return div;
+}
+
+function connectWebSocket() {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = `${protocol}//${window.location.host}/api/bacnet/ws/graphics/${graphicId}`;
+    
+    try {
+        ws = new WebSocket(url);
+        
+        ws.onopen = () => {
+            console.log('WebSocket connected');
+            updateConnectionStatus(true);
+            
+            // Subscribe to all bound points
+            widgets.forEach(w => {
+                if (w.config.point_binding) {
+                    ws.send(JSON.stringify({
+                        type: 'subscribe',
+                        point_id: w.config.point_binding.point_id
+                    }));
+                }
+            });
+        };
+        
+        ws.onmessage = (event) => {
+            try {
+                const message = JSON.parse(event.data);
+                if (message.type === 'point_update') {
+                    updateWidgetValue(message.point_id, message.value);
+                }
+            } catch (e) {
+                console.error('Error parsing message:', e);
+            }
+        };
+        
+        ws.onerror = (error) => {
+            console.error('WebSocket error:', error);
+            updateConnectionStatus(false);
+        };
+        
+        ws.onclose = () => {
+            console.log('WebSocket disconnected');
+            updateConnectionStatus(false);
+            // Try to reconnect after 3 seconds
+            setTimeout(connectWebSocket, 3000);
+        };
+    } catch (error) {
+        console.warn('WebSocket connection failed:', error);
+        updateConnectionStatus(false);
+    }
+}
+
+function updateWidgetValue(pointId, value) {
+    // Update all widgets bound to this point
+    widgets.forEach((w, widgetId) => {
+        if (w.config.point_binding && w.config.point_binding.point_id === pointId) {
+            const valueEl = document.getElementById(`value-${widgetId}`);
+            if (valueEl) {
+                // Format value based on widget type
+                let displayValue = value;
+                if (typeof value === 'number') {
+                    displayValue = value.toFixed(1);
+                } else if (typeof value === 'boolean') {
+                    displayValue = value ? 'ON' : 'OFF';
+                }
+                valueEl.textContent = displayValue;
+            }
+        }
+    });
+}
+
+function updateConnectionStatus(connected) {
+    const indicator = document.getElementById('connection-indicator');
+    const text = document.getElementById('connection-text');
+    if (connected) {
+        indicator.classList.add('connected');
+        text.textContent = 'Connected';
+    } else {
+        indicator.classList.remove('connected');
+        text.textContent = 'Disconnected';
+    }
+}
+
+// Load graphic on page load
 loadGraphic();
 </script>
 

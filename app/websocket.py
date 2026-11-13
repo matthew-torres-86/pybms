@@ -58,7 +58,7 @@ class GraphicsWebSocketManager:
                 self.active_connections[graphic_id][websocket].discard(point_id)
 
     async def broadcast_point_update(self, graphic_id: int, point_id: str, value: float | bool | str, timestamp: datetime = None):
-        """Broadcast a point value update to all subscribed clients on a graphic."""
+        """Broadcast a point value update to all subscribed clients on a graphic or all graphics if graphic_id=0."""
         if not timestamp:
             timestamp = datetime.utcnow()
         
@@ -71,17 +71,29 @@ class GraphicsWebSocketManager:
         
         disconnected = []
         async with self.lock:
-            if graphic_id not in self.active_connections:
-                return
-            
-            for websocket, subscriptions in self.active_connections[graphic_id].items():
-                # Only send if client subscribed to this point
-                if point_id in subscriptions:
-                    try:
-                        await websocket.send_json(message)
-                    except Exception as e:
-                        logger.warning(f"Failed to send to client: {e}")
-                        disconnected.append((websocket, graphic_id))
+            if graphic_id == 0:
+                # Broadcast to all graphics
+                for gid, connections in self.active_connections.items():
+                    for websocket, subscriptions in connections.items():
+                        if point_id in subscriptions:
+                            try:
+                                await websocket.send_json(message)
+                            except Exception as e:
+                                logger.warning(f"Failed to send to client: {e}")
+                                disconnected.append((websocket, gid))
+            else:
+                # Broadcast to specific graphic
+                if graphic_id not in self.active_connections:
+                    return
+                
+                for websocket, subscriptions in self.active_connections[graphic_id].items():
+                    # Only send if client subscribed to this point
+                    if point_id in subscriptions:
+                        try:
+                            await websocket.send_json(message)
+                        except Exception as e:
+                            logger.warning(f"Failed to send to client: {e}")
+                            disconnected.append((websocket, graphic_id))
         
         # Clean up disconnected clients
         for ws, gid in disconnected:

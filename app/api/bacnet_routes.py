@@ -319,6 +319,7 @@ async def get_database_devices(
     # Convert to DeviceInfo model
     devices = [
         DeviceInfo(
+            db_id=d.id,
             address=d.address,
             device_id=d.device_id,
             name=d.name,

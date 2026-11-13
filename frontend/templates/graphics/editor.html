@@ -356,7 +356,8 @@ async function initEditor() {
             pointSelect.innerHTML = '<option value="">Select Point...</option>';
             
             if (selectedDevice) {
-                const deviceId = devices.find(d => d.address === selectedDevice)?.id;
+                const device = devices.find(d => d.address === selectedDevice);
+                const deviceId = device?.db_id;
                 if (deviceId) {
                     const pointsResponse = await fetch(`/api/bacnet/database/devices/${deviceId}/points`);
                     const pointsData = await pointsResponse.json();

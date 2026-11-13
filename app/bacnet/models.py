@@ -49,6 +49,7 @@ class PointValue(BaseModel):
 class DeviceInfo(BaseModel):
     """BACnet device information."""
 
+    db_id: Optional[int] = Field(None, description="Database primary key")
     address: str = Field(..., description="BACnet IP address")
     device_id: int = Field(..., description="BACnet Device Instance number")
     name: Optional[str] = Field(None, description="Device name")

@@ -14,6 +14,7 @@ from starlette.responses import HTMLResponse
 
 from app.api import api_router
 from app.bacnet import BACnetManager, COVManager
+from app.data_simulator import data_simulator
 from app.db.engine import init_db, dispose_db
 from app.pages import register_page_routes
 from app.settings import get_settings
@@ -54,16 +55,27 @@ async def lifespan(app: FastAPI):
 
     # Start COV dispatcher task
     cov_task = asyncio.create_task(cov_manager.dispatch_loop())
+    
+    # Start data simulator for testing
+    simulator_task = asyncio.create_task(data_simulator.start_simulation())
 
     yield
 
     # Cleanup
     cov_task.cancel()
+    simulator_task.cancel()
+    
     try:
         await cov_task
     except asyncio.CancelledError:
         pass
-
+    
+    try:
+        await simulator_task
+    except asyncio.CancelledError:
+        pass
+    
+    await data_simulator.stop_simulation()
     await bacnet_manager.stop()
     await shutdown()
 

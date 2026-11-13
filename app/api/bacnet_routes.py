@@ -5,7 +5,7 @@ BACnet REST API routes with role-based access control.
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
@@ -378,3 +378,72 @@ async def get_device_points(
             for p in points
         ]
     }
+
+
+@router.websocket("/ws/graphics/{graphic_id}")
+async def websocket_graphics(websocket: WebSocket, graphic_id: int):
+    """WebSocket endpoint for real-time graphics data binding.
+    
+    Clients subscribe to specific BACnet points and receive updates in real-time.
+    
+    Message format (from client):
+    {
+        "type": "subscribe",
+        "point_id": "192.168.1.10:analogInput:1"
+    }
+    
+    or
+    
+    {
+        "type": "unsubscribe",
+        "point_id": "192.168.1.10:analogInput:1"
+    }
+    
+    Server broadcasts:
+    {
+        "type": "point_update",
+        "point_id": "192.168.1.10:analogInput:1",
+        "value": 72.5,
+        "timestamp": "2026-11-13T04:45:00.000000"
+    }
+    """
+    from app.websocket import ws_manager
+    
+    try:
+        await ws_manager.connect(websocket, graphic_id)
+        
+        while True:
+            data = await websocket.receive_json()
+            
+            if data.get("type") == "subscribe":
+                point_id = data.get("point_id")
+                if point_id:
+                    await ws_manager.subscribe_point(websocket, graphic_id, point_id)
+                    
+                    # Send confirmation
+                    await websocket.send_json({
+                        "type": "subscribed",
+                        "point_id": point_id,
+                    })
+            
+            elif data.get("type") == "unsubscribe":
+                point_id = data.get("point_id")
+                if point_id:
+                    await ws_manager.unsubscribe_point(websocket, graphic_id, point_id)
+                    
+                    # Send confirmation
+                    await websocket.send_json({
+                        "type": "unsubscribed",
+                        "point_id": point_id,
+                    })
+            
+            elif data.get("type") == "ping":
+                # Respond to keep-alive pings
+                await websocket.send_json({"type": "pong"})
+    
+    except WebSocketDisconnect:
+        await ws_manager.disconnect(websocket, graphic_id)
+        logger.info(f"WebSocket disconnected from graphic {graphic_id}")
+    except Exception as e:
+        logger.error(f"WebSocket error on graphic {graphic_id}: {e}")
+        await ws_manager.disconnect(websocket, graphic_id)

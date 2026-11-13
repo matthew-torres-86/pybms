@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}Live Graphics Demo - dart-bms{% endblock %}
+
+{% block content %}
+<style>
+    .demo-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .demo-header {
+        margin-bottom: 2rem;
+    }
+    
+    .demo-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+    }
+    
+    .demo-header p {
+        margin: 0;
+        color: #666;
+    }
+    
+    .demo-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .widget {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .widget-title {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #666;
+        margin-bottom: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .widget-value {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 0.5rem;
+    }
+    
+    .widget-unit {
+        font-size: 0.9rem;
+        color: #999;
+    }
+    
+    .widget-status {
+        font-size: 0.8rem;
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid #eee;
+    }
+    
+    .status-connected {
+        color: #2e7d32;
+    }
+    
+    .status-updating {
+        color: #1976d2;
+    }
+    
+    .controls {
+        background: #f5f5f5;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+    }
+    
+    .controls h3 {
+        margin: 0 0 1rem 0;
+        font-size: 1rem;
+    }
+    
+    .control-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-control {
+        padding: 0.5rem 1rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    
+    .btn-control:hover {
+        background: #5568d3;
+    }
+    
+    .btn-control.active {
+        background: #2e7d32;
+    }
+    
+    .connection-info {
+        display: flex;
+        gap: 2rem;
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .info-item {
+        flex: 1;
+    }
+    
+    .info-label {
+        font-size: 0.85rem;
+        color: #666;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+    
+    .info-value {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: #333;
+    }
+</style>
+
+<div class="demo-container">
+    <div class="demo-header">
+        <h1>📊 Live Graphics Demo</h1>
+        <p>Real-time BACnet point data binding via WebSocket</p>
+    </div>
+    
+    <div class="connection-info">
+        <div class="info-item">
+            <div class="info-label">Connection Status</div>
+            <div class="info-value" id="connection-status">● Connecting...</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Updates Received</div>
+            <div class="info-value" id="update-count">0</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Subscribed Points</div>
+            <div class="info-value" id="subscribed-count">0</div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <h3>Demo Controls</h3>
+        <div class="control-group">
+            <button class="btn-control active" onclick="subscribeAll()">Subscribe All</button>
+            <button class="btn-control" onclick="unsubscribeAll()">Unsubscribe All</button>
+            <button class="btn-control" onclick="clearUpdates()">Clear</button>
+        </div>
+    </div>
+    
+    <div class="demo-grid" id="widgets-container">
+        <!-- Widgets will be generated here -->
+    </div>
+</div>
+
+<script>
+let ws = null;
+let updateCount = 0;
+let subscribedPoints = new Set();
+const pointWidgets = new Map(); // point_id -> widget data
+let allPoints = [];
+
+async function initDemo() {
+    try {
+        // Get all points from API
+        const response = await fetch('/api/bacnet/database/devices');
+        const devices = await response.json();
+        
+        if (devices.length === 0) {
+            document.getElementById('widgets-container').innerHTML = '<p>No devices found. Run seed script first.</p>';
+            return;
+        }
+        
+        // Load points for each device
+        for (const device of devices) {
+            // Get device ID from the API response
+            const pointsResponse = await fetch(`/api/bacnet/database/devices/1/points`);
+            if (!pointsResponse.ok) continue;
+            
+            const pointsData = await pointsResponse.json();
+            if (pointsData.points) {
+                allPoints.push(...pointsData.points);
+            }
+        }
+        
+        // Fetch all devices with their IDs
+        const devicesWithIds = await Promise.all(
+            devices.map(async (device, idx) => {
+                const response = await fetch(`/api/bacnet/database/devices/${idx + 1}/points`);
+                if (response.ok) {
+                    const data = await response.json();
+                    return { device, points: data.points || [] };
+                }
+                return { device, points: [] };
+            })
+        );
+        
+        // Flatten points
+        allPoints = [];
+        devicesWithIds.forEach(d => {
+            allPoints.push(...d.points);
+        });
+        
+        // Create widgets
+        createWidgets();
+        
+        // Connect WebSocket
+        connectWebSocket();
+    } catch (error) {
+        console.error('Error initializing demo:', error);
+        document.getElementById('widgets-container').innerHTML = `<p>Error: ${error.message}</p>`;
+    }
+}
+
+function createWidgets() {
+    const container = document.getElementById('widgets-container');
+    container.innerHTML = '';
+    
+    allPoints.slice(0, 12).forEach(point => {  // Limit to 12 widgets
+        const widget = document.createElement('div');
+        widget.className = 'widget';
+        widget.id = `widget-${point.point_id}`;
+        widget.innerHTML = `
+            <div class="widget-title">${point.name}</div>
+            <div class="widget-value" id="value-${point.point_id}">--</div>
+            <div class="widget-unit">${point.units}</div>
+            <div class="widget-status">
+                <small id="status-${point.point_id}">Waiting for data...</small>
+            </div>
+        `;
+        container.appendChild(widget);
+        
+        pointWidgets.set(point.point_id, {
+            element: widget,
+            valueEl: document.getElementById(`value-${point.point_id}`),
+            statusEl: document.getElementById(`status-${point.point_id}`),
+            pointName: point.name,
+            units: point.units,
+        });
+    });
+}
+
+function connectWebSocket() {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = `${protocol}//${window.location.host}/api/bacnet/ws/graphics/0`;
+    
+    ws = new WebSocket(url);
+    
+    ws.onopen = () => {
+        console.log('WebSocket connected');
+        document.getElementById('connection-status').textContent = '🟢 Connected';
+        document.getElementById('connection-status').style.color = '#2e7d32';
+    };
+    
+    ws.onmessage = (event) => {
+        const message = JSON.parse(event.data);
+        
+        if (message.type === 'point_update') {
+            updateCount++;
+            document.getElementById('update-count').textContent = updateCount;
+            
+            const widget = pointWidgets.get(message.point_id);
+            if (widget) {
+                // Update value with animation
+                widget.valueEl.textContent = typeof message.value === 'boolean' 
+                    ? (message.value ? 'ON' : 'OFF')
+                    : message.value;
+                
+                // Flash animation
+                widget.element.style.background = '#fff3cd';
+                setTimeout(() => {
+                    widget.element.style.background = 'white';
+                }, 200);
+                
+                // Update status
+                const time = new Date(message.timestamp).toLocaleTimeString();
+                widget.statusEl.textContent = `✓ Updated at ${time}`;
+                widget.statusEl.className = 'status-connected';
+            }
+        } else if (message.type === 'subscribed') {
+            subscribedPoints.add(message.point_id);
+            updateSubscribedCount();
+        } else if (message.type === 'unsubscribed') {
+            subscribedPoints.delete(message.point_id);
+            updateSubscribedCount();
+        }
+    };
+    
+    ws.onerror = (error) => {
+        console.error('WebSocket error:', error);
+        document.getElementById('connection-status').textContent = '🔴 Error';
+        document.getElementById('connection-status').style.color = '#c62828';
+    };
+    
+    ws.onclose = () => {
+        console.log('WebSocket disconnected');
+        document.getElementById('connection-status').textContent = '● Disconnected';
+        document.getElementById('connection-status').style.color = '#999';
+    };
+}
+
+function subscribeAll() {
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert('WebSocket not connected');
+        return;
+    }
+    
+    allPoints.slice(0, 12).forEach(point => {
+        ws.send(JSON.stringify({
+            type: 'subscribe',
+            point_id: point.point_id,
+        }));
+    });
+    
+    document.querySelectorAll('.btn-control').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+}
+
+function unsubscribeAll() {
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        alert('WebSocket not connected');
+        return;
+    }
+    
+    allPoints.slice(0, 12).forEach(point => {
+        ws.send(JSON.stringify({
+            type: 'unsubscribe',
+            point_id: point.point_id,
+        }));
+    });
+    
+    subscribedPoints.clear();
+    updateSubscribedCount();
+}
+
+function updateSubscribedCount() {
+    document.getElementById('subscribed-count').textContent = subscribedPoints.size;
+}
+
+function clearUpdates() {
+    updateCount = 0;
+    document.getElementById('update-count').textContent = '0';
+}
+
+// Keep-alive ping every 30 seconds
+setInterval(() => {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'ping' }));
+    }
+}, 30000);
+
+// Initialize on page load
+initDemo();
+</script>
+
+{% endblock %}

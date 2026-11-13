@@ -64,6 +64,16 @@ def register_page_routes(app: FastAPI, templates: Jinja2Templates):
         """Devices page. Requires authentication."""
         template = templates.get_template("devices.html")
         return template.render(request=request, user=user)
+    
+    
+    @app.get("/live-demo", tags=["pages"], response_class=HTMLResponse)
+    async def live_demo_page(
+        request: Request,
+        user: User = Depends(get_current_user),
+    ):
+        """Live graphics demo page with real-time data binding."""
+        template = templates.get_template("graphics/live-demo.html")
+        return template.render(request=request, user=user)
 
 
 __all__ = ["register_page_routes"]

@@ -45,7 +45,7 @@ class GraphicUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=255)
     description: Optional[str] = None
     svg_background: Optional[str] = None
-    widgets: Optional[list[Widget]] = None
+    widgets: Optional[list[Dict[str, Any]]] = None
 
 
 class GraphicResponse(BaseModel):

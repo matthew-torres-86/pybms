@@ -162,10 +162,20 @@ async def update_graphic_endpoint(
     if graphic.created_by != user.id and user.role != "admin":
         raise HTTPException(status_code=403, detail="Only owner or admin can update")
     
-    # Convert widgets if provided
+    # Convert widgets if provided - serialize to JSON
     widgets_json = None
     if req.widgets is not None:
-        widgets_json = json.dumps([w.model_dump() for w in req.widgets])
+        widgets_json = json.dumps(req.widgets)
+    widgets_json = None
+    if req.widgets is not None:
+        # Handle both list of dicts and Pydantic models
+        if isinstance(req.widgets, list):
+            if len(req.widgets) > 0 and hasattr(req.widgets[0], 'model_dump'):
+                widgets_json = json.dumps([w.model_dump() for w in req.widgets])
+            else:
+                widgets_json = json.dumps(req.widgets)
+        else:
+            widgets_json = json.dumps(req.widgets)
     
     graphic = await update_graphic(
         db,

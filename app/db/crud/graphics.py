@@ -3,6 +3,7 @@ Graphics CRUD operations.
 """
 
 import re
+import json
 from typing import Optional
 
 from sqlalchemy import select
@@ -98,7 +99,11 @@ async def update_graphic(
     if svg_background is not None:
         graphic.svg_background = svg_background
     if widgets is not None:
-        graphic.widgets = widgets
+        # Serialize widgets to JSON if it's a list/dict
+        if isinstance(widgets, str):
+            graphic.widgets = widgets
+        else:
+            graphic.widgets = json.dumps(widgets)
     if is_published is not None:
         graphic.is_published = is_published
     if updated_by is not None:

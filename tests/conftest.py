@@ -87,3 +87,28 @@ async def authed_client(async_session: AsyncSession, client: AsyncClient):
     assert response.status_code == 200, f"Login failed: {response.json()}"
     
     return client, user
+
+
+@pytest.fixture
+async def admin_session(async_session: AsyncSession, client: AsyncClient):
+    """Create an admin user and return session cookies."""
+    # Create an admin user
+    admin = await create_user(
+        async_session,
+        username="admin_user",
+        email="admin@example.com",
+        display_name="Admin User",
+        password_hash=hash_password("admin_password"),
+        role="admin",
+        is_saml_user=False,
+    )
+    await async_session.commit()
+    
+    # Login to get session
+    response = await client.post(
+        "/api/auth/login",
+        json={"username": "admin_user", "password": "admin_password"},
+    )
+    assert response.status_code == 200, f"Admin login failed: {response.json()}"
+    
+    return response.cookies

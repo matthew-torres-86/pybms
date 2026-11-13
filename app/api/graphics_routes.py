@@ -1,4 +1,6 @@
-"""Graphics REST API routes."""
+"""
+Graphics REST API routes with comprehensive validation.
+"""
 
 import json
 from typing import Optional
@@ -24,6 +26,7 @@ from app.graphics.models import (
     GraphicUpdate,
     GraphicResponse,
     GraphicListResponse,
+    GraphicStore,
 )
 
 router = APIRouter(prefix="/api/graphics", tags=["graphics"])
@@ -65,7 +68,7 @@ async def create_new_graphic(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new graphic. Requires authentication."""
-    # Convert widgets to JSON
+    # Serialize widgets to JSON
     widgets_json = json.dumps([w.model_dump() for w in req.widgets])
     
     graphic = await create_graphic(
@@ -78,8 +81,22 @@ async def create_new_graphic(
     )
     
     # Parse widgets back for response
-    graphic.widgets = json.loads(graphic.widgets)
-    return graphic
+    store = GraphicStore(widgets_json=graphic.widgets)
+    graphic.widgets_parsed = store.to_widgets()
+    
+    return GraphicResponse(
+        id=graphic.id,
+        name=graphic.name,
+        slug=graphic.slug,
+        description=graphic.description,
+        svg_background=graphic.svg_background,
+        widgets=store.to_widgets(),
+        is_published=graphic.is_published,
+        created_by=graphic.created_by,
+        updated_by=graphic.updated_by,
+        created_at=graphic.created_at,
+        updated_at=graphic.updated_at,
+    )
 
 
 @router.get("/{graphic_id}", response_model=GraphicResponse)
@@ -94,7 +111,7 @@ async def get_graphic(
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
     
-    # Allow owner, admin, or published graphics
+    # Check permissions
     is_owner = graphic.created_by == user.id
     is_admin = user.role == "admin"
     is_public = graphic.is_published
@@ -103,8 +120,20 @@ async def get_graphic(
         raise HTTPException(status_code=403, detail="Access denied")
     
     # Parse widgets
-    graphic.widgets = json.loads(graphic.widgets)
-    return graphic
+    store = GraphicStore(widgets_json=graphic.widgets)
+    return GraphicResponse(
+        id=graphic.id,
+        name=graphic.name,
+        slug=graphic.slug,
+        description=graphic.description,
+        svg_background=graphic.svg_background,
+        widgets=store.to_widgets(),
+        is_published=graphic.is_published,
+        created_by=graphic.created_by,
+        updated_by=graphic.updated_by,
+        created_at=graphic.created_at,
+        updated_at=graphic.updated_at,
+    )
 
 
 @router.get("/public/{graphic_id}", response_model=GraphicResponse)
@@ -121,9 +150,20 @@ async def get_public_graphic(
     if not graphic.is_published:
         raise HTTPException(status_code=403, detail="Graphic not published")
     
-    # Parse widgets
-    graphic.widgets = json.loads(graphic.widgets)
-    return graphic
+    store = GraphicStore(widgets_json=graphic.widgets)
+    return GraphicResponse(
+        id=graphic.id,
+        name=graphic.name,
+        slug=graphic.slug,
+        description=graphic.description,
+        svg_background=graphic.svg_background,
+        widgets=store.to_widgets(),
+        is_published=graphic.is_published,
+        created_by=graphic.created_by,
+        updated_by=graphic.updated_by,
+        created_at=graphic.created_at,
+        updated_at=graphic.updated_at,
+    )
 
 
 @router.get("/by-slug/{slug}", response_model=GraphicResponse)
@@ -140,9 +180,20 @@ async def get_graphic_by_slug_endpoint(
     if not graphic.is_published:
         raise HTTPException(status_code=403, detail="Graphic not published")
     
-    # Parse widgets
-    graphic.widgets = json.loads(graphic.widgets)
-    return graphic
+    store = GraphicStore(widgets_json=graphic.widgets)
+    return GraphicResponse(
+        id=graphic.id,
+        name=graphic.name,
+        slug=graphic.slug,
+        description=graphic.description,
+        svg_background=graphic.svg_background,
+        widgets=store.to_widgets(),
+        is_published=graphic.is_published,
+        created_by=graphic.created_by,
+        updated_by=graphic.updated_by,
+        created_at=graphic.created_at,
+        updated_at=graphic.updated_at,
+    )
 
 
 @router.put("/{graphic_id}", response_model=GraphicResponse)
@@ -162,34 +213,34 @@ async def update_graphic_endpoint(
     if graphic.created_by != user.id and user.role != "admin":
         raise HTTPException(status_code=403, detail="Only owner or admin can update")
     
-    # Convert widgets if provided - serialize to JSON
-    widgets_json = None
-    if req.widgets is not None:
-        widgets_json = json.dumps(req.widgets)
-    widgets_json = None
-    if req.widgets is not None:
-        # Handle both list of dicts and Pydantic models
-        if isinstance(req.widgets, list):
-            if len(req.widgets) > 0 and hasattr(req.widgets[0], 'model_dump'):
-                widgets_json = json.dumps([w.model_dump() for w in req.widgets])
-            else:
-                widgets_json = json.dumps(req.widgets)
-        else:
-            widgets_json = json.dumps(req.widgets)
+    # Prepare update data
+    update_kwargs = {
+        "name": req.name,
+        "description": req.description,
+        "svg_background": req.svg_background,
+        "updated_by": user.id,
+    }
     
-    graphic = await update_graphic(
-        db,
-        graphic_id,
-        name=req.name,
-        description=req.description,
-        svg_background=req.svg_background,
-        widgets=widgets_json,
-        updated_by=user.id,
+    # Handle widgets - serialize to JSON string
+    if req.widgets is not None:
+        update_kwargs["widgets"] = json.dumps([w.model_dump() for w in req.widgets])
+    
+    graphic = await update_graphic(db, graphic_id, **update_kwargs)
+    
+    store = GraphicStore(widgets_json=graphic.widgets)
+    return GraphicResponse(
+        id=graphic.id,
+        name=graphic.name,
+        slug=graphic.slug,
+        description=graphic.description,
+        svg_background=graphic.svg_background,
+        widgets=store.to_widgets(),
+        is_published=graphic.is_published,
+        created_by=graphic.created_by,
+        updated_by=graphic.updated_by,
+        created_at=graphic.created_at,
+        updated_at=graphic.updated_at,
     )
-    
-    # Parse widgets for response
-    graphic.widgets = json.loads(graphic.widgets)
-    return graphic
 
 
 @router.delete("/{graphic_id}")
@@ -228,9 +279,20 @@ async def duplicate_graphic_endpoint(
     # Create a copy
     dup = await duplicate_graphic(db, graphic_id, user.id)
     
-    # Parse widgets for response
-    dup.widgets = json.loads(dup.widgets)
-    return dup
+    store = GraphicStore(widgets_json=dup.widgets)
+    return GraphicResponse(
+        id=dup.id,
+        name=dup.name,
+        slug=dup.slug,
+        description=dup.description,
+        svg_background=dup.svg_background,
+        widgets=store.to_widgets(),
+        is_published=dup.is_published,
+        created_by=dup.created_by,
+        updated_by=dup.updated_by,
+        created_at=dup.created_at,
+        updated_at=dup.updated_at,
+    )
 
 
 @router.post("/{graphic_id}/publish")
@@ -278,7 +340,6 @@ async def get_preview(
     if not (is_owner or is_admin or is_published):
         raise HTTPException(status_code=403, detail="Access denied")
     
-    # Return SVG as content
     from fastapi.responses import Response
     return Response(content=graphic.svg_background, media_type="image/svg+xml")
 

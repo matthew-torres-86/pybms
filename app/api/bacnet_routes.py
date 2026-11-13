@@ -302,3 +302,79 @@ async def get_point_history(
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"History query failed: {str(e)}")
+
+
+@router.get("/database/devices", response_model=list[DeviceInfo])
+async def get_database_devices(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all devices stored in database (mock devices or discovered devices)."""
+    from app.db.models import BACnetDevice
+    from sqlalchemy import select
+    
+    result = await db.execute(select(BACnetDevice))
+    db_devices = result.scalars().all()
+    
+    # Convert to DeviceInfo model
+    devices = [
+        DeviceInfo(
+            address=d.address,
+            device_id=d.device_id,
+            name=d.name,
+            vendor=d.vendor,
+            model=d.model,
+            is_online=d.is_online,
+            last_seen=d.last_seen,
+        )
+        for d in db_devices
+    ]
+    
+    return devices
+
+
+@router.get("/database/devices/{device_id}/points")
+async def get_device_points(
+    device_id: int,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Get all points for a specific device."""
+    from app.db.models import BACnetDevice, BACnetPoint
+    from sqlalchemy import select
+    
+    # Get device
+    result = await db.execute(select(BACnetDevice).where(BACnetDevice.id == device_id))
+    device = result.scalar_one_or_none()
+    
+    if not device:
+        raise HTTPException(status_code=404, detail="Device not found")
+    
+    # Get points
+    result = await db.execute(select(BACnetPoint).where(BACnetPoint.device_id == device_id))
+    points = result.scalars().all()
+    
+    return {
+        "device": {
+            "id": device.id,
+            "address": device.address,
+            "device_id": device.device_id,
+            "name": device.name,
+            "vendor": device.vendor,
+            "model": device.model,
+            "is_online": device.is_online,
+            "last_seen": device.last_seen,
+        },
+        "points": [
+            {
+                "id": p.id,
+                "name": p.name,
+                "address": p.address,
+                "obj_type": p.obj_type,
+                "instance": p.instance,
+                "units": p.units,
+                "point_id": p.point_id,
+            }
+            for p in points
+        ]
+    }

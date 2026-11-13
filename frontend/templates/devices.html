@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}BACnet Devices - dart-bms{% endblock %}
+
+{% block content %}
+<style>
+    .devices-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+    
+    .devices-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+    
+    .devices-header h1 {
+        margin: 0;
+        font-size: 2rem;
+    }
+    
+    .devices-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+    
+    .device-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+    }
+    
+    .device-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    }
+    
+    .device-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+    }
+    
+    .device-name {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .device-model {
+        font-size: 0.85rem;
+        opacity: 0.9;
+        margin: 0.25rem 0 0 0;
+    }
+    
+    .device-body {
+        padding: 1.5rem;
+    }
+    
+    .device-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.9rem;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: #666;
+    }
+    
+    .info-value {
+        color: #333;
+        word-break: break-all;
+    }
+    
+    .status-badge {
+        display: inline-block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    
+    .status-online {
+        background: #e8f5e9;
+        color: #2e7d32;
+    }
+    
+    .status-offline {
+        background: #ffebee;
+        color: #c62828;
+    }
+    
+    .points-section {
+        border-top: 1px solid #eee;
+        padding-top: 1rem;
+    }
+    
+    .points-title {
+        font-weight: 600;
+        color: #666;
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+    
+    .points-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+    
+    .point-item {
+        padding: 0.5rem;
+        background: #f9f9f9;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+        font-size: 0.85rem;
+    }
+    
+    .point-name {
+        font-weight: 600;
+        color: #333;
+    }
+    
+    .point-type {
+        color: #999;
+        font-size: 0.8rem;
+    }
+    
+    .view-button {
+        display: block;
+        width: 100%;
+        padding: 0.75rem;
+        margin-top: 1rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+    
+    .view-button:hover {
+        background: #5568d3;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #999;
+    }
+    
+    .stats-bar {
+        display: flex;
+        gap: 2rem;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: #f5f5f5;
+        border-radius: 8px;
+    }
+    
+    .stat {
+        flex: 1;
+        text-align: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #667eea;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-top: 0.5rem;
+    }
+</style>
+
+<div class="devices-container">
+    <div class="devices-header">
+        <h1>🔌 BACnet Devices</h1>
+        <button onclick="refreshDevices()" class="view-button" style="width: auto; padding: 0.75rem 1.5rem;">Refresh</button>
+    </div>
+    
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-number" id="device-count">0</div>
+            <div class="stat-label">Devices</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="point-count">0</div>
+            <div class="stat-label">Points</div>
+        </div>
+        <div class="stat">
+            <div class="stat-number" id="online-count">0</div>
+            <div class="stat-label">Online</div>
+        </div>
+    </div>
+    
+    <div id="devices-grid" class="devices-grid">
+        <div class="empty-state">
+            <p>Loading devices...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+async function loadDevices() {
+    try {
+        const response = await fetch('/api/bacnet/database/devices');
+        if (!response.ok) {
+            throw new Error('Failed to load devices');
+        }
+        
+        const devices = await response.json();
+        const grid = document.getElementById('devices-grid');
+        
+        if (devices.length === 0) {
+            grid.innerHTML = '<div class="empty-state"><p>No devices found</p></div>';
+            document.getElementById('device-count').textContent = '0';
+            document.getElementById('point-count').textContent = '0';
+            document.getElementById('online-count').textContent = '0';
+            return;
+        }
+        
+        grid.innerHTML = '';
+        let totalPoints = 0;
+        let onlineCount = 0;
+        
+        for (const device of devices) {
+            // Get points for this device
+            const pointsResponse = await fetch(`/api/bacnet/database/devices/${device.id || devices.indexOf(device) + 1}/points`);
+            const pointsData = await pointsResponse.json();
+            const pointCount = pointsData.points ? pointsData.points.length : 0;
+            totalPoints += pointCount;
+            
+            if (device.is_online) onlineCount++;
+            
+            const card = document.createElement('div');
+            card.className = 'device-card';
+            card.innerHTML = `
+                <div class="device-header">
+                    <p class="device-name">${device.name}</p>
+                    <p class="device-model">${device.vendor} ${device.model}</p>
+                </div>
+                <div class="device-body">
+                    <div class="device-info">
+                        <div class="info-row">
+                            <span class="info-label">Address:</span>
+                            <span class="info-value">${device.address}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Device ID:</span>
+                            <span class="info-value">${device.device_id}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Status:</span>
+                            <span class="status-badge ${device.is_online ? 'status-online' : 'status-offline'}">
+                                ${device.is_online ? '🟢 Online' : '🔴 Offline'}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    ${pointCount > 0 ? `
+                    <div class="points-section">
+                        <p class="points-title">${pointCount} Points</p>
+                        <ul class="points-list">
+                            ${pointsData.points.slice(0, 5).map(p => `
+                                <li class="point-item">
+                                    <div class="point-name">${p.name}</div>
+                                    <div class="point-type">${p.obj_type} [${p.instance}]</div>
+                                </li>
+                            `).join('')}
+                            ${pointCount > 5 ? `<li class="point-item" style="text-align: center; color: #999;">+${pointCount - 5} more...</li>` : ''}
+                        </ul>
+                    </div>
+                    ` : '<div class="points-section"><p class="points-title">No points</p></div>'}
+                </div>
+            `;
+            grid.appendChild(card);
+        }
+        
+        document.getElementById('device-count').textContent = devices.length;
+        document.getElementById('point-count').textContent = totalPoints;
+        document.getElementById('online-count').textContent = onlineCount;
+        
+    } catch (error) {
+        console.error('Error loading devices:', error);
+        document.getElementById('devices-grid').innerHTML = `
+            <div class="empty-state">
+                <p>❌ Error loading devices</p>
+                <p style="font-size: 0.9rem;">${error.message}</p>
+            </div>
+        `;
+    }
+}
+
+function refreshDevices() {
+    loadDevices();
+}
+
+loadDevices();
+</script>
+
+{% endblock %}

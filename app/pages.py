@@ -54,6 +54,16 @@ def register_page_routes(app: FastAPI, templates: Jinja2Templates):
         """View published graphic by slug (public)."""
         template = templates.get_template("graphics/viewer.html")
         return template.render(request=request, slug=slug)
+    
+    
+    @app.get("/devices", tags=["pages"], response_class=HTMLResponse)
+    async def devices_page(
+        request: Request,
+        user: User = Depends(get_current_user),
+    ):
+        """Devices page. Requires authentication."""
+        template = templates.get_template("devices.html")
+        return template.render(request=request, user=user)
 
 
 __all__ = ["register_page_routes"]

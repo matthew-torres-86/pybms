@@ -46,6 +46,7 @@ class MockBACnetManager:
         self,
         device_id_low: int,
         device_id_high: int,
+        networks: Optional[list[int]] = None,
     ) -> list[DeviceInfo]:
         """Discover devices in a specific device ID range (mock returns empty list)."""
         self.last_discovery = datetime.utcnow()
@@ -85,11 +86,14 @@ class BACnetManager:
         self.devices = {}
         self.points = {}
         self.last_discovery = None
-        self._discovery_lock = asyncio.Lock()
+        self._discovery_lock = None
 
     async def start(self) -> None:
         """Start BACnet manager and connect to network."""
         settings = get_settings()
+        
+        # Initialize discovery lock
+        self._discovery_lock = asyncio.Lock()
 
         if self.use_mock or settings.bacnet_mock:
             logger.info("BACnet mock mode enabled")
@@ -100,21 +104,23 @@ class BACnetManager:
 
         try:
             import BAC0
-
+            
             logger.info(f"Starting BACnet on {settings.bacnet_ip}")
-            loop = asyncio.get_event_loop()
-            self._bacnet = await loop.run_in_executor(
-                None,
-                lambda: BAC0.start(
-                    ip=settings.bacnet_ip,
-                    deviceId=settings.bacnet_device_id,
-                ),
+            
+            # Parse IP address (remove /24 subnet mask if present)
+            ip = settings.bacnet_ip.split('/')[0] if '/' in settings.bacnet_ip else settings.bacnet_ip
+            
+            # Initialize BAC0 synchronously before entering async context
+            self._bacnet = BAC0.connect(
+                ip=ip,
+                deviceId=settings.bacnet_device_id,
             )
             logger.info("BACnet started successfully")
             self._initialized = True
 
         except Exception as e:
             logger.error(f"Failed to start BACnet: {e}")
+            logger.warning("Falling back to mock BACnet mode")
             # Fall back to mock mode
             self._mock = MockBACnetManager()
             await self._mock.start()
@@ -132,9 +138,13 @@ class BACnetManager:
             return
 
         try:
-            loop = asyncio.get_event_loop()
-            await loop.run_in_executor(None, lambda: BAC0.stop(self._bacnet))
+            # Disconnect synchronously
+            if hasattr(self._bacnet, 'disconnect'):
+                self._bacnet.disconnect()
+            elif hasattr(self._bacnet, 'close'):
+                self._bacnet.close()
             logger.info("BACnet stopped successfully")
+
         except Exception as e:
             logger.error(f"Error stopping BACnet: {e}")
         finally:
@@ -144,7 +154,7 @@ class BACnetManager:
     @property
     def is_connected(self) -> bool:
         """Check if BACnet is connected."""
-        return self._initialized
+        return self._initialized and self._bacnet is not None
 
     async def discover_devices(self, global_broadcast: bool = True) -> list[DeviceInfo]:
         """Discover BACnet devices on network."""
@@ -154,121 +164,175 @@ class BACnetManager:
         if self._mock:
             return await self._mock.discover_devices(global_broadcast)
 
+        if not self._discovery_lock:
+            self._discovery_lock = asyncio.Lock()
+
         async with self._discovery_lock:
             try:
-                loop = asyncio.get_event_loop()
-                # Run blocking discovery in executor
-                await loop.run_in_executor(
-                    None,
-                    lambda: self._bacnet._discover(global_broadcast=global_broadcast),
+                logger.info(f"Starting discovery with global_broadcast={global_broadcast}")
+                
+                # Call BAC0's discover method synchronously (it returns None, fire-and-forget)
+                # limits=(0, 4194303) covers all BACnet device IDs
+                self._bacnet.discover(
+                    limits=(0, 4194303),
+                    global_broadcast=global_broadcast,
                 )
+                
+                # Give it time to collect responses from devices on network
+                await asyncio.sleep(10)  # 10 seconds for device responses
 
-                # Extract device info
-                devices = []
-                for addr, device in self._bacnet.devices.items():
-                    try:
-                        devices.append(
-                            DeviceInfo(
-                                address=str(addr),
-                                device_id=device.device_id,
-                                name=getattr(device, "name", None),
-                                vendor=getattr(device, "vendor_name", None),
-                                model=getattr(device, "model_name", None),
-                                is_online=True,
-                                last_seen=datetime.utcnow(),
-                            )
-                        )
-                    except Exception as e:
-                        logger.warning(f"Error processing device {addr}: {e}")
+                # Extract device info from BAC0's internal device cache
+                devices = await self._extract_devices()
 
                 self.last_discovery = datetime.utcnow()
                 self.devices = {d.address: d for d in devices}
-                logger.info(f"Discovered {len(devices)} devices via global broadcast")
+                logger.info(f"Discovered {len(devices)} devices")
                 return devices
 
             except Exception as e:
-                logger.error(f"Global broadcast discovery failed: {e}")
-                return []
+                logger.error(f"Discovery failed: {e}")
+                raise
 
     async def discover_devices_in_range(
         self,
         device_id_low: int,
         device_id_high: int,
+        networks: Optional[list[int]] = None,
     ) -> list[DeviceInfo]:
-        """
-        Discover BACnet devices in a specific device ID range.
+        """Discover devices in a specific device ID range.
         
-        This is useful for targeted discovery when you know the approximate
-        device ID range (e.g., VAV units 1000-2000).
+        Uses BAC0's discover(networks=..., limits=(low, high)) to search only
+        within the specified networks and device ID range.
         
-        Parameters:
-        - device_id_low: Lowest device ID to target (0-4194303)
-        - device_id_high: Highest device ID to target (0-4194303)
-        
-        Returns:
-        - List of discovered devices in the specified range
+        Args:
+            device_id_low: Minimum device ID to search for
+            device_id_high: Maximum device ID to search for
+            networks: Optional list of specific network numbers to search.
+                     If None, searches all known networks (unicast only).
         """
         if not self._initialized:
             raise RuntimeError("BACnet not initialized")
 
         if self._mock:
-            return await self._mock.discover_devices_in_range(device_id_low, device_id_high)
+            return await self._mock.discover_devices_in_range(
+                device_id_low, device_id_high, networks
+            )
+
+        if not self._discovery_lock:
+            self._discovery_lock = asyncio.Lock()
 
         async with self._discovery_lock:
             try:
-                loop = asyncio.get_event_loop()
+                # Build discovery parameters
+                discover_kwargs = {
+                    "limits": (device_id_low, device_id_high),
+                    "global_broadcast": False,  # Only unicast to known networks
+                }
                 
-                # Send WHO-IS requests for each device ID in range
-                logger.info(f"Starting discovery for device ID range {device_id_low}-{device_id_high}")
+                # Add networks parameter if specified
+                if networks:
+                    discover_kwargs["networks"] = networks
+                    logger.info(f"Discovering on networks {networks} in range {device_id_low}-{device_id_high}")
+                else:
+                    logger.info(f"Discovering on all known networks in range {device_id_low}-{device_id_high}")
                 
-                # Run the discovery in executor
-                def discover_range():
-                    discovered = []
-                    # Query each device ID sequentially
-                    for device_id in range(device_id_low, device_id_high + 1):
-                        try:
-                            # WHO-IS request for specific device
-                            # This uses BACnet's standard discovery mechanism
-                            self._bacnet._whois(low_limit=device_id, high_limit=device_id)
-                        except Exception as e:
-                            logger.debug(f"Query device {device_id}: {e}")
-                    
-                    # Return currently discovered devices in the range
-                    return self._bacnet.devices
+                # BAC0 discover is fire-and-forget (returns None), not awaitable
+                self._bacnet.discover(**discover_kwargs)
                 
-                discovered_raw = await loop.run_in_executor(None, discover_range)
+                # Give it time to collect responses from devices in range
+                await asyncio.sleep(10)  # 10 seconds for device responses
 
-                # Extract device info for devices in range
-                devices = []
-                for addr, device in discovered_raw.items():
-                    try:
-                        device_id = device.device_id
-                        if device_id_low <= device_id <= device_id_high:
-                            devices.append(
-                                DeviceInfo(
-                                    address=str(addr),
-                                    device_id=device_id,
-                                    name=getattr(device, "name", None),
-                                    vendor=getattr(device, "vendor_name", None),
-                                    model=getattr(device, "model_name", None),
-                                    is_online=True,
-                                    last_seen=datetime.utcnow(),
-                                )
-                            )
-                    except Exception as e:
-                        logger.warning(f"Error processing device {addr}: {e}")
+                # Extract device info from BAC0's internal device cache
+                devices = await self._extract_devices_in_range(device_id_low, device_id_high)
 
                 self.last_discovery = datetime.utcnow()
-                # Update devices cache with discovered ones in range
-                for d in devices:
-                    self.devices[d.address] = d
-                    
+                self.devices = {d.address: d for d in devices}
                 logger.info(f"Discovered {len(devices)} devices in range {device_id_low}-{device_id_high}")
                 return devices
 
             except Exception as e:
                 logger.error(f"Range discovery failed: {e}")
-                return []
+                raise
+
+    async def _extract_devices(self) -> list[DeviceInfo]:
+        """Extract device information from BAC0's device cache.
+        
+        BAC0's devices property is async, so we await it.
+        """
+        devices = []
+        try:
+            # devices is now an async property that needs to be awaited
+            bacnet_devices = await self._bacnet.devices
+            
+            if bacnet_devices:
+                for addr, device in bacnet_devices.items():
+                    try:
+                        # Extract device ID 
+                        dev_id = 0
+                        if hasattr(device, 'deviceIdentifier'):
+                            dev_id = device.deviceIdentifier[1]
+                        elif hasattr(device, 'device_id'):
+                            dev_id = device.device_id
+                        
+                        devices.append(
+                            DeviceInfo(
+                                address=str(addr),
+                                device_id=dev_id,
+                                name=getattr(device, 'deviceName', None),
+                                vendor=getattr(device, 'vendorName', None),
+                                model=getattr(device, 'modelName', None),
+                                is_online=True,
+                                last_seen=datetime.utcnow(),
+                            )
+                        )
+                    except Exception as e:
+                        logger.warning(f"Error extracting device info: {e}")
+        except Exception as e:
+            logger.error(f"Error processing discovered devices: {e}")
+        
+        return devices
+
+    async def _extract_devices_in_range(
+        self, device_id_low: int, device_id_high: int
+    ) -> list[DeviceInfo]:
+        """Extract device information filtered by ID range.
+        
+        BAC0's devices property is async, so we await it.
+        """
+        devices = []
+        try:
+            # devices is now an async property that needs to be awaited
+            bacnet_devices = await self._bacnet.devices
+            
+            if bacnet_devices:
+                for addr, device in bacnet_devices.items():
+                    try:
+                        # Extract device ID 
+                        dev_id = 0
+                        if hasattr(device, 'deviceIdentifier'):
+                            dev_id = device.deviceIdentifier[1]
+                        elif hasattr(device, 'device_id'):
+                            dev_id = device.device_id
+                        
+                        # Double-check device ID is in range
+                        if device_id_low <= dev_id <= device_id_high:
+                            devices.append(
+                                DeviceInfo(
+                                    address=str(addr),
+                                    device_id=dev_id,
+                                    name=getattr(device, 'deviceName', None),
+                                    vendor=getattr(device, 'vendorName', None),
+                                    model=getattr(device, 'modelName', None),
+                                    is_online=True,
+                                    last_seen=datetime.utcnow(),
+                                )
+                            )
+                    except Exception as e:
+                        logger.warning(f"Error extracting device info: {e}")
+        except Exception as e:
+            logger.error(f"Error processing discovered devices: {e}")
+        
+        return devices
 
     async def read_point(
         self,
@@ -277,7 +341,7 @@ class BACnetManager:
         instance: int,
         prop: str = "presentValue",
     ) -> Optional[float | bool | str]:
-        """Read a single BACnet point."""
+        """Read a BACnet point value."""
         if not self._initialized:
             raise RuntimeError("BACnet not initialized")
 
@@ -286,18 +350,22 @@ class BACnetManager:
 
         try:
             loop = asyncio.get_event_loop()
-            value = await loop.run_in_executor(
-                None,
-                lambda: self._bacnet.read(
-                    f"{address} {obj_type} {instance} {prop}"
-                ),
-            )
-            logger.debug(f"Read {address}:{obj_type}:{instance} = {value}")
+            
+            def _do_read():
+                try:
+                    # BAC0 read syntax: "address objectType instance propertyName"
+                    point_ref = f"{address} {obj_type} {instance} {prop}"
+                    return self._bacnet.read(point_ref)
+                except Exception as e:
+                    logger.error(f"Read failed: {e}")
+                    return None
+            
+            value = await loop.run_in_executor(None, _do_read)
             return value
 
         except Exception as e:
-            logger.error(f"Read failed for {address}:{obj_type}:{instance}: {e}")
-            return None
+            logger.error(f"Read failed for {address}: {e}")
+            raise
 
     async def write_point(
         self,
@@ -307,7 +375,7 @@ class BACnetManager:
         value: float | bool | str,
         priority: int = 10,
     ) -> bool:
-        """Write to a BACnet point with priority."""
+        """Write to a BACnet point."""
         if not self._initialized:
             raise RuntimeError("BACnet not initialized")
 
@@ -316,29 +384,23 @@ class BACnetManager:
 
         try:
             loop = asyncio.get_event_loop()
-            result = await loop.run_in_executor(
-                None,
-                lambda: self._bacnet._write(
-                    f"{address} {obj_type} {instance} presentValue {value} - {priority}"
-                ),
-            )
-            success = result is not None
-            logger.info(
-                f"Write {address}:{obj_type}:{instance} = {value} (priority {priority}): {'OK' if success else 'FAILED'}"
-            )
-            return success
+            
+            def _do_write():
+                try:
+                    # BAC0 write syntax
+                    point_ref = f"{address} {obj_type} {instance} presentValue"
+                    self._bacnet.write(point_ref, value, priority=priority)
+                    return True
+                except Exception as e:
+                    logger.error(f"Write failed: {e}")
+                    return False
+            
+            result = await loop.run_in_executor(None, _do_write)
+            return result
 
         except Exception as e:
-            logger.error(f"Write failed for {address}:{obj_type}:{instance}: {e}")
+            logger.error(f"Write failed for {address}: {e}")
             return False
 
-    async def read_points_bulk(
-        self,
-        specs: list[tuple[str, str, int]],
-    ) -> list[Optional[float | bool | str]]:
-        """Read multiple points efficiently."""
-        tasks = [
-            self.read_point(address, obj_type, instance)
-            for address, obj_type, instance in specs
-        ]
-        return await asyncio.gather(*tasks)
+
+__all__ = ["BACnetManager", "MockBACnetManager"]

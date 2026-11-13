@@ -60,27 +60,34 @@ async def get_bacnet_status(
 async def discover_devices(
     admin: User = Depends(require_role("admin")),
     bacnet: BACnetManager = Depends(get_bacnet),
-    global_broadcast: bool = True,
+    global_broadcast: bool = False,
     device_id_low: Optional[int] = Query(
         None, description="Lowest device ID to discover"
     ),
     device_id_high: Optional[int] = Query(
         None, description="Highest device ID to discover"
     ),
+    networks: Optional[str] = Query(
+        None, description="Comma-separated network numbers to search (e.g., 0,1,2)"
+    ),
 ):
     """
     Trigger device discovery. Requires admin role.
 
-    Can discover with global broadcast or within a specific device ID range.
+    Can discover with global broadcast, within a specific device ID range,
+    and optionally on specific networks.
 
     Parameters:
-    - global_broadcast: If True, broadcast to entire network (default)
+    - global_broadcast: If True, broadcast to entire network (default False for efficiency)
     - device_id_low: Lowest device ID to target (optional, requires device_id_high)
     - device_id_high: Highest device ID to target (optional, requires device_id_low)
+    - networks: Comma-separated network numbers to search (e.g., "0,1,2")
 
     Examples:
-    - POST /discover - Global broadcast discovery
+    - POST /discover - Search all known networks, full device ID range
     - POST /discover?device_id_low=1000&device_id_high=2000 - Range discovery
+    - POST /discover?networks=0,1&device_id_low=100&device_id_high=500 - Targeted discovery
+    - POST /discover?global_broadcast=true - Broadcast to entire network
     """
     if not bacnet.is_connected:
         raise HTTPException(status_code=503, detail="BACnet not connected")
@@ -104,12 +111,26 @@ async def discover_devices(
                 detail="device_id_low must be less than or equal to device_id_high",
             )
 
+    # Parse networks parameter
+    network_list = None
+    if networks:
+        try:
+            network_list = [int(n.strip()) for n in networks.split(",")]
+            if any(n < 0 or n > 65535 for n in network_list):
+                raise ValueError("Network numbers must be between 0 and 65535")
+        except ValueError as e:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid networks parameter: {str(e)}",
+            )
+
     try:
         if device_id_low is not None and device_id_high is not None:
             # Range-based discovery
             devices = await bacnet.discover_devices_in_range(
                 device_id_low=device_id_low,
                 device_id_high=device_id_high,
+                networks=network_list,
             )
         else:
             # Global broadcast discovery

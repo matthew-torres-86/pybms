@@ -85,9 +85,34 @@ async def create_new_graphic(
 @router.get("/{graphic_id}", response_model=GraphicResponse)
 async def get_graphic(
     graphic_id: int,
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get a graphic by ID. Public endpoint - returns only if published."""
+    """Get a graphic by ID. Requires being owner or admin, or graphic must be published."""
+    graphic = await get_graphic_by_id(db, graphic_id)
+    
+    if not graphic:
+        raise HTTPException(status_code=404, detail="Graphic not found")
+    
+    # Allow owner, admin, or published graphics
+    is_owner = graphic.created_by == user.id
+    is_admin = user.role == "admin"
+    is_public = graphic.is_published
+    
+    if not (is_owner or is_admin or is_public):
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Parse widgets
+    graphic.widgets = json.loads(graphic.widgets)
+    return graphic
+
+
+@router.get("/public/{graphic_id}", response_model=GraphicResponse)
+async def get_public_graphic(
+    graphic_id: int,
+    db: AsyncSession = Depends(get_db),
+):
+    """Get a published graphic by ID (public endpoint)."""
     graphic = await get_graphic_by_id(db, graphic_id)
     
     if not graphic:
@@ -226,16 +251,22 @@ async def toggle_publish(
 @router.get("/{graphic_id}/preview")
 async def get_preview(
     graphic_id: int,
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Get graphic SVG preview (public). Returns only if published."""
+    """Get graphic SVG preview. Owner/admin can preview drafts, others see published only."""
     graphic = await get_graphic_by_id(db, graphic_id)
     
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
     
-    if not graphic.is_published:
-        raise HTTPException(status_code=403, detail="Graphic not published")
+    # Check permissions
+    is_owner = graphic.created_by == user.id
+    is_admin = user.role == "admin"
+    is_published = graphic.is_published
+    
+    if not (is_owner or is_admin or is_published):
+        raise HTTPException(status_code=403, detail="Access denied")
     
     # Return SVG as content
     from fastapi.responses import Response

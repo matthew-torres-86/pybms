@@ -15,6 +15,7 @@ from starlette.responses import HTMLResponse
 from app.api import api_router
 from app.bacnet import BACnetManager, COVManager
 from app.db.engine import init_db, dispose_db
+from app.pages import register_page_routes
 from app.settings import get_settings
 from config import get_logger
 
@@ -136,6 +137,10 @@ async def login_page(request: Request):
     """Login page."""
     template = templates.get_template("login.html")
     return template.render(request=request)
+
+
+# Register authenticated page routes
+register_page_routes(app, templates)
 
 
 if __name__ == "__main__":

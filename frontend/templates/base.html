@@ -8,6 +8,37 @@
     <script>
         const theme = localStorage.getItem('theme') || 'light';
         document.documentElement.classList.toggle('dark', theme === 'dark');
+        
+        // Helper to check if user is logged in
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/me');
+                return response.ok;
+            } catch {
+                return false;
+            }
+        }
+        
+        // Update UI based on auth status
+        checkAuth().then(isAuthenticated => {
+            const userMenu = document.querySelector('.user-menu');
+            if (isAuthenticated) {
+                fetch('/api/auth/me')
+                    .then(r => r.json())
+                    .then(user => {
+                        userMenu.innerHTML = `
+                            <span class="user-name">${user.email || user.username || 'User'}</span>
+                            <a href="/graphics" class="nav-link">Graphics</a>
+                            <button class="btn btn-sm" onclick="logout()">Logout</button>
+                        `;
+                    });
+            }
+        });
+        
+        async function logout() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
     </script>
     {% block head %}{% endblock %}
 </head>
@@ -29,7 +60,8 @@
         <aside class="sidebar">
             <ul class="nav-list">
                 <li><a href="/">Home</a></li>
-                <li><a href="/login">Login</a></li>
+                <li id="graphics-nav" style="display:none;"><a href="/graphics">Graphics</a></li>
+                <li id="login-nav"><a href="/login">Login</a></li>
             </ul>
         </aside>
 

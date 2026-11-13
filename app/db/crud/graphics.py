@@ -59,7 +59,9 @@ async def create_graphic(
     )
     db.add(graphic)
     await db.flush()
+    await db.commit()
     await db.refresh(graphic)
+    await db.commit()
     return graphic
 
 
@@ -103,7 +105,9 @@ async def update_graphic(
         graphic.updated_by = updated_by
     
     await db.flush()
+    await db.commit()
     await db.refresh(graphic)
+    await db.commit()
     return graphic
 
 
@@ -113,6 +117,7 @@ async def delete_graphic(db: AsyncSession, graphic_id: int) -> bool:
     if graphic:
         await db.delete(graphic)
         await db.flush()
+        await db.commit()
         return True
     return False
 
@@ -141,6 +146,7 @@ async def duplicate_graphic(
 async def list_graphics(
     db: AsyncSession,
     published_only: bool = False,
+    created_by: int | None = None,
     skip: int = 0,
     limit: int = 100,
 ) -> list[Graphic]:
@@ -149,6 +155,9 @@ async def list_graphics(
     
     if published_only:
         query = query.where(Graphic.is_published == True)
+    
+    if created_by is not None:
+        query = query.where(Graphic.created_by == created_by)
     
     query = query.offset(skip).limit(limit).order_by(Graphic.created_at.desc())
     result = await db.execute(query)
@@ -161,5 +170,6 @@ async def toggle_published(db: AsyncSession, graphic_id: int) -> Optional[Graphi
     if graphic:
         graphic.is_published = not graphic.is_published
         await db.flush()
+        await db.commit()
         await db.refresh(graphic)
     return graphic

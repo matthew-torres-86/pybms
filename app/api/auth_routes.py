@@ -38,6 +38,27 @@ class PasswordResetRequest(BaseModel):
     new_password: str
 
 
+class UserResponse(BaseModel):
+    """Response model for user info."""
+
+    id: int
+    email: str
+    username: str | None
+    display_name: str
+    role: str
+    is_saml_user: bool
+    is_active: bool
+
+    class Config:
+        from_attributes = True
+
+
+@router.get("/me", response_model=UserResponse)
+async def get_current_user_info(user: User = Depends(get_current_user)):
+    """Get current authenticated user info."""
+    return user
+
+
 @router.post("/login")
 async def local_login(
     request: Request, credentials: LocalLoginRequest, db: AsyncSession = Depends(get_db)

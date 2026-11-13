@@ -132,6 +132,15 @@
         border-radius: 4px;
         font-size: 0.85rem;
     }
+
+    .error-banner {
+        background: #ff6b6b;
+        color: white;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 4px;
+        text-align: center;
+    }
 </style>
 
 <div class="editor-wrapper">
@@ -171,6 +180,7 @@
             </div>
         </div>
         
+        <div id="editor-error" style="display: none;"></div>
         <div class="editor-canvas" id="editor-canvas">
             <!-- Widgets will be rendered here -->
         </div>
@@ -187,8 +197,115 @@
 <!-- Widget Templates -->
 {% include "graphics/widgets.html" %}
 
-<script src="/static/js/widget-manager.js"></script>
 <script>
+// Widget Manager class - inline to avoid loading issues
+class WidgetManager {
+    constructor(canvasElement, graphicId) {
+        this.canvas = canvasElement;
+        this.graphicId = graphicId;
+        this.ws = null;
+        this.widgets = new Map();
+        this.subscriptions = new Map();
+        this.dataCache = new Map();
+    }
+
+    async init() {
+        this.connectWebSocket();
+        this.canvas.style.position = 'relative';
+        this.canvas.style.overflow = 'auto';
+    }
+
+    connectWebSocket() {
+        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const url = `${protocol}//${window.location.host}/api/bacnet/ws/graphics/${this.graphicId}`;
+        
+        try {
+            this.ws = new WebSocket(url);
+            
+            this.ws.onopen = () => {
+                console.log('Widget WebSocket connected');
+                this.resubscribeAll();
+            };
+            
+            this.ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+                if (message.type === 'point_update') {
+                    this.onPointUpdate(message.point_id, message.value, message.timestamp);
+                }
+            };
+            
+            this.ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        } catch (error) {
+            console.warn('WebSocket not available (editor mode):', error);
+        }
+    }
+
+    addWidget(config) {
+        const widget = {
+            id: config.id,
+            config: config,
+            element: null
+        };
+
+        const element = document.createElement('div');
+        element.id = `widget-${config.id}`;
+        element.style.position = 'absolute';
+        element.style.left = config.x + 'px';
+        element.style.top = config.y + 'px';
+        element.style.width = config.width + 'px';
+        element.style.height = config.height + 'px';
+        element.style.background = '#fff';
+        element.style.border = '1px solid #ddd';
+        element.style.borderRadius = '4px';
+        element.style.padding = '0.5rem';
+        element.style.cursor = 'pointer';
+        element.textContent = config.title || config.type;
+        element.className = 'widget-element';
+        
+        element.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectWidget(config.id);
+        });
+
+        this.canvas.appendChild(element);
+        widget.element = element;
+        this.widgets.set(config.id, widget);
+        
+        return widget;
+    }
+
+    removeWidget(widgetId) {
+        const widget = this.widgets.get(widgetId);
+        if (widget) {
+            widget.element.remove();
+            this.widgets.delete(widgetId);
+        }
+    }
+
+    exportWidgets() {
+        const widgets = [];
+        this.widgets.forEach(widget => {
+            const w = {
+                ...widget.config,
+                x: parseInt(widget.element.style.left),
+                y: parseInt(widget.element.style.top)
+            };
+            widgets.push(w);
+        });
+        return widgets;
+    }
+
+    resubscribeAll() {
+        // Not needed in editor mode
+    }
+
+    onPointUpdate(pointId, value, timestamp) {
+        // Not needed in editor mode
+    }
+}
+
 let widgetManager = null;
 let graphicId = {{ graphic_id }};
 let currentGraphic = null;
@@ -196,8 +313,21 @@ let selectedWidgetId = null;
 let devices = [];
 let selectedDevice = null;
 
+function showError(message) {
+    const errorDiv = document.getElementById('editor-error');
+    errorDiv.innerHTML = `<div class="error-banner">${message}</div>`;
+    errorDiv.style.display = 'block';
+}
+
+function clearError() {
+    const errorDiv = document.getElementById('editor-error');
+    errorDiv.style.display = 'none';
+}
+
 async function initEditor() {
     try {
+        clearError();
+        
         // Load graphic
         const response = await fetch(`/api/graphics/${graphicId}`);
         if (!response.ok) throw new Error('Graphic not found');
@@ -269,7 +399,7 @@ async function initEditor() {
         
     } catch (error) {
         console.error('Error initializing editor:', error);
-        alert(`Error: ${error.message}`);
+        showError(`Error: ${error.message}`);
     }
 }
 
@@ -304,6 +434,7 @@ function selectWidget(widgetId) {
     const widget = widgetManager.widgets.get(widgetId);
     if (widget) {
         widget.element.classList.add('editing');
+        widget.element.style.border = '2px solid #667eea';
         
         // Make draggable
         makeWidgetDraggable(widget.element);
@@ -318,6 +449,7 @@ function deselectWidget() {
         const widget = widgetManager.widgets.get(selectedWidgetId);
         if (widget) {
             widget.element.classList.remove('editing');
+            widget.element.style.border = '1px solid #ddd';
         }
     }
     selectedWidgetId = null;
@@ -342,6 +474,20 @@ function showWidgetProperties(config) {
                    onchange="updateWidgetProperty('title', this.value)">
         </div>
         <div class="property-group">
+            <label class="property-label">Type</label>
+            <input type="text" class="property-input" value="${config.type}" disabled>
+        </div>
+        <div class="property-group">
+            <label class="property-label">Width</label>
+            <input type="number" class="property-input" value="${config.width}" 
+                   onchange="updateWidgetProperty('width', parseInt(this.value))">
+        </div>
+        <div class="property-group">
+            <label class="property-label">Height</label>
+            <input type="number" class="property-input" value="${config.height}" 
+                   onchange="updateWidgetProperty('height', parseInt(this.value))">
+        </div>
+        <div class="property-group">
             <label class="property-label">Point</label>
             <input type="text" class="property-input" value="${config.point_binding?.point_id || ''}" disabled>
         </div>
@@ -354,6 +500,13 @@ function updateWidgetProperty(key, value) {
     const widget = widgetManager.widgets.get(selectedWidgetId);
     if (widget) {
         widget.config[key] = value;
+        if (key === 'title') {
+            widget.element.textContent = value;
+        } else if (key === 'width') {
+            widget.element.style.width = value + 'px';
+        } else if (key === 'height') {
+            widget.element.style.height = value + 'px';
+        }
     }
 }
 
@@ -362,15 +515,25 @@ function makeWidgetDraggable(element) {
     let offset = { x: 0, y: 0 };
     
     element.addEventListener('mousedown', (e) => {
+        if (!element.classList.contains('editing')) return;
         isDragging = true;
         offset.x = e.clientX - element.offsetLeft;
         offset.y = e.clientY - element.offsetTop;
+        e.preventDefault();
     });
     
     document.addEventListener('mousemove', (e) => {
         if (isDragging && element.classList.contains('editing')) {
-            element.style.left = (e.clientX - offset.x) + 'px';
-            element.style.top = (e.clientY - offset.y) + 'px';
+            const canvas = element.parentElement;
+            let x = e.clientX - offset.x;
+            let y = e.clientY - offset.y;
+            
+            // Clamp to canvas bounds
+            x = Math.max(0, Math.min(x, canvas.clientWidth - element.clientWidth));
+            y = Math.max(0, Math.min(y, canvas.clientHeight - element.clientHeight));
+            
+            element.style.left = x + 'px';
+            element.style.top = y + 'px';
         }
     });
     
@@ -381,6 +544,7 @@ function makeWidgetDraggable(element) {
 
 async function saveGraphic() {
     try {
+        clearError();
         const widgets = widgetManager.exportWidgets();
         
         const response = await fetch(`/api/graphics/${graphicId}`, {
@@ -395,17 +559,20 @@ async function saveGraphic() {
         
         if (response.ok) {
             alert('Graphic saved successfully!');
+            currentGraphic = await response.json();
         } else {
-            throw new Error('Save failed');
+            const error = await response.json();
+            throw new Error(error.detail || 'Save failed');
         }
     } catch (error) {
         console.error('Save error:', error);
-        alert(`Error: ${error.message}`);
+        showError(`Error: ${error.message}`);
     }
 }
 
 async function publishGraphic() {
     try {
+        clearError();
         // Save first
         await saveGraphic();
         
@@ -421,7 +588,7 @@ async function publishGraphic() {
         }
     } catch (error) {
         console.error('Publish error:', error);
-        alert(`Error: ${error.message}`);
+        showError(`Error: ${error.message}`);
     }
 }
 

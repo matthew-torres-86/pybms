@@ -11,6 +11,23 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db.models import Graphic, User
 
 
+async def _generate_unique_slug(db: AsyncSession, base_slug: str) -> str:
+    """Generate a unique slug by appending a counter if needed."""
+    # Check if base slug exists
+    existing = await db.scalar(select(Graphic).where(Graphic.slug == base_slug))
+    if not existing:
+        return base_slug
+    
+    # Find the highest counter for this slug pattern
+    counter = 1
+    while True:
+        candidate_slug = f"{base_slug}-{counter}"
+        existing = await db.scalar(select(Graphic).where(Graphic.slug == candidate_slug))
+        if not existing:
+            return candidate_slug
+        counter += 1
+
+
 async def create_graphic(
     db: AsyncSession,
     name: str,
@@ -24,8 +41,9 @@ async def create_graphic(
     if not isinstance(widgets, str):
         widgets = json.dumps(widgets) if widgets else "[]"
     
-    # Generate slug from name
-    slug = name.lower().replace(" ", "-").replace("/", "-")
+    # Generate slug from name with uniqueness check
+    base_slug = name.lower().replace(" ", "-").replace("/", "-")
+    slug = await _generate_unique_slug(db, base_slug)
     
     graphic = Graphic(
         name=name,
@@ -90,7 +108,22 @@ async def update_graphic(
     
     if name is not None:
         graphic.name = name
-        graphic.slug = name.lower().replace(" ", "-").replace("/", "-")
+        # Only update slug if name changed and new slug doesn't conflict
+        base_slug = name.lower().replace(" ", "-").replace("/", "-")
+        # Check if this new slug conflicts with another graphic
+        existing = await db.scalar(
+            select(Graphic).where(
+                and_(
+                    Graphic.slug == base_slug,
+                    Graphic.id != graphic_id
+                )
+            )
+        )
+        if not existing:
+            graphic.slug = base_slug
+        else:
+            # Generate unique slug
+            graphic.slug = await _generate_unique_slug(db, base_slug)
     
     if description is not None:
         graphic.description = description
@@ -135,7 +168,8 @@ async def duplicate_graphic(
     
     # Create copy with new name
     new_name = f"{original.name} (Copy)"
-    new_slug = new_name.lower().replace(" ", "-").replace("/", "-")
+    base_slug = new_name.lower().replace(" ", "-").replace("/", "-")
+    new_slug = await _generate_unique_slug(db, base_slug)
     
     duplicate = Graphic(
         name=new_name,

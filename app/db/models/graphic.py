@@ -8,15 +8,13 @@ from sqlalchemy import (
     ForeignKey,
 )
 from sqlalchemy.orm import (
-    DeclarativeBase,
     Mapped,
     mapped_column,
     relationship,
 )
 
-
-class Base(DeclarativeBase):
-    pass
+from app.db.models.base import Base
+from app.db.models.user import User
 
 
 class Graphic(Base):
@@ -39,10 +37,8 @@ class Graphic(Base):
     )
 
     # Relationships
-    creator = relationship(
-        "User", foreign_keys=[created_by], back_populates="created_graphics"
-    )
-    updater = relationship("User", foreign_keys=[updated_by])
+    creator = relationship(User, foreign_keys=[created_by])
+    updater = relationship(User, foreign_keys=[updated_by])
 
     def __repr__(self) -> str:
         return f"<Graphic(id={self.id}, name={self.name}, slug={self.slug})>"

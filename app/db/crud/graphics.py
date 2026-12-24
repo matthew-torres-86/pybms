@@ -8,7 +8,7 @@ from typing import List, Optional
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.user import Graphic
+from app.db.models.graphic import Graphic
 
 
 async def _generate_unique_slug(db: AsyncSession, base_slug: str) -> str:

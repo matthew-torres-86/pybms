@@ -8,15 +8,11 @@ from sqlalchemy import (
     ForeignKey,
 )
 from sqlalchemy.orm import (
-    DeclarativeBase,
     Mapped,
     mapped_column,
-    relationship,
 )
 
-
-class Base(DeclarativeBase):
-    pass
+from app.db.models.base import Base
 
 
 class User(Base):
@@ -41,14 +37,6 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(nullable=False, default=datetime.now)
     updated_at: Mapped[datetime] = mapped_column(
         nullable=False, default=datetime.now, onupdate=datetime.now
-    )
-
-    # Relationships
-    created_graphics = relationship(
-        "Graphic", foreign_keys="Graphic.created_by", back_populates="creator"
-    )
-    updated_graphics = relationship(
-        "Graphic", foreign_keys="Graphic.updated_by", back_populates="updater"
     )
 
     def __repr__(self) -> str:

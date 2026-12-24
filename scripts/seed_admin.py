@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.auth.local import hash_password
 from app.db.crud.users import create_user, get_user_by_username
-from app.db.models.user import Base
+from app.db.models.base import Base
 
 
 async def main():

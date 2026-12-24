@@ -12,7 +12,7 @@ from starlette.requests import Request
 from app.bacnet import BACnetDriver, COVManager
 from app.bacnet.models.bacnet_device import BACnetDevice, DeviceInstanceRange
 from app.bacnet.models.bacnet_object import BACnetObject, ObjectType
-from app.db.crud.devices import get_device_by_instance, insert_device, list_devices
+from app.db.crud.devices import get_device_by_instance
 from app.db.engine import AsyncSession, get_db
 
 router = APIRouter(prefix="/api/bacnet", tags=["bacnet"])
@@ -89,42 +89,8 @@ async def discover_devices(
         raise HTTPException(status_code=500, detail=f"Discovery failed: {str(e)}")
 
 
-@router.get("/devices", response_model=list[BACnetDevice])
-async def get_devices_from_db(
-    # user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """List known devices from cache. Requires authentication."""
-    return [BACnetDevice.from_device(d) for d in await list_devices(db)]
-
-
-@router.get("/device/{device_instance}", response_model=BACnetDevice)
-async def get_device_by_instance_from_db(
-    device_instance: int,
-    # user: User = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get device details. Requires authentication."""
-    device = await get_device_by_instance(db, device_instance)
-    if not device:
-        raise HTTPException(
-            status_code=404, detail=f"Device {device_instance} not found"
-        )
-
-    return BACnetDevice.from_device(device)
-
-
-@router.post("/device", response_model=BACnetDevice)
-async def save_device_to_db(
-    device: BACnetDevice,
-    db: AsyncSession = Depends(get_db),
-):
-    """Save a device to the database."""
-    return await insert_device(db, device)
-
-
 @router.get("/device/{device_instance}/objects")
-async def get_device_objects(
+async def discover_objects_on_a_device(
     device_instance: int,
     # user: User = Depends(get_current_user),
     bacnet: BACnetDriver = Depends(get_bacnet),
@@ -176,38 +142,6 @@ async def get_object_present_value(
         raise HTTPException(
             status_code=500, detail=f"Failed to get device points: {str(e)}"
         )
-
-
-# @router.post("/points/read", response_model=PointValue)
-# async def read_point(
-#     spec: PointSpec,
-#     user: User = Depends(get_current_user),
-#     bacnet: BACnetDriver = Depends(get_bacnet),
-# ):
-#     """Read a single BACnet point. Requires authentication."""
-#     if not bacnet.is_connected:
-#         raise HTTPException(status_code=503, detail="BACnet not connected")
-
-#     try:
-#         value = await bacnet.read_point(
-#             spec.address,
-#             spec.obj_type,
-#             spec.instance,
-#             spec.prop,
-#         )
-
-#         point_id = f"{spec.address}:{spec.obj_type}:{spec.instance}"
-#         return PointValue(
-#             point_id=point_id,
-#             value=value,
-#             timestamp=datetime.utcnow(),
-#         )
-
-#     except Exception as e:
-#         raise HTTPException(
-#             status_code=502,
-#             detail=f"Failed to read point: {str(e)}",
-#         )
 
 
 # @router.post("/points/read-bulk", response_model=list[PointValue])
@@ -316,87 +250,6 @@ async def get_object_present_value(
 
 #     except Exception as e:
 #         raise HTTPException(status_code=500, detail=f"History query failed: {str(e)}")
-
-
-# @router.get("/database/devices", response_model=list[DeviceInfo])
-# async def get_database_devices(
-#     user: User = Depends(get_current_user),
-#     db: AsyncSession = Depends(get_db),
-# ):
-#     """Get all devices stored in database (mock devices or discovered devices)."""
-#     from sqlalchemy import select
-
-#     from app.db.models import BACnetDevice
-
-#     result = await db.execute(select(BACnetDevice))
-#     db_devices = result.scalars().all()
-
-#     # Convert to DeviceInfo model
-#     devices = [
-#         DeviceInfo(
-#             db_id=d.id,
-#             address=d.address,
-#             device_id=d.device_id,
-#             name=d.name,
-#             vendor=d.vendor,
-#             model=d.model,
-#             is_online=d.is_online,
-#             last_seen=d.last_seen,
-#         )
-#         for d in db_devices
-#     ]
-
-#     return devices
-
-
-# @router.get("/database/devices/{device_id}/points")
-# async def get_device_points(
-#     device_id: int,
-#     user: User = Depends(get_current_user),
-#     db: AsyncSession = Depends(get_db),
-# ):
-#     """Get all points for a specific device."""
-#     from sqlalchemy import select
-
-#     from app.db.models import BACnetDevice, BACnetPoint
-
-#     # Get device
-#     result = await db.execute(select(BACnetDevice).where(BACnetDevice.id == device_id))
-#     device = result.scalar_one_or_none()
-
-#     if not device:
-#         raise HTTPException(status_code=404, detail="Device not found")
-
-#     # Get points
-#     result = await db.execute(
-#         select(BACnetPoint).where(BACnetPoint.device_id == device_id)
-#     )
-#     points = result.scalars().all()
-
-#     return {
-#         "device": {
-#             "id": device.id,
-#             "address": device.address,
-#             "device_id": device.device_id,
-#             "name": device.name,
-#             "vendor": device.vendor,
-#             "model": device.model,
-#             "is_online": device.is_online,
-#             "last_seen": device.last_seen,
-#         },
-#         "points": [
-#             {
-#                 "id": p.id,
-#                 "name": p.name,
-#                 "address": p.address,
-#                 "obj_type": p.obj_type,
-#                 "instance": p.instance,
-#                 "units": p.units,
-#                 "point_id": p.point_id,
-#             }
-#             for p in points
-#         ],
-#     }
 
 
 # @router.websocket("/ws/graphics/{graphic_id}")

@@ -55,7 +55,7 @@ def get_idp_settings(metadata_url: str) -> dict:
 
     # Return cached metadata if available
     if _idp_metadata_cache and _cache_fetched_at:
-        now = datetime.utcnow()
+        now = datetime.now()
         age = (now - _cache_fetched_at).total_seconds()
         if age < 3600:  # Cache for 1 hour
             return _idp_metadata_cache
@@ -64,7 +64,7 @@ def get_idp_settings(metadata_url: str) -> dict:
     try:
         idp_data = OneLogin_Saml2_IdPMetadataParser.parse_remote(metadata_url)
         _idp_metadata_cache = idp_data
-        _cache_fetched_at = datetime.utcnow()
+        _cache_fetched_at = datetime.now()
         return idp_data
     except Exception as e:
         raise HTTPException(
@@ -215,7 +215,7 @@ def create_saml_router() -> APIRouter:
 
         # Redirect using RelayState if present, else home
         relay_state = req["post_data"].get("RelayState", "/")
-        return RedirectResponse(url=relay_state, status_code=303)
+        return RedirectResponse(url=str(relay_state), status_code=303)
 
     @router.get("/metadata")
     async def saml_metadata(request: Request):

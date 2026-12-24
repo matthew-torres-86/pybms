@@ -9,15 +9,12 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 from sqlalchemy.orm import (
-    DeclarativeBase,
     Mapped,
     mapped_column,
     relationship,
 )
 
-
-class Base(DeclarativeBase):
-    pass
+from app.db.models.base import Base
 
 
 class Device(Base):
@@ -37,7 +34,7 @@ class Device(Base):
 
     # Relationships
     points = relationship(
-        "BACnetPoint", back_populates="device", cascade="all, delete-orphan"
+        "Point", back_populates="device", cascade="all, delete-orphan"
     )
 
     def __repr__(self) -> str:

@@ -107,7 +107,7 @@ except RuntimeError as e:
 
 
 # Jinja2 template engine
-templates = Jinja2Templates(directory="frontend/templates")
+templates = Jinja2Templates(directory="app/frontend/templates")
 
 
 # Root page

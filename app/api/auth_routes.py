@@ -1,19 +1,18 @@
 """Authentication routes for local login, logout, and password management."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.local import authenticate_local_user, hash_password, verify_password
 from app.auth.dependencies import get_current_user, require_admin
+from app.auth.local import authenticate_local_user, hash_password, verify_password
 from app.db.crud.users import (
     get_user_by_id,
     set_password,
     update_user_last_login,
 )
 from app.db.engine import get_db
-from app.db.models import User
+from app.db.models.user import User
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 

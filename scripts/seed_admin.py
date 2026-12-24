@@ -1,40 +1,43 @@
 """Create bootstrap admin user."""
+
 import asyncio
-from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, AsyncSession
-from app.db.models import Base
-from app.db.crud.users import create_user, get_user_by_username
+
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
 from app.auth.local import hash_password
+from app.db.crud.users import create_user, get_user_by_username
+from app.db.models.user import Base
 
 
 async def main():
     """Create initial admin user for bootstrap."""
     # Use the correct database URL (matches app/settings.py)
-    db_url = "sqlite+aiosqlite:///./data/dart-bms.db"
-    
+    db_url = "sqlite+aiosqlite:///./data/dart_bms.db"
+
     # Create async engine
     engine = create_async_engine(
         db_url,
         echo=False,
         connect_args={"check_same_thread": False},
     )
-    
+
     # Create all tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-    
+
     # Create session factory
     AsyncSessionLocal = async_sessionmaker(
         engine,
         class_=AsyncSession,
         expire_on_commit=False,
     )
-    
+
     # Create or verify admin user
     async with AsyncSessionLocal() as db:
         try:
             # Check if admin already exists
             existing_admin = await get_user_by_username(db, "admin")
-            
+
             if existing_admin:
                 print("✓ Admin user already exists!")
                 print()
@@ -60,7 +63,7 @@ async def main():
                 )
                 # IMPORTANT: Must commit to persist to database
                 await db.commit()
-                
+
                 print("✓ Created admin user successfully!")
                 print()
                 print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
@@ -74,17 +77,18 @@ async def main():
                 print("  1. Change this password on first login!")
                 print("  2. Use a strong password in production")
                 print("  3. Never commit credentials to version control")
-            
+
             print()
             print("To login:")
             print("  1. Start server: poetry run uvicorn app.main:app --reload")
             print("  2. Go to: http://localhost:8000/docs")
             print("  3. Click POST /api/auth/login")
             print("  4. Enter your credentials")
-            
+
         except Exception as e:
             print(f"❌ Error: {e}")
             import traceback
+
             traceback.print_exc()
             raise
         finally:

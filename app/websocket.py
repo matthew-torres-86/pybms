@@ -1,16 +1,11 @@
 """WebSocket handlers for real-time BACnet data binding."""
 
 import asyncio
-import json
 from datetime import datetime
-from typing import Dict, Set, Optional
+from typing import Dict, Set
 
-from fastapi import WebSocket, WebSocketDisconnect, Depends
-from sqlalchemy.ext.asyncio import AsyncSession
+from fastapi import WebSocket
 
-from app.auth.dependencies import get_current_user
-from app.db.models import User
-from app.db.engine import get_db
 from config import get_logger
 
 logger = get_logger(__name__)
@@ -27,11 +22,11 @@ class GraphicsWebSocketManager:
     async def connect(self, websocket: WebSocket, graphic_id: int):
         """Accept a WebSocket connection for a graphic."""
         await websocket.accept()
-        
+
         async with self.lock:
             if graphic_id not in self.active_connections:
                 self.active_connections[graphic_id] = {}
-            
+
             self.active_connections[graphic_id][websocket] = set()
             logger.info(f"Client connected to graphic {graphic_id}")
 
@@ -44,31 +39,47 @@ class GraphicsWebSocketManager:
                     del self.active_connections[graphic_id]
                 logger.info(f"Client disconnected from graphic {graphic_id}")
 
-    async def subscribe_point(self, websocket: WebSocket, graphic_id: int, point_id: str):
+    async def subscribe_point(
+        self, websocket: WebSocket, graphic_id: int, point_id: str
+    ):
         """Subscribe to updates for a specific point."""
         async with self.lock:
-            if graphic_id in self.active_connections and websocket in self.active_connections[graphic_id]:
+            if (
+                graphic_id in self.active_connections
+                and websocket in self.active_connections[graphic_id]
+            ):
                 self.active_connections[graphic_id][websocket].add(point_id)
-                logger.info(f"Client subscribed to point {point_id} on graphic {graphic_id}")
+                logger.info(
+                    f"Client subscribed to point {point_id} on graphic {graphic_id}"
+                )
 
-    async def unsubscribe_point(self, websocket: WebSocket, graphic_id: int, point_id: str):
+    async def unsubscribe_point(
+        self, websocket: WebSocket, graphic_id: int, point_id: str
+    ):
         """Unsubscribe from a point."""
         async with self.lock:
-            if graphic_id in self.active_connections and websocket in self.active_connections[graphic_id]:
+            if (
+                graphic_id in self.active_connections
+                and websocket in self.active_connections[graphic_id]
+            ):
                 self.active_connections[graphic_id][websocket].discard(point_id)
 
-    async def broadcast_point_update(self, graphic_id: int, point_id: str, value: float | bool | str, timestamp: datetime = None):
+    async def broadcast_point_update(
+        self,
+        graphic_id: int,
+        point_id: str,
+        value: float | bool | str,
+        timestamp: datetime = datetime.now(),
+    ):
         """Broadcast a point value update to all subscribed clients on a graphic or all graphics if graphic_id=0."""
-        if not timestamp:
-            timestamp = datetime.utcnow()
-        
+
         message = {
             "type": "point_update",
             "point_id": point_id,
             "value": value if not isinstance(value, bool) else value,
             "timestamp": timestamp.isoformat(),
         }
-        
+
         disconnected = []
         async with self.lock:
             if graphic_id == 0:
@@ -85,8 +96,10 @@ class GraphicsWebSocketManager:
                 # Broadcast to specific graphic
                 if graphic_id not in self.active_connections:
                     return
-                
-                for websocket, subscriptions in self.active_connections[graphic_id].items():
+
+                for websocket, subscriptions in self.active_connections[
+                    graphic_id
+                ].items():
                     # Only send if client subscribed to this point
                     if point_id in subscriptions:
                         try:
@@ -94,7 +107,7 @@ class GraphicsWebSocketManager:
                         except Exception as e:
                             logger.warning(f"Failed to send to client: {e}")
                             disconnected.append((websocket, graphic_id))
-        
+
         # Clean up disconnected clients
         for ws, gid in disconnected:
             await self.disconnect(ws, gid)
@@ -105,14 +118,14 @@ class GraphicsWebSocketManager:
         async with self.lock:
             if graphic_id not in self.active_connections:
                 return
-            
+
             for websocket in self.active_connections[graphic_id].keys():
                 try:
                     await websocket.send_json(message)
                 except Exception as e:
                     logger.warning(f"Failed to send to client: {e}")
                     disconnected.append((websocket, graphic_id))
-        
+
         # Clean up disconnected clients
         for ws, gid in disconnected:
             await self.disconnect(ws, gid)

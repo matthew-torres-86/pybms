@@ -25,6 +25,7 @@ python-multipart = ">=0.0.9"
 aiofiles = ">=23.0.0"
 itsdangerous = ">=2.2.0"
 passlib = {extras = ["bcrypt"], version = ">=1.7.4"}
+pydantic = "^2.14.4"
 
 [tool.poetry.group.dev.dependencies]
 pytest = ">=8.0.0"
@@ -39,3 +40,6 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+
+[tool.poetry.scripts]
+dev = "app.main:main"

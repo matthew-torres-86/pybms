@@ -1,16 +1,15 @@
 """SAML 2.0 authentication using python3-saml."""
 
-import os
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Request, Depends
-from fastapi.responses import RedirectResponse, HTMLResponse
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
 from onelogin.saml2.auth import OneLogin_Saml2_Auth
 from onelogin.saml2.idp_metadata_parser import OneLogin_Saml2_IdPMetadataParser
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.crud.users import get_user_by_email, create_user, update_user_last_login
+from app.db.crud.users import create_user, get_user_by_email, update_user_last_login
 from app.settings import get_settings
 
 # Cache IdP metadata to avoid repeated fetches
@@ -68,7 +67,9 @@ def get_idp_settings(metadata_url: str) -> dict:
         _cache_fetched_at = datetime.utcnow()
         return idp_data
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch IdP metadata: {str(e)}")
+        raise HTTPException(
+            status_code=500, detail=f"Failed to fetch IdP metadata: {str(e)}"
+        )
 
 
 def get_saml_auth(req: dict, settings) -> OneLogin_Saml2_Auth:
@@ -142,7 +143,7 @@ async def jit_provision_user(db: AsyncSession, name_id: str, attributes: dict):
             is_saml_user=True,
         )
 
-        await update_user_last_login(db, user.id)
+        await update_user_last_login(db, int(user.id))
 
     return user
 
@@ -187,9 +188,7 @@ def create_saml_router() -> APIRouter:
         # Check for errors
         errors = auth.get_errors()
         if errors:
-            return HTMLResponse(
-                f"<h1>SAML Error</h1><p>{errors}</p>", status_code=400
-            )
+            return HTMLResponse(f"<h1>SAML Error</h1><p>{errors}</p>", status_code=400)
 
         if not auth.is_authenticated():
             return HTMLResponse(
@@ -279,8 +278,6 @@ def create_saml_router() -> APIRouter:
 
 # Import here to avoid circular imports
 from app.db.engine import get_db
-from app.db.models import User
-
 
 __all__ = [
     "prepare_saml_request",

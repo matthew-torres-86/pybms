@@ -58,7 +58,7 @@
         }
     },
     "mounts": [],
-    "onCreateCommand": "apt-get update && apt-get install -y libxml2-dev libxslt-dev && python3 config/setup_environment.py",
+    "onCreateCommand": "python3 config/setup_environment.py",
     "remoteUser": "vscode",
     "features": {
         "git": "os-provided"

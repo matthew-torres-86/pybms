@@ -3,30 +3,29 @@ Graphics REST API routes with comprehensive validation.
 """
 
 import json
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.engine import get_db
-from app.db.models import User, Graphic
+from app.auth.dependencies import get_current_user
 from app.db.crud.graphics import (
     create_graphic,
-    get_graphic_by_id,
-    get_graphic_by_slug,
-    update_graphic,
     delete_graphic,
     duplicate_graphic,
+    get_graphic_by_id,
+    get_graphic_by_slug,
     list_graphics,
     toggle_published,
+    update_graphic,
 )
-from app.auth.dependencies import get_current_user
+from app.db.engine import get_db
+from app.db.models.user import User
 from app.graphics.models import (
     GraphicCreate,
-    GraphicUpdate,
-    GraphicResponse,
     GraphicListResponse,
+    GraphicResponse,
     GraphicStore,
+    GraphicUpdate,
 )
 
 router = APIRouter(prefix="/api/graphics", tags=["graphics"])
@@ -70,7 +69,7 @@ async def create_new_graphic(
     """Create a new graphic. Requires authentication."""
     # Serialize widgets to JSON
     widgets_json = json.dumps([w.model_dump() for w in req.widgets])
-    
+
     graphic = await create_graphic(
         db,
         name=req.name,
@@ -79,11 +78,11 @@ async def create_new_graphic(
         widgets=widgets_json,
         created_by=user.id,
     )
-    
+
     # Parse widgets back for response
     store = GraphicStore(widgets_json=graphic.widgets)
     graphic.widgets_parsed = store.to_widgets()
-    
+
     return GraphicResponse(
         id=graphic.id,
         name=graphic.name,
@@ -107,18 +106,18 @@ async def get_graphic(
 ):
     """Get a graphic by ID. Requires being owner or admin, or graphic must be published."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     # Check permissions
     is_owner = graphic.created_by == user.id
     is_admin = user.role == "admin"
     is_public = graphic.is_published
-    
+
     if not (is_owner or is_admin or is_public):
         raise HTTPException(status_code=403, detail="Access denied")
-    
+
     # Parse widgets
     store = GraphicStore(widgets_json=graphic.widgets)
     return GraphicResponse(
@@ -143,13 +142,13 @@ async def get_public_graphic(
 ):
     """Get a published graphic by ID (public endpoint)."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     if not graphic.is_published:
         raise HTTPException(status_code=403, detail="Graphic not published")
-    
+
     store = GraphicStore(widgets_json=graphic.widgets)
     return GraphicResponse(
         id=graphic.id,
@@ -173,13 +172,13 @@ async def get_graphic_by_slug_endpoint(
 ):
     """Get a graphic by slug. Public endpoint - returns only if published."""
     graphic = await get_graphic_by_slug(db, slug)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     if not graphic.is_published:
         raise HTTPException(status_code=403, detail="Graphic not published")
-    
+
     store = GraphicStore(widgets_json=graphic.widgets)
     return GraphicResponse(
         id=graphic.id,
@@ -205,14 +204,14 @@ async def update_graphic_endpoint(
 ):
     """Update a graphic. Requires being the owner or admin."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     # Check permissions
     if graphic.created_by != user.id and user.role != "admin":
         raise HTTPException(status_code=403, detail="Only owner or admin can update")
-    
+
     # Prepare update data
     update_kwargs = {
         "name": req.name,
@@ -220,13 +219,13 @@ async def update_graphic_endpoint(
         "svg_background": req.svg_background,
         "updated_by": user.id,
     }
-    
+
     # Handle widgets - serialize to JSON string
     if req.widgets is not None:
         update_kwargs["widgets"] = json.dumps([w.model_dump() for w in req.widgets])
-    
+
     graphic = await update_graphic(db, graphic_id, **update_kwargs)
-    
+
     store = GraphicStore(widgets_json=graphic.widgets)
     return GraphicResponse(
         id=graphic.id,
@@ -251,16 +250,16 @@ async def delete_graphic_endpoint(
 ):
     """Delete a graphic. Requires being the owner or admin."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     # Check permissions
     if graphic.created_by != user.id and user.role != "admin":
         raise HTTPException(status_code=403, detail="Only owner or admin can delete")
-    
+
     await delete_graphic(db, graphic_id)
-    
+
     return {"status": "ok", "message": f"Graphic {graphic_id} deleted"}
 
 
@@ -272,13 +271,13 @@ async def duplicate_graphic_endpoint(
 ):
     """Duplicate a graphic. Requires authentication."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     # Create a copy
     dup = await duplicate_graphic(db, graphic_id, user.id)
-    
+
     store = GraphicStore(widgets_json=dup.widgets)
     return GraphicResponse(
         id=dup.id,
@@ -303,16 +302,16 @@ async def toggle_publish(
 ):
     """Toggle publish status. Requires being the owner or admin."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     # Check permissions
     if graphic.created_by != user.id and user.role != "admin":
         raise HTTPException(status_code=403, detail="Only owner or admin can publish")
-    
+
     graphic = await toggle_published(db, graphic_id)
-    
+
     return {
         "status": "ok",
         "graphic_id": graphic.id,
@@ -328,19 +327,20 @@ async def get_preview(
 ):
     """Get graphic SVG preview. Owner/admin can preview drafts, others see published only."""
     graphic = await get_graphic_by_id(db, graphic_id)
-    
+
     if not graphic:
         raise HTTPException(status_code=404, detail="Graphic not found")
-    
+
     # Check permissions
     is_owner = graphic.created_by == user.id
     is_admin = user.role == "admin"
     is_published = graphic.is_published
-    
+
     if not (is_owner or is_admin or is_published):
         raise HTTPException(status_code=403, detail="Access denied")
-    
+
     from fastapi.responses import Response
+
     return Response(content=graphic.svg_background, media_type="image/svg+xml")
 
 

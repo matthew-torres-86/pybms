@@ -2,11 +2,10 @@
 Phase 0 foundation tests - verify basic app structure.
 """
 
-import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 from app.settings import get_settings
-from app.bacnet import BACnetManager, COVManager
 
 
 def test_app_created():

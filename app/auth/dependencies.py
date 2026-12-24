@@ -3,9 +3,9 @@
 from fastapi import Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.engine import get_db
-from app.db.models import User
 from app.db.crud.users import get_user_by_id
+from app.db.engine import get_db
+from app.db.models.user import User
 
 # Role hierarchy: viewer < operator < admin
 ROLE_ORDER = {"viewer": 0, "operator": 1, "admin": 2}

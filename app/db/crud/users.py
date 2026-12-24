@@ -8,7 +8,7 @@ from typing import Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import User
+from app.db.models.user import User
 
 
 async def get_user_by_id(db: AsyncSession, user_id: int) -> Optional[User]:
@@ -94,7 +94,9 @@ async def update_last_login(db: AsyncSession, user_id: int) -> Optional[User]:
     return user
 
 
-async def set_password(db: AsyncSession, user_id: int, password_hash: str) -> Optional[User]:
+async def set_password(
+    db: AsyncSession, user_id: int, password_hash: str
+) -> Optional[User]:
     """Set user password hash."""
     user = await get_user_by_id(db, user_id)
     if user:
@@ -133,15 +135,15 @@ async def list_users(
 ) -> list[User]:
     """List users with optional filters."""
     query = select(User)
-    
+
     if role is not None:
         query = query.where(User.role == role)
     if is_active is not None:
         query = query.where(User.is_active == is_active)
-    
+
     query = query.offset(skip).limit(limit)
     result = await db.execute(query)
-    return result.scalars().all()
+    return list(result.scalars().all())
 
 
 async def delete_user(db: AsyncSession, user_id: int) -> bool:

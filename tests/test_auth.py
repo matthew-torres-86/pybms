@@ -3,13 +3,12 @@ Tests for authentication and authorization.
 """
 
 import pytest
-from fastapi.testclient import TestClient
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.local import hash_password, verify_password, authenticate_local_user
+from app.auth.local import authenticate_local_user, hash_password, verify_password
 from app.db.crud.users import create_user, get_user_by_username
-from app.db.models import User
+from app.db.models.user import User
 
 
 class TestPasswordHashing:
@@ -93,9 +92,7 @@ class TestLocalAuth:
         assert authenticated is None
 
     @pytest.mark.asyncio
-    async def test_authenticate_local_user_not_found(
-        self, async_session: AsyncSession
-    ):
+    async def test_authenticate_local_user_not_found(self, async_session: AsyncSession):
         """Test authentication fails for nonexistent user."""
         authenticated = await authenticate_local_user(
             async_session, "nonexistent_user", "password"
@@ -237,6 +234,7 @@ class TestAuthEndpoints:
         user = await get_user_by_username(async_session, user.username)
         from app.auth.local import hash_password
 
+        assert user is not None
         user.password_hash = hash_password(old_password)
         await async_session.commit()
 
@@ -335,7 +333,15 @@ class TestAuthorizationRBAC:
         # Cannot write
         response = await client.post(
             "/api/bacnet/points/write",
-            json={"spec": {"address": "192.168.1.1", "obj_type": "analogValue", "instance": 1, "prop": "presentValue"}, "value": 100},
+            json={
+                "spec": {
+                    "address": "192.168.1.1",
+                    "obj_type": "analogValue",
+                    "instance": 1,
+                    "prop": "presentValue",
+                },
+                "value": 100,
+            },
         )
         assert response.status_code == 403
 
@@ -366,7 +372,15 @@ class TestAuthorizationRBAC:
         # Try to write (will fail because BACnet not connected, but passes auth)
         response = await client.post(
             "/api/bacnet/points/write",
-            json={"spec": {"address": "192.168.1.1", "obj_type": "analogValue", "instance": 1, "prop": "presentValue"}, "value": 100},
+            json={
+                "spec": {
+                    "address": "192.168.1.1",
+                    "obj_type": "analogValue",
+                    "instance": 1,
+                    "prop": "presentValue",
+                },
+                "value": 100,
+            },
         )
         # Should get 503 (service unavailable) not 403 (forbidden)
         assert response.status_code in [503, 502]

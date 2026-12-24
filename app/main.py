@@ -2,7 +2,6 @@
 FastAPI application factory.
 """
 
-import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -13,9 +12,8 @@ from starlette.requests import Request
 from starlette.responses import HTMLResponse
 
 from app.api import api_router
-from app.bacnet import BACnetManager, COVManager
-from app.data_simulator import data_simulator
-from app.db.engine import init_db, dispose_db
+from app.bacnet import BACnetDriver
+from app.db.engine import dispose_db, init_db
 from app.pages import register_page_routes
 from app.settings import get_settings
 from config import get_logger
@@ -42,41 +40,18 @@ async def lifespan(app: FastAPI):
 
     # Initialize BACnet manager
     settings = get_settings()
-    bacnet_manager = BACnetManager(use_mock=settings.bacnet_mock)
-    cov_manager = COVManager()
+    bacnet_driver = BACnetDriver()
 
     try:
-        await bacnet_manager.start()
+        await bacnet_driver.start()
     except Exception as e:
         logger.error(f"Failed to start BACnet: {e}")
 
-    app.state.bacnet = bacnet_manager
-    app.state.cov = cov_manager
-
-    # Start COV dispatcher task
-    cov_task = asyncio.create_task(cov_manager.dispatch_loop())
-    
-    # Start data simulator for testing
-    simulator_task = asyncio.create_task(data_simulator.start_simulation())
+    app.state.bacnet = bacnet_driver
 
     yield
 
-    # Cleanup
-    cov_task.cancel()
-    simulator_task.cancel()
-    
-    try:
-        await cov_task
-    except asyncio.CancelledError:
-        pass
-    
-    try:
-        await simulator_task
-    except asyncio.CancelledError:
-        pass
-    
-    await data_simulator.stop_simulation()
-    await bacnet_manager.stop()
+    await bacnet_driver.stop()
     await shutdown()
 
 
@@ -155,7 +130,7 @@ async def login_page(request: Request):
 register_page_routes(app, templates)
 
 
-if __name__ == "__main__":
+def main():
     import uvicorn
 
     uvicorn.run(
@@ -163,4 +138,9 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=settings.app_port,
         log_level=settings.log_level.lower(),
+        reload=True,
     )
+
+
+if __name__ == "__main__":
+    main()

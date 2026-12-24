@@ -3,12 +3,12 @@ CRUD operations for graphics.
 """
 
 import json
-from typing import Optional, List
+from typing import List, Optional
 
-from sqlalchemy import select, func, and_
+from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import Graphic, User
+from app.db.models.user import Graphic
 
 
 async def _generate_unique_slug(db: AsyncSession, base_slug: str) -> str:
@@ -17,12 +17,14 @@ async def _generate_unique_slug(db: AsyncSession, base_slug: str) -> str:
     existing = await db.scalar(select(Graphic).where(Graphic.slug == base_slug))
     if not existing:
         return base_slug
-    
+
     # Find the highest counter for this slug pattern
     counter = 1
     while True:
         candidate_slug = f"{base_slug}-{counter}"
-        existing = await db.scalar(select(Graphic).where(Graphic.slug == candidate_slug))
+        existing = await db.scalar(
+            select(Graphic).where(Graphic.slug == candidate_slug)
+        )
         if not existing:
             return candidate_slug
         counter += 1
@@ -40,11 +42,11 @@ async def create_graphic(
     # Ensure widgets is a string
     if not isinstance(widgets, str):
         widgets = json.dumps(widgets) if widgets else "[]"
-    
+
     # Generate slug from name with uniqueness check
     base_slug = name.lower().replace(" ", "-").replace("/", "-")
     slug = await _generate_unique_slug(db, base_slug)
-    
+
     graphic = Graphic(
         name=name,
         slug=slug,
@@ -53,7 +55,7 @@ async def create_graphic(
         widgets=widgets,
         created_by=created_by,
     )
-    
+
     db.add(graphic)
     await db.commit()
     await db.refresh(graphic)
@@ -79,17 +81,17 @@ async def list_graphics(
 ) -> List[Graphic]:
     """List graphics with optional filters."""
     query = select(Graphic)
-    
+
     if published_only:
         query = query.where(Graphic.is_published == True)
-    
+
     if created_by is not None:
         query = query.where(Graphic.created_by == created_by)
-    
+
     query = query.offset(skip).limit(limit).order_by(Graphic.created_at.desc())
-    
+
     result = await db.execute(query)
-    return result.scalars().all()
+    return list(result.scalars().all())
 
 
 async def update_graphic(
@@ -105,7 +107,7 @@ async def update_graphic(
     graphic = await get_graphic_by_id(db, graphic_id)
     if not graphic:
         return None
-    
+
     if name is not None:
         graphic.name = name
         # Only update slug if name changed and new slug doesn't conflict
@@ -113,10 +115,7 @@ async def update_graphic(
         # Check if this new slug conflicts with another graphic
         existing = await db.scalar(
             select(Graphic).where(
-                and_(
-                    Graphic.slug == base_slug,
-                    Graphic.id != graphic_id
-                )
+                and_(Graphic.slug == base_slug, Graphic.id != graphic_id)
             )
         )
         if not existing:
@@ -124,22 +123,22 @@ async def update_graphic(
         else:
             # Generate unique slug
             graphic.slug = await _generate_unique_slug(db, base_slug)
-    
+
     if description is not None:
         graphic.description = description
-    
+
     if svg_background is not None:
         graphic.svg_background = svg_background
-    
+
     if widgets is not None:
         # Ensure widgets is always a JSON string
         if not isinstance(widgets, str):
             widgets = json.dumps(widgets) if widgets else "[]"
         graphic.widgets = widgets
-    
+
     if updated_by is not None:
         graphic.updated_by = updated_by
-    
+
     await db.commit()
     await db.refresh(graphic)
     return graphic
@@ -150,7 +149,7 @@ async def delete_graphic(db: AsyncSession, graphic_id: int) -> bool:
     graphic = await get_graphic_by_id(db, graphic_id)
     if not graphic:
         return False
-    
+
     await db.delete(graphic)
     await db.commit()
     return True
@@ -165,12 +164,12 @@ async def duplicate_graphic(
     original = await get_graphic_by_id(db, graphic_id)
     if not original:
         return None
-    
+
     # Create copy with new name
     new_name = f"{original.name} (Copy)"
     base_slug = new_name.lower().replace(" ", "-").replace("/", "-")
     new_slug = await _generate_unique_slug(db, base_slug)
-    
+
     duplicate = Graphic(
         name=new_name,
         slug=new_slug,
@@ -179,7 +178,7 @@ async def duplicate_graphic(
         widgets=original.widgets,  # Copy widgets as-is (already JSON)
         created_by=new_created_by,
     )
-    
+
     db.add(duplicate)
     await db.commit()
     await db.refresh(duplicate)
@@ -191,7 +190,7 @@ async def toggle_published(db: AsyncSession, graphic_id: int) -> Optional[Graphi
     graphic = await get_graphic_by_id(db, graphic_id)
     if not graphic:
         return None
-    
+
     graphic.is_published = not graphic.is_published
     await db.commit()
     await db.refresh(graphic)

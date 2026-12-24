@@ -1,11 +1,23 @@
-from datetime import datetime
 from ipaddress import IPv4Address
+from typing import Literal, Optional
 
 from BAC0.scripts.Base import DiscoveredDevice
 from pydantic import BaseModel, Field
 
-from app.bacnet.models.bacnet_object import BACnetObject, ObjectType
-from app.db.models.device import Device
+from app.api.models.device import DEVICE_TYPES, Device
+from app.api.models.protocol import DeviceConfig, Protocol
+from app.api.models.registry import device_type_registry
+from app.bacnet.models.bacnet_object import ObjectType
+from app.db.models.device import Device as DBDevice
+
+
+class BACnetIPConfig(DeviceConfig):
+    instance: int
+    address: str | IPv4Address
+    port: int = 47808
+    vendor_id: Optional[int] = None
+    vendor_name: Optional[str] = None
+    network_number: Optional[int] = None
 
 
 class DeviceInstanceRange(BaseModel):
@@ -23,22 +35,40 @@ class DeviceInstanceRange(BaseModel):
     )
 
 
-class BACnetDevice(BACnetObject):
+@device_type_registry.register
+class BACnetDevice(Device):
+    protocol: Literal[Protocol.BACNETIP] = Protocol.BACNETIP
     instance: int
-    device_name: str | None = None
     address: IPv4Address
     object_type: ObjectType = ObjectType.DEVICE
     network_number: int | None = None
     vendor_id: int | None = None
     vendor_name: str | None = None
     port: int = 47808
-    last_seen: datetime | None = None
-    is_online: bool | None = None
+
+    @property
+    def config(self) -> BACnetIPConfig:
+        return BACnetIPConfig(
+            instance=self.instance,
+            address=str(self.address),
+            port=self.port,
+            vendor_id=self.vendor_id,
+            vendor_name=self.vendor_name,
+            network_number=self.network_number,
+        )
 
     @classmethod
-    def from_discovery(cls, discovery: DiscoveredDevice):
+    def from_discovery(
+        cls,
+        discovery: DiscoveredDevice,
+        name: str | None = None,
+    ):
         device_object_instance = discovery["object_instance"]
         return cls(
+            name=name or f"Device-{device_object_instance[1]}",
+            description=f"Device-{device_object_instance[1]}",
+            enabled=True,
+            protocol=Protocol.BACNETIP,
             object_type=ObjectType.DEVICE,
             instance=int(device_object_instance[1]),
             address=IPv4Address(discovery["address"]),
@@ -49,11 +79,20 @@ class BACnetDevice(BACnetObject):
         )
 
     @classmethod
-    def from_device(cls, record: Device):
+    def from_db(cls, db_obj: DBDevice):
         return cls(
             object_type=ObjectType.DEVICE,
-            instance=record.instance,
-            address=IPv4Address(record.address),
-            vendor_id=record.vendor_id,
-            vendor_name=record.vendor_name,
+            instance=db_obj.config["instance"],
+            name=db_obj.name,
+            description=db_obj.description,
+            enabled=db_obj.enabled,
+            protocol=Protocol.BACNETIP,
+            address=db_obj.config["address"],
+            network_number=db_obj.config["network_number"],
+            vendor_id=db_obj.config["vendor_id"],
+            vendor_name=db_obj.config["vendor_name"],
+            port=db_obj.config["port"],
         )
+
+
+DEVICE_TYPES[Protocol.BACNETIP] = BACnetDevice

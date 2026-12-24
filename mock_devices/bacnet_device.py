@@ -45,8 +45,10 @@ async def main():
 
         # Update values at runtime
         while True:
-            dev["TW1"].presentValue = random.uniform(15, 25)
-            dev["Night"].presentValue = random.choice([True, False])
+            if dev["TW1"] is not None:
+                dev["TW1"].presentValue = random.uniform(15, 25)
+            if dev["Night"] is not None:
+                dev["Night"].presentValue = random.choice([True, False])
             await asyncio.sleep(60)
 
 

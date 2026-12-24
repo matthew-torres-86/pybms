@@ -12,7 +12,8 @@ from starlette.requests import Request
 from app.bacnet import BACnetDriver, COVManager
 from app.bacnet.models.bacnet_device import BACnetDevice, DeviceInstanceRange
 from app.bacnet.models.bacnet_object import BACnetObject, ObjectType
-from app.db.crud.devices import get_device_by_instance
+from app.bacnet.models.bacnet_point import BACnetPoint
+from app.db.crud.devices import get_device_by_id
 from app.db.engine import AsyncSession, get_db
 
 router = APIRouter(prefix="/api/bacnet", tags=["bacnet"])
@@ -61,6 +62,7 @@ async def discover_devices(
 
     # Parse networks parameter
     network_list = None
+    devices = []
     if networks:
         try:
             network_list = [int(n) for n in networks.split(",")]
@@ -89,22 +91,20 @@ async def discover_devices(
         raise HTTPException(status_code=500, detail=f"Discovery failed: {str(e)}")
 
 
-@router.get("/device/{device_instance}/objects")
+@router.get("/device/{id}/objects")
 async def discover_objects_on_a_device(
-    device_instance: int,
+    id: int,
     # user: User = Depends(get_current_user),
     bacnet: BACnetDriver = Depends(get_bacnet),
     db: AsyncSession = Depends(get_db),
 ) -> list[BACnetObject]:
     """Get objects of a specific device instance. Requires authentication."""
-    device = await get_device_by_instance(db, device_instance)
+    device = await get_device_by_id(db, id)
     if not device:
-        raise HTTPException(
-            status_code=404, detail=f"Device {device_instance} not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Device {id} not found")
 
     try:
-        objects = await bacnet.discover_device_objects(BACnetDevice.from_device(device))
+        objects = await bacnet.discover_device_objects(BACnetDevice.from_db(device))
         return objects
     except Exception as e:
         raise HTTPException(
@@ -112,11 +112,55 @@ async def discover_objects_on_a_device(
         )
 
 
-@router.get(
-    "/device/{device_instance}/object/{object_type}/{object_instance}/present_value"
-)
+@router.get("/device/{id}/points")
+async def discover_points_on_a_device(
+    id: int,
+    # user: User = Depends(get_current_user),
+    bacnet: BACnetDriver = Depends(get_bacnet),
+    db: AsyncSession = Depends(get_db),
+) -> list[BACnetPoint]:
+    """Get points of a specific device instance. Requires authentication."""
+    device_record = await get_device_by_id(db, id)
+
+    if not device_record:
+        raise HTTPException(status_code=404, detail=f"Device {id} not found")
+    device = BACnetDevice.from_db(device_record)
+
+    objects = await discover_objects_on_a_device(id, bacnet=bacnet, db=db)
+    point_objects = [o for o in objects if o.object_type.is_point()]
+    points = []
+    for object in point_objects:
+        props = await bacnet.read_multiple(
+            address=device.address,
+            obj_type=object.object_type,
+            instance=object.instance,
+            props=object.object_type.properties(),
+        )
+        print(props)
+        name = props[0]
+        description = props[1]
+        present_value = props[2]
+        units = str(props[3]) if "units" in object.object_type.properties() else None
+        point = BACnetPoint(
+            type=object.object_type.to_point_type(),
+            enabled=True,
+            writable=True,
+            object_type=object.object_type,
+            instance=object.instance,
+            name=name,
+            description=description,
+            present_value=present_value,
+            units=units,
+        )
+        points.append(point)
+
+    # points = [BACnetPoint(**o.__dict__) for o in point_objects]
+    return points
+
+
+@router.get("/device/{id}/object/{object_type}/{object_instance}/present_value")
 async def get_object_present_value(
-    device_instance: int,
+    id: int,
     object_type: ObjectType,
     object_instance: int,
     # user: User = Depends(get_current_user),
@@ -124,15 +168,13 @@ async def get_object_present_value(
     bacnet: BACnetDriver = Depends(get_bacnet),
 ) -> bool | float | int | str | None:
     """Get present value of a specific object of a device instance. Requires authentication."""
-    device = await get_device_by_instance(db, device_instance)
+    device = await get_device_by_id(db, id)
     if not device:
-        raise HTTPException(
-            status_code=404, detail=f"Device {device_instance} not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Device {id} not found")
 
     try:
         points = await bacnet.read(
-            address=BACnetDevice.from_device(device).address,
+            address=BACnetDevice.from_db(device).address,
             obj_type=object_type,
             instance=object_instance,
             prop="presentValue",

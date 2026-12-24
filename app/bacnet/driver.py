@@ -72,6 +72,19 @@ class BACnetDriver:
             f"{address}:{self.port} {obj_type} {instance} {prop}"
         )
 
+    async def read_multiple(
+        self,
+        address: IPv4Address,
+        obj_type: str,
+        instance: int,
+        props: list[str] = ["all"],
+    ):
+        if self.bacnet is None:
+            raise RuntimeError("BACnet manager is not started.")
+        return await self.bacnet.readMultiple(
+            f"{address}:{self.port} {obj_type} {instance} {' '.join(props)}"
+        )
+
     async def discover_devices(
         self,
         global_broadcast: bool = False,
@@ -87,7 +100,14 @@ class BACnetDriver:
         )
         if self.bacnet.discoveredDevices:
             for device in self.bacnet.discoveredDevices.values():
-                self.devices.append(BACnetDevice.from_discovery(device))
+                props = await self.read_multiple(
+                    address=IPv4Address(device["address"]),
+                    obj_type="device",
+                    instance=int(device["object_instance"][1]),
+                    props=ObjectType.DEVICE.properties(),
+                )
+                name = props[0]
+                self.devices.append(BACnetDevice.from_discovery(device, name))
 
         return self.devices
 

@@ -57,8 +57,8 @@ async def lifespan(app: FastAPI):
 
 # Create app
 app = FastAPI(
-    title="dart-bms",
-    description="Dartmouth Building Management System",
+    title="bms-lite",
+    description="A Lightweight, API-first Building Management System",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -101,7 +101,7 @@ async def health():
 
 # Static files
 try:
-    app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
+    app.mount("/static", StaticFiles(directory="app/frontend/static"), name="static")
 except RuntimeError as e:
     logger.warning(f"Static files not mounted: {e}")
 

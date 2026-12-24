@@ -8,42 +8,38 @@ from fastapi import (
     HTTPException,
 )
 
-from app.bacnet.models.bacnet_device import BACnetDevice
-from app.db.crud.devices import get_device_by_instance, insert_device, list_devices
+from app.api.models.registry import device_type_registry
+from app.bacnet import AnyDevice
+from app.db.crud.devices import get_device_by_id, insert_device, list_devices
 from app.db.engine import AsyncSession, get_db
 
 router = APIRouter(prefix="/api/devices", tags=["devices"])
 
 
-@router.get("/devices", response_model=list[BACnetDevice])
+@router.get("/devices", response_model=list[AnyDevice])
 async def get_devices_from_db(
     # user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List known devices from cache. Requires authentication."""
-    return [BACnetDevice.from_device(d) for d in await list_devices(db)]
+    """List devices stored in the database."""
+    return [device_type_registry.from_db(d) for d in await list_devices(db)]
 
 
-@router.get("/device/{device_instance}", response_model=BACnetDevice)
+@router.get("/device/{id}", response_model=AnyDevice)
 async def get_device_by_instance_from_db(
-    device_instance: int,
+    id: int,
     # user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get device details. Requires authentication."""
-    device = await get_device_by_instance(db, device_instance)
+    device = await get_device_by_id(db, id)
     if not device:
-        raise HTTPException(
-            status_code=404, detail=f"Device {device_instance} not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Device {id} not found")
 
-    return BACnetDevice.from_device(device)
+    return device_type_registry.from_db(device)
 
 
-@router.post("/device", response_model=BACnetDevice)
-async def save_device_to_db(
-    device: BACnetDevice,
-    db: AsyncSession = Depends(get_db),
-):
-    """Save a device to the database."""
-    return await insert_device(db, device)
+@router.post("/device", response_model=AnyDevice, status_code=201)
+async def save_device_to_db(device: AnyDevice, db: AsyncSession = Depends(get_db)):
+    row = await insert_device(db, device.to_db())
+    return device_type_registry.from_db(row)

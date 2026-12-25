@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.3, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="1011.8px" height="264px" viewBox="0 0 1011.8 264" style="enable-background:new 0 0 1011.8 264;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#676767;}
+	.st1{fill:#7F7E7F;}
+	.st2{fill:#DCDCDD;}
+	.st3{fill:#999A9A;}
+	.st4{fill:#8B8A8D;}
+	.st5{fill:#969696;}
+	.st6{fill:#989997;}
+	.st7{fill:#1C1B1C;}
+	.st8{fill:#939494;}
+	.st9{fill:#232323;}
+	.st10{fill:#E0E0E2;}
+	.st11{fill:#E2E1E1;}
+	.st12{fill:#232424;}
+	.st13{fill:#E1E1E1;}
+	.st14{fill:#242324;}
+	.st15{fill:#141514;}
+	.st16{fill:#1B1A1B;}
+	.st17{fill:#E1E1E0;}
+	.st18{fill:#A5A6A6;}
+	.st19{fill:#A0A09F;}
+	.st20{fill:#858586;}
+	.st21{fill:#706F70;}
+</style>
+<title>AHU-Duct-Vert</title>
+<g>
+	<g id="Symbols">
+		<g id="AHU-Duct-Vert">
+			<polygon id="LEFT" class="st0" points="139.3,99 43.1,183.9 43.1,0 139.3,0 			"/>
+			<rect id="BACK" x="186.9" class="st1" width="781.6" height="94"/>
+			<rect x="148.3" class="st2" width="42.2" height="50.4"/>
+			<polygon class="st3" points="148.3,0 139.3,0 139.3,57.8 148.3,50.4 			"/>
+			<rect x="233.5" y="93.9" class="st2" width="692.1" height="42.1"/>
+			<polygon class="st4" points="226.3,142.7 918.7,142.7 925.6,136 233.5,136 			"/>
+			<polygon class="st5" points="1011.8,0 1011.8,50 1004.8,55.8 1004.8,0 			"/>
+			<polygon class="st6" points="871.8,0 871.8,171.5 864.4,178.1 864.4,0 			"/>
+			<polygon class="st7" points="871.8,171.5 871.8,214.4 879.4,207.6 879.4,250.2 864.4,264 864.4,178.1 			"/>
+			<polygon class="st8" points="879.4,207.6 996.8,105.1 996.8,148.1 879.4,250.2 			"/>
+			<polygon class="st7" points="996.8,148.1 1011.8,135.7 1011.8,50 1004.4,56.1 1004.4,98.9 996.8,105.1 			"/>
+			<polygon class="st9" points="864.4,178.1 821.3,178.1 821.3,219.7 778.4,219.7 778.4,264 864.4,264 			"/>
+			<rect x="821.3" class="st10" width="43.1" height="178.1"/>
+			<rect x="86" y="219.7" class="st11" width="692.4" height="44.3"/>
+			<polygon class="st12" points="86,219.7 43.1,219.7 43.1,177.7 0.2,177.7 0.2,264 86,264 			"/>
+			<polygon class="st13" points="0,0 43.1,0 43.1,177.7 0.2,177.7 			"/>
+			<polygon class="st14" points="190.5,50.4 190.5,92.6 233.5,92.6 233.5,135.9 148.3,135.9 148.3,50.4 			"/>
+			<polygon class="st15" points="233.5,135.9 226.3,142.7 182,142.7 174.7,149.2 131.8,149.2 148.3,135.9 			"/>
+			<polygon class="st16" points="148.3,50.4 139.3,57.8 139.3,99 131.8,105.7 131.8,149.2 148.3,135.9 			"/>
+			<polygon class="st17" points="233.5,135.9 821.4,135.9 821.3,93.1 233.5,93.1 			"/>
+			<polygon class="st18" points="233.5,135.9 226.3,142.7 821.4,142.7 821.4,135.9 			"/>
+			<polygon class="st19" points="131.8,105.7 43.1,183.9 43.1,219.7 51.1,219.7 131.8,149.2 			"/>
+			<polygon class="st20" points="131.8,149.2 169.7,149.2 88.7,219.7 51.1,219.7 			"/>
+			<polygon class="st14" points="1004.4,98.9 1004.4,51.5 968.6,51.5 968.6,94 925.6,94 925.6,136 961.4,136 			"/>
+			<polygon id="RIGHT" class="st21" points="1004.6,0 871.8,0 871.8,214.4 1004.6,99 			"/>
+		</g>
+	</g>
+</g>
+</svg>

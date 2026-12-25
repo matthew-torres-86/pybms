@@ -8,12 +8,12 @@ from fastapi import (
     HTTPException,
 )
 
-from app.api.models.registry import device_type_registry
-from app.bacnet import AnyDevice
 from app.db.crud.devices import get_device_by_id, insert_device, list_devices
 from app.db.engine import AsyncSession, get_db
+from app.device.protocols import AnyDevice
+from app.device.registry import device_type_registry
 
-router = APIRouter(prefix="/api/devices", tags=["devices"])
+router = APIRouter(prefix="/api", tags=["devices"])
 
 
 @router.get("/devices", response_model=list[AnyDevice])
@@ -43,3 +43,11 @@ async def get_device_by_instance_from_db(
 async def save_device_to_db(device: AnyDevice, db: AsyncSession = Depends(get_db)):
     row = await insert_device(db, device.to_db())
     return device_type_registry.from_db(row)
+
+
+@router.post("/devices", response_model=list[AnyDevice], status_code=201)
+async def save_devices_to_db(
+    devices: list[AnyDevice], db: AsyncSession = Depends(get_db)
+):
+    rows = [await insert_device(db, device.to_db()) for device in devices]
+    return [device_type_registry.from_db(row) for row in rows]

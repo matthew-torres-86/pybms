@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="272.2px" height="866.2px" viewBox="0 0 272.2 866.2" enable-background="new 0 0 272.2 866.2" xml:space="preserve">
+<title>Damper-Parallel-Vertical-0007</title>
+<g>
+	<g id="Symbols">
+		<g id="Damper-Parallel-Vertical">
+			<g id="VerticalFrame">
+				
+					<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="-3417.3398" y1="3914.9001" x2="-3417.3398" y2="4036.03" gradientTransform="matrix(6.123234e-17 1 1 -6.123234e-17 -3912.1899 3850.4399)">
+					<stop  offset="5.000000e-02" style="stop-color:#1C1C1C"/>
+					<stop  offset="0.15" style="stop-color:#4F4E4F"/>
+					<stop  offset="0.51" style="stop-color:#201F20"/>
+					<stop  offset="0.85" style="stop-color:#4E4F4E"/>
+					<stop  offset="0.95" style="stop-color:#1E1E1F"/>
+				</linearGradient>
+				<rect x="3" y="0" fill="url(#SVGID_1_)" width="120.2" height="866.2"/>
+				<rect x="112.8" y="410.1" fill="#515152" width="4.1" height="440.6"/>
+				<polygon fill="#383938" points="116.9,410.1 121.6,406.3 121.6,846.9 116.9,850.7 				"/>
+				<polygon fill="#2E2F2E" points="112.8,410.1 117.5,406.3 121.6,406.3 116.9,410.1 				"/>
+				<rect y="410.1" fill="#515152" width="4.1" height="440.6"/>
+				<polygon fill="#383938" points="4.1,410.1 8.8,406.3 8.8,846.9 4.1,850.7 				"/>
+				<polygon fill="#2E2F2E" points="0,410.1 4.7,406.3 8.8,406.3 4.1,410.1 				"/>
+				<rect x="112.8" y="16" fill="#515152" width="4.1" height="324.4"/>
+				<polygon fill="#383938" points="116.9,16 121.6,12.2 121.6,336.6 116.9,340.4 				"/>
+				<polygon fill="#2E2F2E" points="112.8,16 117.5,12.2 121.6,12.2 116.9,16 				"/>
+				<rect y="16" fill="#515152" width="4.1" height="324.4"/>
+				<polygon fill="#383938" points="4.1,16 8.8,12.2 8.8,336.6 4.1,340.4 				"/>
+				<polygon fill="#2E2F2E" points="0,16 4.7,12.2 8.8,12.2 4.1,16 				"/>
+				<rect x="123.2" y="42.4" fill="#393939" width="7.1" height="781.1"/>
+				<polygon fill="#383838" points="130.3,823.5 260,710.7 257.6,709.5 130.3,820 				"/>
+				<polygon fill="#2E2F2E" points="260,710.7 266.6,710.7 136.4,823.5 130.3,823.5 				"/>
+				<polygon fill="#393838" points="266.6,710.7 272.2,737.8 173.6,823.5 136.4,823.5 				"/>
+				<polygon fill="#393838" points="272.2,737.8 272.2,42.4 266.8,42.4 266.6,710.7 				"/>
+				<polygon fill="#474847" points="266.6,710.7 260,710.7 260,42.4 266.8,42.4 				"/>
+				<polygon fill="#686868" points="260,710.7 257.6,709.5 257.6,42.4 260,42.4 				"/>
+				<g id="Rear">
+					
+						<linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="-3460.74" y1="4066.03" x2="-3460.74" y2="4170.3203" gradientTransform="matrix(6.123234e-17 1 1 -6.123234e-17 -3912.1899 3850.4399)">
+						<stop  offset="0" style="stop-color:#2A2A2B"/>
+						<stop  offset="0.11" style="stop-color:#474848"/>
+						<stop  offset="0.3" style="stop-color:#333334"/>
+						<stop  offset="0.43" style="stop-color:#2B2B2C"/>
+						<stop  offset="0.7" style="stop-color:#3D3D3E"/>
+						<stop  offset="0.93" style="stop-color:#474848"/>
+						<stop  offset="1" style="stop-color:#181718"/>
+					</linearGradient>
+					<polygon fill="url(#SVGID_2_)" points="257.6,709.5 226.3,737 154.1,737 154.1,42.4 257.6,42.4 					"/>
+					
+						<linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="148.2219" y1="-419.8984" x2="176.2819" y2="-452.1784" gradientTransform="matrix(1 0 0 -1 0 324)">
+						<stop  offset="0" style="stop-color:#474848"/>
+						<stop  offset="0.18" style="stop-color:#3E3F3F"/>
+						<stop  offset="0.62" style="stop-color:#2B2B2C"/>
+						<stop  offset="0.83" style="stop-color:#3D3D3E"/>
+						<stop  offset="1" style="stop-color:#474848"/>
+					</linearGradient>
+					<polygon fill="url(#SVGID_3_)" points="226.3,737 130.3,820 130.3,757.5 154.1,737 					"/>
+					<polygon fill="#191919" points="154.1,42.4 154.1,737.9 150.3,710.4 150.3,42.4 					"/>
+					<rect x="147.3" y="42.4" fill="#4C4C4C" width="3" height="667.9"/>
+					<polygon fill="#2D2E2D" points="150.3,710.4 130.3,727.5 130.3,724.2 147.3,710.4 					"/>
+					<polygon fill="#191919" points="130.3,757.5 154.1,737 150.3,710.4 130.3,727.5 					"/>
+				</g>
+			</g>
+			<g id="Dampers0007">
+				<polygon fill="#AEAEAF" points="130.3,734.2 236.1,641.7 233.1,638.8 130.3,728.8 				"/>
+				
+					<linearGradient id="SVGID_4_" gradientUnits="userSpaceOnUse" x1="160.9185" y1="-361.6613" x2="207.5485" y2="-415.3014" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_4_)" d="M130.3,734.2V781l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					l18.3-34.3L130.3,734.2z"/>
+				<polygon fill="#AEAEAF" points="130.3,639.2 236.1,546.7 233.1,543.8 130.3,633.8 				"/>
+				
+					<linearGradient id="SVGID_5_" gradientUnits="userSpaceOnUse" x1="160.9185" y1="-266.6613" x2="207.5485" y2="-320.3014" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_5_)" d="M130.3,639.2V686l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					l18.3-34.3L130.3,639.2z"/>
+				<polygon fill="#AEAEAF" points="130.3,543.5 236.1,451 233.1,448.1 130.3,538.1 				"/>
+				
+					<linearGradient id="SVGID_6_" gradientUnits="userSpaceOnUse" x1="160.9357" y1="-170.9764" x2="207.5657" y2="-224.6264" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_6_)" d="M130.3,543.5v46.8l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					l18.3-34.3L130.3,543.5z"/>
+				<polygon fill="#AEAEAF" points="130.3,448.5 236.1,356 233.1,353.1 130.3,443.1 				"/>
+				
+					<linearGradient id="SVGID_7_" gradientUnits="userSpaceOnUse" x1="160.9357" y1="-75.9764" x2="207.5657" y2="-129.6264" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_7_)" d="M130.3,448.5v46.8l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					l18.3-34.3L130.3,448.5z"/>
+				<polygon fill="#AEAEAF" points="130.3,352.8 236.1,260.4 233.1,257.5 130.3,347.5 				"/>
+				
+					<linearGradient id="SVGID_8_" gradientUnits="userSpaceOnUse" x1="160.9532" y1="19.6988" x2="207.5831" y2="-33.9412" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_8_)" d="M130.3,352.8v46.8l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					l18.3-34.3L130.3,352.8z"/>
+				<polygon fill="#AEAEAF" points="130.3,258.5 236.1,166 233.1,163.1 130.3,253.1 				"/>
+				
+					<linearGradient id="SVGID_9_" gradientUnits="userSpaceOnUse" x1="160.9357" y1="114.0236" x2="207.5658" y2="60.3736" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_9_)" d="M130.3,258.5v46.8l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					l18.3-34.3L130.3,258.5z"/>
+				<polygon fill="#AEAEAF" points="130.3,162.5 236.1,70 233.1,67.1 130.3,157.1 				"/>
+				
+					<linearGradient id="SVGID_10_" gradientUnits="userSpaceOnUse" x1="160.9073" y1="209.9988" x2="207.5372" y2="156.3489" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.43" style="stop-color:#838283"/>
+					<stop  offset="0.44" style="stop-color:#929292"/>
+					<stop  offset="0.48" style="stop-color:#898989"/>
+					<stop  offset="0.52" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.54" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<path fill="url(#SVGID_10_)" d="M130.3,162.5v46.8l58.1-51l17.2-32.5c0,0,6.3-6.1,9.8-9.5c4.9-4.8-1.9-7.1-1.9-7.1l4.4-4.9
+					L236.1,70L130.3,162.5z"/>
+				<polygon fill="#AEAEAF" points="130.3,67.1 158.5,42.4 152.6,42.4 130.3,61.8 				"/>
+				
+					<linearGradient id="SVGID_11_" gradientUnits="userSpaceOnUse" x1="134.0038" y1="281.7834" x2="180.8338" y2="227.9134" gradientTransform="matrix(1 0 0 -1 0 324)">
+					<stop  offset="0" style="stop-color:#797878"/>
+					<stop  offset="0.39" style="stop-color:#838283"/>
+					<stop  offset="0.41" style="stop-color:#929292"/>
+					<stop  offset="0.45" style="stop-color:#898989"/>
+					<stop  offset="0.49" style="stop-color:#A0A1A1"/>
+					<stop  offset="0.55" style="stop-color:#6E6E6E"/>
+					<stop  offset="1" style="stop-color:#949394"/>
+				</linearGradient>
+				<polyline fill="url(#SVGID_11_)" points="158.5,42.4 130.3,67.1 130.3,113 187.8,64.5 199.4,42.4 				"/>
+			</g>
+		</g>
+	</g>
+</g>
+</svg>

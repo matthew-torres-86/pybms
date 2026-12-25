@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.3, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="1011.8px" height="264px" viewBox="0 0 1011.8 264" style="enable-background:new 0 0 1011.8 264;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#676767;}
+	.st1{fill:#7F7E7F;}
+	.st2{fill:#DCDCDD;}
+	.st3{fill:#999A9A;}
+	.st4{fill:#232424;}
+	.st5{fill:#171717;}
+	.st6{fill:#E0E2E1;}
+	.st7{fill:#232423;}
+	.st8{fill:#171817;}
+	.st9{fill:url(#SVGID_1_);}
+	.st10{fill:#1C1C1C;}
+	.st11{fill:#7F7F7E;}
+	.st12{fill:#959595;}
+	.st13{fill:#80807F;}
+	.st14{fill:#969696;}
+	.st15{fill:#989997;}
+	.st16{fill:#E0E0E2;}
+	.st17{fill:#E1E1E1;}
+	.st18{fill:#706F70;}
+</style>
+<title>AHU-Duct-Vert</title>
+<g>
+	<g id="Symbols">
+		<g id="AHU-Duct-Vert">
+			<polygon id="LEFT" class="st0" points="143.8,264 40.8,264 40.8,122.7 143.8,37.3 			"/>
+			<rect id="BACK" x="186.9" y="45.4" class="st1" width="781.6" height="218.6"/>
+			<rect x="148.3" y="88" class="st2" width="42.2" height="176"/>
+			<polygon class="st3" points="148.3,88 139.3,94 139.3,264 148.3,264 			"/>
+			<rect x="231.7" y="6.8" class="st2" width="694.9" height="38.6"/>
+			<polygon class="st4" points="0,214.5 43.1,214.5 43.1,171.6 85.7,171.6 85.7,129.6 0,129.6 			"/>
+			<polygon class="st5" points="0,129.6 16.3,115.3 58.2,115.3 50.2,121.9 93,121.9 85.7,129.6 			"/>
+			<polyline class="st6" points="85.7,129.6 85.7,171.6 777.5,171.6 777.5,129.6 85.7,129.6 			"/>
+			<polyline class="st7" points="777.5,171.6 821.3,171.6 821.3,214.4 864.4,214.4 864.4,129.6 777.5,129.6 777.5,171.6 			"/>
+			<polyline class="st8" points="777.5,129.6 864.4,129.6 879.4,115.8 835.9,115.8 829.1,121.9 785.4,121.9 777.5,129.6 			"/>
+			
+				<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="435.55" y1="-66.5" x2="435.55" y2="-68.94" gradientTransform="matrix(1 0 0 1 0 196)">
+				<stop  offset="0.28" style="stop-color:#EBEDEC"/>
+				<stop  offset="1" style="stop-color:#807F80"/>
+			</linearGradient>
+			<polygon class="st9" points="93,121.9 85.7,129.6 777.5,129.6 785.4,121.9 			"/>
+			<polygon class="st10" points="879.4,115.8 879.4,158.8 871.8,165.3 871.8,208.3 864.4,214.4 864.4,129.6 			"/>
+			<polygon class="st11" points="879.4,115.8 997.8,13.3 953,13.3 835.9,115.8 			"/>
+			<polygon class="st12" points="879.4,158.8 997.8,56 997.8,13.3 879.4,115.8 			"/>
+			<polygon class="st8" points="953,13.3 926.7,36.3 926.7,6.7 916.8,6.7 925.3,0 1011.8,0 997.8,13.3 			"/>
+			<polygon class="st10" points="1011.8,0 1011.8,86.8 1004.6,93.1 1004.6,88 968.6,88 968.6,81.3 997.8,56 997.8,13.3 			"/>
+			<polygon class="st13" points="925.3,0 232.5,0 225.3,6.8 916.8,6.7 			"/>
+			<polygon class="st5" points="232.5,0 147.8,0 132.8,12.8 175.1,12.8 147.1,37.3 131.1,51.3 131.1,57.6 139.3,50.6 139.3,94 
+				148.3,88 190.5,88 190.5,45.4 231.7,45.4 231.7,6.8 225.3,6.8 			"/>
+			<polygon class="st1" points="175.1,12.8 131.1,51.3 131.1,57.6 56.8,121.9 50.2,121.9 58.2,115.3 16.3,115.3 132.8,12.8 			"/>
+			<polygon class="st14" points="1011.8,86.8 1011.8,264 1004.8,264 1004.6,93.1 			"/>
+			<polygon class="st15" points="871.8,208.3 871.8,264 864.4,264 864.4,214.4 			"/>
+			<rect x="821.3" y="214.4" class="st16" width="43.1" height="49.6"/>
+			<polygon class="st17" points="0,214.5 43.1,214.5 43.1,264 0.2,264 			"/>
+			<polygon id="RIGHT" class="st18" points="1004.6,49.8 871.8,165.1 871.8,264 1004.8,264 			"/>
+		</g>
+	</g>
+</g>
+</svg>

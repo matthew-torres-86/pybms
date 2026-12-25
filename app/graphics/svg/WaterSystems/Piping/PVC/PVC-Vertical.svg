@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 22.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#Pipe-Vertical_1_);}
+</style>
+<title>PVC-Vertical</title>
+<g id="Layer_2_1_">
+	<g id="Symbols">
+		<g id="PVC-Vertical">
+			<rect id="bounding" class="st0" width="200" height="200"/>
+			
+				<linearGradient id="Pipe-Vertical_1_" gradientUnits="userSpaceOnUse" x1="2981" y1="-3886" x2="2981" y2="-3938" gradientTransform="matrix(6.123234e-17 1 1 -6.123234e-17 4012 -2881)">
+				<stop  offset="0" style="stop-color:#C7C7C7"/>
+				<stop  offset="0.14" style="stop-color:#DADADA"/>
+				<stop  offset="0.26" style="stop-color:#F8F8F8"/>
+				<stop  offset="0.43" style="stop-color:#EEEEEE"/>
+				<stop  offset="0.55" style="stop-color:#FFFFFF"/>
+				<stop  offset="0.67" style="stop-color:#DEDEDE"/>
+				<stop  offset="0.82" style="stop-color:#DCDCDC"/>
+				<stop  offset="1" style="stop-color:#C7C7C7"/>
+			</linearGradient>
+			<rect id="Pipe-Vertical" x="74" class="st1" width="52" height="200"/>
+		</g>
+	</g>
+</g>
+</svg>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [
+	<!ENTITY ns_extend "http://ns.adobe.com/Extensibility/1.0/">
+	<!ENTITY ns_ai "http://ns.adobe.com/AdobeIllustrator/10.0/">
+	<!ENTITY ns_graphs "http://ns.adobe.com/Graphs/1.0/">
+	<!ENTITY ns_vars "http://ns.adobe.com/Variables/1.0/">
+	<!ENTITY ns_imrep "http://ns.adobe.com/ImageReplacement/1.0/">
+	<!ENTITY ns_sfw "http://ns.adobe.com/SaveForWeb/1.0/">
+	<!ENTITY ns_custom "http://ns.adobe.com/GenericCustomNamespace/1.0/">
+	<!ENTITY ns_adobe_xpath "http://ns.adobe.com/XPath/1.0/">
+]>
+<svg version="1.1" id="Layer_27" xmlns:x="&ns_extend;" xmlns:i="&ns_ai;" xmlns:graph="&ns_graphs;"
+	 xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="118.9px" height="158px"
+	 viewBox="0 0 118.9 158" style="enable-background:new 0 0 118.9 158;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{fill:url(#SVGID_00000147212920886459434800000012644733716777733791_);}
+	.st2{fill:url(#SVGID_00000145762126151899911490000003151851585427180204_);}
+	.st3{fill:url(#SVGID_00000105427986243098972990000003543844661792525186_);}
+	.st4{fill:url(#SVGID_00000084525382950496054540000011593900806151466928_);}
+	.st5{fill:#575858;}
+	.st6{fill:#2C2C2D;}
+	.st7{fill:url(#SVGID_00000061448594687661840960000014231048227656155040_);}
+	.st8{fill:url(#SVGID_00000145018890921903846340000017490155261971295630_);}
+	.st9{fill:url(#SVGID_00000114071956032953330080000013352067247435450280_);}
+	.st10{fill:url(#SVGID_00000138571498061865081120000015689477307258895294_);}
+	.st11{fill:url(#SVGID_00000120536560856871058930000007958347682275768735_);}
+	.st12{fill:#424242;}
+</style>
+<metadata>
+	<sfw  xmlns="&ns_sfw;">
+		<slices></slices>
+		<sliceSourceBounds  bottomLeftOrigin="true" height="158" width="118.9" x="0" y="0"></sliceSourceBounds>
+	</sfw>
+</metadata>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="5655.3501" y1="-2251.595" x2="5655.3501" y2="-2242.0449" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)">
+	<stop  offset="0" style="stop-color:#737575"/>
+	<stop  offset="0.23" style="stop-color:#6B6C6C"/>
+	<stop  offset="0.6" style="stop-color:#545555"/>
+	<stop  offset="1" style="stop-color:#343434"/>
+</linearGradient>
+<path class="st0" d="M9,157.8c0,0-5.3-1.5-5.1-8.3s0-118,0-118s0.8-6.2,2.6-7.3c1-0.7,2.2-1.1,3.4-1.3c0,0,3.2,0.1,3.4,9.9
+	s0.1,112.3,0.1,112.3s-0.3,5.5-1.4,8.2C12.1,153.2,11.4,156.6,9,157.8z"/>
+<linearGradient id="SVGID_00000017516321225648394550000002292574695258758785_" gradientUnits="userSpaceOnUse" x1="5587.7002" y1="-2270.9302" x2="5722.9004" y2="-2270.9302" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)">
+	<stop  offset="0" style="stop-color:#383938"/>
+	<stop  offset="4.000000e-02" style="stop-color:#707070"/>
+	<stop  offset="7.000000e-02" style="stop-color:#6A6A6A"/>
+	<stop  offset="0.1" style="stop-color:#5E5F5E"/>
+	<stop  offset="0.13" style="stop-color:#7C7D7D"/>
+	<stop  offset="0.17" style="stop-color:#959496"/>
+	<stop  offset="0.2" style="stop-color:#A4A3A6"/>
+	<stop  offset="0.23" style="stop-color:#A9A8AB"/>
+	<stop  offset="0.28" style="stop-color:#F6F6F8"/>
+	<stop  offset="0.81" style="stop-color:#FEFEFE"/>
+	<stop  offset="0.81" style="stop-color:#ECECEC"/>
+	<stop  offset="0.84" style="stop-color:#B0B0B0"/>
+	<stop  offset="0.86" style="stop-color:#858585"/>
+	<stop  offset="0.87" style="stop-color:#6B6B6B"/>
+	<stop  offset="0.88" style="stop-color:#616161"/>
+	<stop  offset="0.94" style="stop-color:#676867"/>
+	<stop  offset="0.96" style="stop-color:#606160"/>
+	<stop  offset="1" style="stop-color:#5A5A5A"/>
+</linearGradient>
+<path style="fill:url(#SVGID_00000017516321225648394550000002292574695258758785_);" d="M53,158c0,0,3.8,0.1,3.9-6.8
+	c0.1-6.9,0-114.5,0-114.5s0.4-11.6-4.6-13.9L9.5,22.9c3.7-0.2,3.4,17,3.4,17s0.3,89.2,0,105.1c-0.2,10.9-4.3,12.8-4.3,12.8L53,158z"
+	/>
+<linearGradient id="SVGID_00000077298795350961656240000003869947007625497778_" gradientUnits="userSpaceOnUse" x1="5597.5" y1="-2243.5645" x2="5714.2002" y2="-2243.5645" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)">
+	<stop  offset="0" style="stop-color:#545454"/>
+	<stop  offset="5.000000e-02" style="stop-color:#6C6B6B"/>
+	<stop  offset="0.17" style="stop-color:#969695"/>
+	<stop  offset="0.28" style="stop-color:#B8B7B6"/>
+	<stop  offset="0.38" style="stop-color:#D0CFCE"/>
+	<stop  offset="0.47" style="stop-color:#DEDDDC"/>
+	<stop  offset="0.55" style="stop-color:#E3E2E1"/>
+	<stop  offset="1" style="stop-color:#636363"/>
+</linearGradient>
+<path style="fill:url(#SVGID_00000077298795350961656240000003869947007625497778_);" d="M6.1,148.1c2.3,2,2.5-44.5,1.9-79.4
+	c-0.3-20,0-36.3-2-37.2H2.5c2.6,2.7,1.6,37.3,2,59.7c0.6,30.9-0.7,49.5-1.6,57L6.1,148.1z"/>
+<linearGradient id="SVGID_00000173145950149629286220000009546537377981920657_" gradientUnits="userSpaceOnUse" x1="5665.0498" y1="-2133.7554" x2="5665.0498" y2="-2129.2754" gradientTransform="matrix(8.979312e-11 -1 -1.18 -1.059559e-10 -2485.6721 5754.9053)">
+	<stop  offset="0" style="stop-color:#737575"/>
+	<stop  offset="0.23" style="stop-color:#6B6C6C"/>
+	<stop  offset="0.6" style="stop-color:#545555"/>
+	<stop  offset="1" style="stop-color:#343434"/>
+</linearGradient>
+<path style="fill:url(#SVGID_00000173145950149629286220000009546537377981920657_);" d="M2.4,31.5c-1.5,0-2.5,26.1-2.4,58.4
+	s1.4,58.3,2.8,58.3S5.3,122,5.3,89.8S4.2,31.5,2.4,31.5z"/>
+<linearGradient id="SVGID_00000027578519486540774010000011995689583344925112_" gradientUnits="userSpaceOnUse" x1="5724.8062" y1="-2284.4399" x2="5724.8062" y2="-2257.5" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)">
+	<stop  offset="0" style="stop-color:#383938"/>
+	<stop  offset="5.000000e-02" style="stop-color:#404140"/>
+	<stop  offset="0.17" style="stop-color:#505150"/>
+	<stop  offset="0.27" style="stop-color:#555655"/>
+	<stop  offset="0.29" style="stop-color:#666766"/>
+	<stop  offset="0.41" style="stop-color:#B7B8B7"/>
+	<stop  offset="0.5" style="stop-color:#EAEAEA"/>
+	<stop  offset="0.54" style="stop-color:#FEFEFE"/>
+	<stop  offset="0.56" style="stop-color:#F1F1F1"/>
+	<stop  offset="0.66" style="stop-color:#B6B6B5"/>
+	<stop  offset="0.74" style="stop-color:#8B8B8A"/>
+	<stop  offset="0.8" style="stop-color:#717170"/>
+	<stop  offset="0.84" style="stop-color:#676766"/>
+	<stop  offset="0.86" style="stop-color:#606060"/>
+	<stop  offset="0.94" style="stop-color:#4E4E4E"/>
+	<stop  offset="1" style="stop-color:#474748"/>
+</linearGradient>
+<path style="fill:url(#SVGID_00000027578519486540774010000011995689583344925112_);" d="M19.4,22.7c0.5,0.4,1.3,1.1,2.3,1.9
+	c3.7,3.2,4.3,4.1,5.6,5.1c4,2.8,9.4,1.5,9.9,1.4c6.4-1.6,8.9-7.7,9.2-8.4l-0.9-12.4H19.3L19.4,22.7z"/>
+<ellipse class="st5" cx="32.3" cy="10.3" rx="13" ry="2.5"/>
+<path class="st6" d="M41.6,3.7C38.5-1.9,24.3-0.9,23.5,5v3.9c1.9,3,16.8,2.9,18.1,0.9V3.7z"/>
+<radialGradient id="SVGID_00000053519676658981214790000012817421610290795916_" cx="5735.6001" cy="-2270.96" r="10.23" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#2C2C2D;stop-opacity:0"/>
+	<stop  offset="0.5" style="stop-color:#2B2B2C;stop-opacity:8.000000e-02"/>
+	<stop  offset="0.75" style="stop-color:#262627;stop-opacity:0.36"/>
+	<stop  offset="0.95" style="stop-color:#1E1F1E;stop-opacity:0.83"/>
+	<stop  offset="1" style="stop-color:#1B1C1B"/>
+</radialGradient>
+<path style="fill:url(#SVGID_00000053519676658981214790000012817421610290795916_);" d="M41.6,3.7C38.5-1.9,24.3-0.9,23.5,5v3.9
+	c1.9,3,16.8,2.9,18.1,0.9V3.7z"/>
+<radialGradient id="SVGID_00000147200134729113698200000006424778414986327486_" cx="5735.6001" cy="-2496.4358" r="10.23" gradientTransform="matrix(8.979312e-11 -1 -0.76 -6.824277e-11 -1871.9919 5745.7056)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#636564"/>
+	<stop  offset="2.000000e-02" style="stop-color:#626363;stop-opacity:0.97"/>
+	<stop  offset="0.32" style="stop-color:#4A4C4B;stop-opacity:0.55"/>
+	<stop  offset="0.6" style="stop-color:#3A3A3B;stop-opacity:0.25"/>
+	<stop  offset="0.84" style="stop-color:#303031;stop-opacity:7.000000e-02"/>
+	<stop  offset="1" style="stop-color:#2C2C2D;stop-opacity:0"/>
+</radialGradient>
+<path style="fill:url(#SVGID_00000147200134729113698200000006424778414986327486_);" d="M41.6,3.7C38.5-1.9,24.3-0.9,23.5,5v3.9
+	c1.9,3,16.8,2.9,18.1,0.9V3.7z"/>
+<linearGradient id="SVGID_00000124163547090119338050000012420778178971413140_" gradientUnits="userSpaceOnUse" x1="5598.8003" y1="-2337.9646" x2="5622.1001" y2="-2337.9646" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)">
+	<stop  offset="0" style="stop-color:#606161"/>
+	<stop  offset="4.000000e-02" style="stop-color:#626363"/>
+	<stop  offset="5.000000e-02" style="stop-color:#696A6A"/>
+	<stop  offset="7.000000e-02" style="stop-color:#767676"/>
+	<stop  offset="8.000000e-02" style="stop-color:#888786"/>
+	<stop  offset="8.000000e-02" style="stop-color:#8E8D8C"/>
+	<stop  offset="0.14" style="stop-color:#8C8B8A"/>
+	<stop  offset="0.16" style="stop-color:#848382"/>
+	<stop  offset="0.19" style="stop-color:#777676"/>
+	<stop  offset="0.2" style="stop-color:#656464"/>
+	<stop  offset="0.22" style="stop-color:#4C4C4C"/>
+	<stop  offset="0.24" style="stop-color:#2F2F30"/>
+	<stop  offset="0.24" style="stop-color:#212122"/>
+	<stop  offset="0.3" style="stop-color:#242425"/>
+	<stop  offset="0.35" style="stop-color:#2D2D2E"/>
+	<stop  offset="0.38" style="stop-color:#3C3C3D"/>
+	<stop  offset="0.42" style="stop-color:#525252"/>
+	<stop  offset="0.45" style="stop-color:#6D6E6E"/>
+	<stop  offset="0.48" style="stop-color:#909090"/>
+	<stop  offset="0.51" style="stop-color:#B8B9B9"/>
+	<stop  offset="0.53" style="stop-color:#E6E7E6"/>
+	<stop  offset="0.55" style="stop-color:#FEFFFE"/>
+	<stop  offset="0.58" style="stop-color:#FAFBFA"/>
+	<stop  offset="0.62" style="stop-color:#EDEEED"/>
+	<stop  offset="0.67" style="stop-color:#D8D9D8"/>
+	<stop  offset="0.71" style="stop-color:#BABBBA"/>
+	<stop  offset="0.75" style="stop-color:#939493"/>
+	<stop  offset="0.8" style="stop-color:#646564"/>
+	<stop  offset="0.84" style="stop-color:#2D2E2D"/>
+	<stop  offset="0.85" style="stop-color:#1A1B1A"/>
+	<stop  offset="0.89" style="stop-color:#292A29"/>
+	<stop  offset="0.95" style="stop-color:#505150"/>
+	<stop  offset="1" style="stop-color:#70706F"/>
+</linearGradient>
+<path style="fill:url(#SVGID_00000124163547090119338050000012420778178971413140_);" d="M80.7,146.9h35.7c0,0,5.6-12.7,0-23.3H81.1
+	L80.7,146.9z"/>
+<linearGradient id="SVGID_00000000183493474121103020000007052604214030764678_" gradientUnits="userSpaceOnUse" x1="5594.9004" y1="-2307.8701" x2="5625.9907" y2="-2307.8701" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)">
+	<stop  offset="0" style="stop-color:#222122"/>
+	<stop  offset="3.000000e-02" style="stop-color:#535353"/>
+	<stop  offset="0.1" style="stop-color:#B2B2B2"/>
+	<stop  offset="0.14" style="stop-color:#8E8E8E"/>
+	<stop  offset="0.24" style="stop-color:#414140"/>
+	<stop  offset="0.28" style="stop-color:#222221"/>
+	<stop  offset="0.3" style="stop-color:#373736"/>
+	<stop  offset="0.35" style="stop-color:#6B6B6A"/>
+	<stop  offset="0.39" style="stop-color:#969594"/>
+	<stop  offset="0.44" style="stop-color:#B8B7B6"/>
+	<stop  offset="0.48" style="stop-color:#D0CFCE"/>
+	<stop  offset="0.52" style="stop-color:#DEDDDC"/>
+	<stop  offset="0.55" style="stop-color:#E3E2E1"/>
+	<stop  offset="0.84" style="stop-color:#1D1D1D"/>
+	<stop  offset="0.94" style="stop-color:#6F7070"/>
+	<stop  offset="1" style="stop-color:#414342"/>
+</linearGradient>
+<path style="fill:url(#SVGID_00000000183493474121103020000007052604214030764678_);" d="M77.5,150.8c4.2-0.3,4.8-7.9,4.9-15.5
+	c0-8.1-0.7-16.1-4.9-15.5H57v31H77.5z"/>
+<radialGradient id="SVGID_00000000902513734103896780000001361086063340918181_" cx="5611.2002" cy="-2293.5901" r="27.98" gradientTransform="matrix(8.979312e-11 -1 -1 -8.979312e-11 -2238.1621 5745.7056)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#222221;stop-opacity:0"/>
+	<stop  offset="0.51" style="stop-color:#222221;stop-opacity:6.000000e-02"/>
+	<stop  offset="0.73" style="stop-color:#222221;stop-opacity:0.28"/>
+	<stop  offset="0.9" style="stop-color:#222122;stop-opacity:0.65"/>
+	<stop  offset="1" style="stop-color:#222122"/>
+</radialGradient>
+<path style="fill:url(#SVGID_00000000902513734103896780000001361086063340918181_);" d="M77.5,150.8c4.2-0.3,4.8-7.9,4.9-15.5
+	c0-8.1-0.7-16.1-4.9-15.5H57v31H77.5z"/>
+<path class="st12" d="M57,119.7h1.3c0.3-17.6,0-85.2-1.5-90.1c-1.8-5.7-3.9-6.6-4-6.6c1.6,2,2.8,4.4,3.3,6.9
+	C56.8,33.8,57,119.7,57,119.7z"/>
+</svg>

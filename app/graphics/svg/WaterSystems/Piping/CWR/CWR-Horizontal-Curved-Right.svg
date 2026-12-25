@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#SVGID_1_);}
+</style>
+<title>CWR-Horizontal</title>
+<rect id="bounding" class="st0" width="200" height="200"/>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="100" y1="126" x2="100" y2="74">
+	<stop  offset="2.000000e-02" style="stop-color:#008117"/>
+	<stop  offset="4.000000e-02" style="stop-color:#007B13"/>
+	<stop  offset="0.13" style="stop-color:#006906"/>
+	<stop  offset="0.19" style="stop-color:#006302"/>
+	<stop  offset="0.19" style="stop-color:#006402"/>
+	<stop  offset="0.21" style="stop-color:#006F06"/>
+	<stop  offset="0.25" style="stop-color:#007608"/>
+	<stop  offset="0.34" style="stop-color:#007809"/>
+	<stop  offset="0.36" style="stop-color:#009218"/>
+	<stop  offset="0.4" style="stop-color:#00C134"/>
+	<stop  offset="0.43" style="stop-color:#00E348"/>
+	<stop  offset="0.46" style="stop-color:#00F755"/>
+	<stop  offset="0.48" style="stop-color:#00FF59"/>
+	<stop  offset="0.54" style="stop-color:#00D346"/>
+	<stop  offset="0.59" style="stop-color:#00AE37"/>
+	<stop  offset="0.62" style="stop-color:#00A031"/>
+	<stop  offset="0.63" style="stop-color:#00972A"/>
+	<stop  offset="0.65" style="stop-color:#008018"/>
+	<stop  offset="0.68" style="stop-color:#00700C"/>
+	<stop  offset="0.72" style="stop-color:#006604"/>
+	<stop  offset="0.76" style="stop-color:#006302"/>
+	<stop  offset="0.79" style="stop-color:#006703"/>
+	<stop  offset="0.82" style="stop-color:#007208"/>
+	<stop  offset="0.85" style="stop-color:#00850F"/>
+	<stop  offset="0.87" style="stop-color:#008E12"/>
+	<stop  offset="1" style="stop-color:#006302"/>
+</linearGradient>
+<path class="st1" d="M196.1,74H0v52h196.1c2.2,0,3.9-11.6,3.9-26S198.3,74,196.1,74z"/>
+</svg>

@@ -142,6 +142,7 @@ async def discover_points_on_a_device(
         present_value = props[2]
         units = str(props[3]) if "units" in object.object_type.properties() else None
         point = BACnetPoint(
+            device_id=id,
             type=object.object_type.to_point_type(),
             enabled=True,
             writable=True,

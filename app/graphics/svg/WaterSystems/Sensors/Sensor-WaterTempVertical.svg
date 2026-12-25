@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_30" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="115.3px" height="112.9px" viewBox="0 0 115.3 112.9" style="enable-background:new 0 0 115.3 112.9;" xml:space="preserve"
+	>
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{fill:url(#SVGID_2_);}
+	.st2{fill:url(#SVGID_3_);}
+	.st3{fill:url(#SVGID_4_);}
+	.st4{fill:#7C7D7C;}
+	.st5{fill:#EDECEF;}
+	.st6{fill:url(#SVGID_5_);}
+	.st7{fill:#201F20;}
+	.st8{fill:#212021;}
+	.st9{fill:#222122;}
+	.st10{fill:#232223;}
+	.st11{fill:#242324;}
+	.st12{fill:#252425;}
+	.st13{fill:#262526;}
+	.st14{fill:#272627;}
+	.st15{fill:#282728;}
+	.st16{fill:#292829;}
+	.st17{fill:#2A292A;}
+	.st18{fill:#2B2A2B;}
+	.st19{fill:#2C2A2B;}
+	.st20{fill:#2D2B2C;}
+	.st21{fill:#2E2C2D;}
+	.st22{fill:#2F2D2E;}
+	.st23{fill:#302E2F;}
+	.st24{fill:#312F30;}
+	.st25{fill:#323031;}
+	.st26{fill:#333132;}
+	.st27{fill:#343233;}
+	.st28{fill:#353334;}
+	.st29{fill:#363435;}
+	.st30{fill:#363536;}
+	.st31{fill:#373637;}
+	.st32{fill:#383738;}
+	.st33{fill:#393839;}
+	.st34{fill:#3A393A;}
+	.st35{fill:#3B3A3B;}
+	.st36{fill:#3C3B3C;}
+	.st37{fill:#3D3C3D;}
+	.st38{fill:#3E3D3E;}
+	.st39{fill:#3F3E3F;}
+	.st40{fill:#403F40;}
+	.st41{fill:#413F40;}
+	.st42{fill:#424041;}
+	.st43{fill:#434142;}
+	.st44{fill:#444243;}
+	.st45{fill:#454344;}
+	.st46{fill:#464445;}
+	.st47{fill:#474546;}
+	.st48{fill:#484647;}
+	.st49{fill:#494748;}
+	.st50{fill:#4A4849;}
+	.st51{fill:#4B494A;}
+	.st52{fill:#4C4A4B;}
+</style>
+<title>Sensor-WaterTempVertical</title>
+<radialGradient id="SVGID_1_" cx="4176.2202" cy="-867.6221" r="8.9131" gradientTransform="matrix(0 -1 1.49 0 1298.6199 4231.5)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#FFFFFF"/>
+	<stop  offset="5.000000e-02" style="stop-color:#F6F6F6"/>
+	<stop  offset="0.37" style="stop-color:#BDBDBD"/>
+	<stop  offset="0.65" style="stop-color:#949494"/>
+	<stop  offset="0.87" style="stop-color:#7A7A7A"/>
+	<stop  offset="1" style="stop-color:#717171"/>
+</radialGradient>
+<path class="st0" d="M5.1,65.7c-2.4-0.2-9.8-12.8-0.4-19.8h13.6l0.1,19.8H5.1z"/>
+<linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="4165.8198" y1="-548.016" x2="4185.6299" y2="-548.016" gradientTransform="matrix(0 -1 1 0 584.6299 4231.5)">
+	<stop  offset="0" style="stop-color:#88878A"/>
+	<stop  offset="1.000000e-02" style="stop-color:#969598"/>
+	<stop  offset="4.000000e-02" style="stop-color:#BABABB"/>
+	<stop  offset="8.000000e-02" style="stop-color:#F5F4F5"/>
+	<stop  offset="8.000000e-02" style="stop-color:#FFFFFF"/>
+	<stop  offset="0.1" style="stop-color:#EDEDED"/>
+	<stop  offset="0.14" style="stop-color:#BEBDBD"/>
+	<stop  offset="0.19" style="stop-color:#747272"/>
+	<stop  offset="0.21" style="stop-color:#535151"/>
+	<stop  offset="0.26" style="stop-color:#747272"/>
+	<stop  offset="0.37" style="stop-color:#C6C5C6"/>
+	<stop  offset="0.45" style="stop-color:#FFFEFF"/>
+	<stop  offset="0.57" style="stop-color:#909090"/>
+	<stop  offset="0.69" style="stop-color:#1E1E1E"/>
+	<stop  offset="0.73" style="stop-color:#585858"/>
+	<stop  offset="0.79" style="stop-color:#9F9F9F"/>
+	<stop  offset="0.84" style="stop-color:#D2D3D2"/>
+	<stop  offset="0.88" style="stop-color:#F2F3F2"/>
+	<stop  offset="0.9" style="stop-color:#FEFFFE"/>
+	<stop  offset="1" style="stop-color:#989599"/>
+</linearGradient>
+<path class="st1" d="M18,65.7c-1.2-1-2.5-11.3-0.1-19.8h38.9v19.8H18z"/>
+<linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="4118.6401" y1="-508.7849" x2="4124.46" y2="-508.7849" gradientTransform="matrix(0 -1 1 0 584.6299 4231.5)">
+	<stop  offset="0" style="stop-color:#5A5C5A"/>
+	<stop  offset="0.19" style="stop-color:#5D5F5D"/>
+	<stop  offset="0.36" style="stop-color:#686968"/>
+	<stop  offset="0.51" style="stop-color:#797A79"/>
+	<stop  offset="0.65" style="stop-color:#919292"/>
+	<stop  offset="0.79" style="stop-color:#B0B0B1"/>
+	<stop  offset="0.93" style="stop-color:#D6D5D8"/>
+	<stop  offset="1" style="stop-color:#EDECEF"/>
+</linearGradient>
+<path class="st2" d="M106.4,107H41.8c0,0,0.1,5.6,4.1,5.8s63.8,0,63.8,0l0.3-1.6L106.4,107z"/>
+<linearGradient id="SVGID_4_" gradientUnits="userSpaceOnUse" x1="4216.29" y1="-507.9099" x2="4231.5" y2="-507.9099" gradientTransform="matrix(0 -1 1 0 584.6299 4231.5)">
+	<stop  offset="0" style="stop-color:#EDECEF"/>
+	<stop  offset="8.000000e-02" style="stop-color:#EBEAED"/>
+	<stop  offset="0.11" style="stop-color:#E5E5E6"/>
+	<stop  offset="0.11" style="stop-color:#E3E3E4"/>
+	<stop  offset="0.24" style="stop-color:#CBCCCD"/>
+	<stop  offset="0.41" style="stop-color:#B3B4B5"/>
+	<stop  offset="0.58" style="stop-color:#A2A3A4"/>
+	<stop  offset="0.77" style="stop-color:#979899"/>
+	<stop  offset="1" style="stop-color:#949596"/>
+</linearGradient>
+<path class="st3" d="M111.7,0c-1.4,0.9-2.5,2.3-2.9,3.9c-1,2.9-2.4,11.3-2.4,11.3H41.8c0,0,0.5-8.3,3.5-11.9S48.6,0,48.6,0L111.7,0z
+	"/>
+<path class="st4" d="M106.4,14.3c1.4-13.5,5-19.2,8.9-9.5v92.9c0,10.5-5.7,21.4-8.9,10.8V14.3z"/>
+<path class="st5" d="M106.4,107V15.2H41.8c0,0-1.8,13.3,2.1,19.7S54.3,46,55.3,48s1.1,19.6,0.2,22.1c-1.1,3.1-7.7,10-7.7,10
+	s-5.3,4.5-5.6,10.8S41.8,107,41.8,107H106.4z"/>
+<radialGradient id="SVGID_5_" cx="4459.2832" cy="-358.2265" r="16.5" gradientTransform="matrix(0.3 -0.95 0.9 0.29 -978.5498 4419.98)" gradientUnits="userSpaceOnUse">
+	<stop  offset="0" style="stop-color:#404140"/>
+	<stop  offset="0.28" style="stop-color:#656665;stop-opacity:0.79"/>
+	<stop  offset="0.81" style="stop-color:#C7C7C5;stop-opacity:0.23"/>
+	<stop  offset="1" style="stop-color:#EEEEEB;stop-opacity:0"/>
+</radialGradient>
+<path class="st6" d="M106.4,107V15.2H41.8c0,0-1.8,13.3,2.1,19.7S54.3,46,55.3,48s1.1,19.6,0.2,22.1c-1.1,3.1-7.7,10-7.7,10
+	s-5.3,4.5-5.6,10.8S41.8,107,41.8,107H106.4z"/>
+<circle class="st7" cx="69.5" cy="62.7" r="12.3"/>
+<circle class="st8" cx="69.5" cy="62.8" r="12.2"/>
+<circle class="st9" cx="69.4" cy="62.8" r="12.2"/>
+<circle class="st10" cx="69.4" cy="62.8" r="12.1"/>
+<circle class="st11" cx="69.4" cy="62.9" r="12.1"/>
+<circle class="st12" cx="69.3" cy="62.9" r="12.1"/>
+<circle class="st13" cx="69.3" cy="63" r="12"/>
+<circle class="st14" cx="69.2" cy="63" r="12"/>
+<circle class="st15" cx="69.2" cy="63" r="11.9"/>
+<circle class="st16" cx="69.1" cy="63.1" r="11.9"/>
+<circle class="st17" cx="69.1" cy="63.1" r="11.8"/>
+<circle class="st18" cx="69" cy="63.1" r="11.8"/>
+<circle class="st19" cx="69" cy="63.2" r="11.8"/>
+<circle class="st20" cx="68.9" cy="63.2" r="11.7"/>
+<circle class="st21" cx="68.9" cy="63.2" r="11.7"/>
+<circle class="st22" cx="68.8" cy="63.3" r="11.6"/>
+<circle class="st23" cx="68.8" cy="63.3" r="11.6"/>
+<circle class="st24" cx="68.8" cy="63.3" r="11.6"/>
+<circle class="st25" cx="68.7" cy="63.4" r="11.5"/>
+<circle class="st26" cx="68.7" cy="63.4" r="11.5"/>
+<circle class="st27" cx="68.6" cy="63.5" r="11.4"/>
+<circle class="st28" cx="68.6" cy="63.5" r="11.4"/>
+<circle class="st29" cx="68.5" cy="63.5" r="11.4"/>
+<circle class="st30" cx="68.5" cy="63.5" r="11.3"/>
+<circle class="st31" cx="68.4" cy="63.6" r="11.3"/>
+<circle class="st32" cx="68.4" cy="63.6" r="11.2"/>
+<circle class="st33" cx="68.3" cy="63.7" r="11.2"/>
+<circle class="st34" cx="68.3" cy="63.7" r="11.1"/>
+<circle class="st35" cx="68.3" cy="63.7" r="11.1"/>
+<circle class="st36" cx="68.2" cy="63.8" r="11.1"/>
+<circle class="st37" cx="68.2" cy="63.8" r="11"/>
+<circle class="st38" cx="68.1" cy="63.8" r="11"/>
+<circle class="st39" cx="68.1" cy="63.9" r="10.9"/>
+<circle class="st40" cx="68" cy="63.9" r="10.9"/>
+<circle class="st41" cx="68" cy="63.9" r="10.9"/>
+<circle class="st42" cx="67.9" cy="64" r="10.8"/>
+<circle class="st43" cx="67.9" cy="64" r="10.8"/>
+<circle class="st44" cx="67.8" cy="64" r="10.7"/>
+<circle class="st45" cx="67.8" cy="64.1" r="10.7"/>
+<circle class="st46" cx="67.7" cy="64.1" r="10.7"/>
+<circle class="st47" cx="67.7" cy="64.2" r="10.6"/>
+<circle class="st48" cx="67.7" cy="64.2" r="10.6"/>
+<circle class="st49" cx="67.6" cy="64.2" r="10.5"/>
+<circle class="st50" cx="67.6" cy="64.3" r="10.5"/>
+<circle class="st51" cx="67.5" cy="64.3" r="10.5"/>
+<circle class="st52" cx="67.5" cy="64.3" r="10.4"/>
+</svg>

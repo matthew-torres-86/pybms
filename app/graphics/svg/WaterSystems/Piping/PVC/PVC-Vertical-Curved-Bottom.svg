@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#SVGID_1_);}
+</style>
+<title>PVC-Horizontal</title>
+<rect id="bounding" class="st0" width="200" height="200"/>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="100" y1="126" x2="100" y2="74" gradientTransform="matrix(4.489659e-11 1 -1 4.489659e-11 200 0)">
+	<stop  offset="0" style="stop-color:#C7C7C7"/>
+	<stop  offset="0.18" style="stop-color:#DCDCDC"/>
+	<stop  offset="0.33" style="stop-color:#DEDEDE"/>
+	<stop  offset="0.45" style="stop-color:#FFFFFF"/>
+	<stop  offset="0.57" style="stop-color:#EEEEEE"/>
+	<stop  offset="0.74" style="stop-color:#F8F8F8"/>
+	<stop  offset="0.86" style="stop-color:#DADADA"/>
+	<stop  offset="1" style="stop-color:#C7C7C7"/>
+</linearGradient>
+<path class="st1" d="M126,196.1V0L74,0v196.1c0,2.2,11.6,3.9,26,3.9S126,198.3,126,196.1z"/>
+</svg>

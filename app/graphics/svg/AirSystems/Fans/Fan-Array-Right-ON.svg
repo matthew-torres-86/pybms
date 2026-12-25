@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 26.0.2, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="519.2px" height="560px" viewBox="0 0 519.2 560" style="enable-background:new 0 0 519.2 560;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{fill:url(#SVGID_00000008111516687369524840000004937224689262448304_);}
+	.st2{fill:#555555;}
+	.st3{fill:#6F6F6F;}
+	.st4{fill:#3D3D3D;}
+	.st5{fill:#868686;}
+	.st6{fill:#9E9E9E;}
+	.st7{fill:url(#SVGID_00000147214415911728552930000011785245367042669739_);}
+	.st8{fill:none;stroke:#5B5B5B;stroke-miterlimit:10;}
+	.st9{fill:url(#SVGID_00000025413929347514648440000015850185576260509058_);}
+	.st10{fill:url(#SVGID_00000171703565198377856090000013503260717853320604_);}
+	.st11{fill:url(#SVGID_00000115498064503372281250000012973576726045866661_);}
+	.st12{fill:url(#SVGID_00000000185480447773084510000007180910907503548838_);}
+	.st13{fill:url(#SVGID_00000002368825564073943540000018424452513407652261_);}
+	.st14{fill:url(#SVGID_00000130640442225902787160000000456901176267850657_);}
+	.st15{fill:url(#SVGID_00000101074438204228614550000003078613785544473522_);}
+	.st16{fill:url(#SVGID_00000122718235545391377870000016420030387593128853_);}
+	.st17{fill:url(#SVGID_00000127744975233435108140000012783067662296027533_);}
+	.st18{fill:url(#SVGID_00000178894659408053608050000004176477595557555127_);}
+	.st19{fill:url(#SVGID_00000068670201138324753230000009497123375951754372_);}
+	.st20{display:none;}
+</style>
+<g>
+	<g id="Symbols">
+		<g id="Fan-Plenum-Right">
+			<radialGradient id="SVGID_1_" cx="289.1" cy="328.2" r="162.9211" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#7E7E7E"/>
+				<stop  offset="0.33" style="stop-color:#797979"/>
+				<stop  offset="0.71" style="stop-color:#6B6B6B"/>
+				<stop  offset="1" style="stop-color:#5B5B5B"/>
+			</radialGradient>
+			<path class="st0" d="M289.1,101.9c-23.9,0-43.3,101.3-43.3,226.3s19.4,226.3,43.3,226.3s43.3-101.3,43.3-226.3
+				S313,101.9,289.1,101.9z M289.1,490.2c-17.1,0-31-72.5-31-162s13.9-162,31-162c17.1,0,31,72.5,31,162S306.2,490.2,289.1,490.2z"
+				/>
+			
+				<radialGradient id="SVGID_00000066512753812469739470000017530026011385132479_" cx="278.1" cy="-3862" r="161.64" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#7E7E7E"/>
+				<stop  offset="0.33" style="stop-color:#797979"/>
+				<stop  offset="0.71" style="stop-color:#6B6B6B"/>
+				<stop  offset="1" style="stop-color:#5B5B5B"/>
+			</radialGradient>
+			<path style="fill:url(#SVGID_00000066512753812469739470000017530026011385132479_);" d="M289.1,525.2
+				c-20.8,0-37.7-88.2-37.7-197.1S268.3,131,289.1,131h21.3c-6.3-18.6-13.6-29.3-21.3-29.3c-23.9,0-43.3,101.3-43.3,226.3
+				s19.4,226.3,43.3,226.3c7.8,0,15-10.6,21.3-29.3h-21.3V525.2z"/>
+		</g>
+		<g id="Animations">
+			<path id="Blade5" class="st2" d="M309.9,447.2C309.8,447.2,309.8,447.2,309.9,447.2c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				h150.3v-55.1H309.9V447.2z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M312.9,438.8C312.8,438.8,312.8,438.8,312.9,438.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H312.9V438.8z;                  M315.8,429.1C315.7,429.1,315.7,429.1,315.8,429.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H315.8V429.1z;                  M318.3,418.3C318.2,418.3,318.2,418.3,318.3,418.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H318.3V418.3z;                  M320.9,406.4C320.8,406.4,320.8,406.4,320.9,406.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H320.9V406.4z;                  M323.1,393.4C323,393.4,323,393.4,323.1,393.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H323.1V393.4z;                  M324.9,379.6C324.8,379.6,324.8,379.6,324.9,379.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H324.9V379.6z;                  M326.5,365C326.4,365,326.4,365,326.5,365c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H326.5V365z;                  M327.7,349.5C327.6,349.5,327.6,349.5,327.7,349.5c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H478v-55.1H327.7V349.5z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#555555" linear="infinit" repeatCount="indefinite" restart="always" to="#3D3D3D">
+					</animate>
+			</path>
+			<path id="Blade4" class="st3" d="M281.3,459.9C281.2,459.9,281.2,459.9,281.3,459.9c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				h155.3V460H281.3V459.9z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M284.9,464.1C284.8,464.1,284.8,464.1,284.9,464.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H284.9V464.1z;                  M288.5,466.6C288.4,466.6,288.4,466.6,288.5,466.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H288.5V466.6z;                  M292.3,467.5C292.2,467.5,292.2,467.5,292.3,467.5c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H292.3V467.5z;                  M296.1,466.6C296,466.6,296,466.6,296.1,466.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H296.1V466.6z;                  M299.7,464.1C299.6,464.1,299.6,464.1,299.7,464.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H450v-55.1H299.7V464.1z;                  M303.2,459.9C303.1,459.9,303.1,459.9,303.2,459.9c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3V460H303.2V459.9z;                  M306.6,454.3C306.5,454.3,306.5,454.3,306.6,454.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H306.6V454.3z;                  M309.9,447.2C309.8,447.2,309.8,447.2,309.9,447.2c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H309.9V447.2z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#6F6F6F" linear="infinit" repeatCount="indefinite" restart="always" to="555555">
+					</animate>
+			</path>
+			<path id="Blade6" class="st4" d="M327.7,349.5C327.6,349.5,327.6,349.5,327.7,349.5c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				H478v-55.1H327.7V349.5z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M328.7,333.4C328.6,333.4,328.6,333.4,328.7,333.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H479v-55.1H328.7V333.4z;                  M329.3,316.8C329.2,316.8,329.2,316.8,329.3,316.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H329.3V316.8z;                  M329.6,299.6C329.5,299.6,329.5,299.6,329.6,299.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H329.6V299.6z;                  M329.3,282.4C329.2,282.4,329.2,282.4,329.3,282.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H329.3V282.4z;                  M328.7,265.8C328.6,265.8,328.6,265.8,328.7,265.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H479v-55.1H328.7V265.8z;                  M327.7,249.7C327.6,249.7,327.6,249.7,327.7,249.7c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H478v-55.1H327.7V249.7z;                  M326.5,234.2C326.4,234.2,326.4,234.2,326.5,234.2c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H326.5V234.2z;                  M324.9,219.6C324.8,219.6,324.8,219.6,324.9,219.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H324.9V219.6z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#3D3D3D" linear="infinit" repeatCount="indefinite" restart="always" to="555555">
+					</animate>
+			</path>
+			<path id="Blade7" class="st2" d="M324.9,219.6C324.8,219.6,324.8,219.6,324.9,219.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				h150.3v-55.1H324.9V219.6z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M323.1,205.8C323,205.8,323,205.8,323.1,205.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H323.1V205.8z;                  M320.9,192.8C320.8,192.8,320.8,192.8,320.9,192.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H320.9V192.8z;                  M318.3,180.9C318.2,180.9,318.2,180.9,318.3,180.9c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3V181H318.3V180.9z;                  M315.8,170.1C315.7,170.1,315.7,170.1,315.8,170.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H315.8V170.1z;                  M312.9,160.4C312.8,160.4,312.8,160.4,312.9,160.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H312.9V160.4z;                  M309.9,152C309.8,152,309.8,152,309.9,152c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H309.9V152z;                  M306.6,144.9C306.5,144.9,306.5,144.9,306.6,144.9c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3V145H306.6V144.9z;                  M303.2,139.3C303.1,139.3,303.1,139.3,303.2,139.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H303.2V139.3z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#555555" linear="infinit" repeatCount="indefinite" restart="always" to="#6F6F6F">
+					</animate>
+			</path>
+			<path id="Blade8" class="st3" d="M303.2,139.3C303.1,139.3,303.1,139.3,303.2,139.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				h150.3v-55.1H303.2V139.3z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M299.7,135.1C299.6,135.1,299.6,135.1,299.7,135.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H450v-55.1H299.7V135.1z;                  M296.1,132.6C296,132.6,296,132.6,296.1,132.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H296.1V132.6z;                  M292.3,131.7C292.2,131.7,292.2,131.7,292.3,131.7c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h150.3v-55.1H292.3V131.7z;                  M288.5,132.6C288.4,132.6,288.4,132.6,288.5,132.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H288.5V132.6z;                  M284.9,135.1C284.8,135.1,284.8,135.1,284.9,135.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H284.9V135.1z;                  M281.3,139.3C281.2,139.3,281.2,139.3,281.3,139.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H281.3V139.3z;                  M278,144.9C277.9,144.9,277.9,144.9,278,144.9c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3V145H278V144.9z;                  M274.7,152C274.6,152,274.6,152,274.7,152c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H430v-55.1H274.7V152z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#6F6F6F" linear="infinit" repeatCount="indefinite" restart="always" to="#868686">
+					</animate>
+			</path>
+			<path id="Blade1" class="st5" d="M274.6,152L274.6,152c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6h155.3v-55.1H274.6V152
+				z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M271.7,160.4L271.7,160.4c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6H427v-55.1H271.7V160.4z;                  M268.8,170.1L268.8,170.1c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6h155.3v-55.1H268.8V170.1z;                  M266.1,180.9L266.1,180.9c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6h155.3V181H266.1V180.9z;                  M263.7,192.8L263.7,192.8c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6H419v-55.1H263.7V192.8z;                  M261.3,205.8L261.3,205.8c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6h155.3v-55.1H261.3V205.8z;                  M259.7,219.6L259.7,219.6c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6H415v-55.1L259.7,219.6L259.7,219.6z;                  M258.1,234.2L258.1,234.2c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6h155.3v-55.1L258.1,234.2L258.1,234.2z;                  M256.9,249.7L256.9,249.7c-1.8,0-3.2,12.3-3.2,27.6c0,15.2,1.4,27.6,3.2,27.6h155.3v-55.1H256.9V249.7z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#868686" linear="infinit" repeatCount="indefinite" restart="always" to="#9E9E9E">
+					</animate>
+			</path>
+			<path id="Blade2" class="st6" d="M256.9,249.7C256.8,249.7,256.8,249.7,256.9,249.7c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				h155.3v-55.1L256.9,249.7L256.9,249.7z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M255.9,265.8C255.8,265.8,255.8,265.8,255.9,265.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H255.9V265.8z;                  M255.3,282.4C255.2,282.4,255.2,282.4,255.3,282.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H255.3V282.4z;                  M255,299.6C254.9,299.6,254.9,299.6,255,299.6c-1.8,0-3.2,12.3-3.2,27.6c0,15.3,1.4,27.6,3.2,27.6h155.3v-55.1H255V299.6z;                  M255.3,316.8C255.2,316.8,255.2,316.8,255.3,316.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H255.3V316.8z;                  M255.9,333.4C255.8,333.4,255.8,333.4,255.9,333.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H255.9V333.4z;                  M256.9,349.5C256.8,349.5,256.8,349.5,256.9,349.5c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H256.9V349.5z;                  M258.1,365C258,365,258,365,258.1,365c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H258.1V365z;                  M259.7,379.6C259.6,379.6,259.6,379.6,259.7,379.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H415v-55.1H259.7V379.6z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#9E9E9E" linear="infinit" repeatCount="indefinite" restart="always" to="#868686">
+					</animate>
+			</path>
+			<path id="Blade3" class="st5" d="M259.7,379.6C259.6,379.6,259.6,379.6,259.7,379.6c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6
+				H415v-55.1H259.7V379.6z			">
+<animate  accumulate="none" additive="replace" attributeName="d" begin="0s" calcMode="linear" dur=".125s" fill="remove" linear="infinit" repeatCount="indefinite" restart="always" values="    M261.5,393.4C261.4,393.4,261.4,393.4,261.5,393.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H261.5V393.4z;                  M263.7,406.4C263.6,406.4,263.6,406.4,263.7,406.4c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H419v-55.1H263.7V406.4z;                  M266.1,418.3C266,418.3,266,418.3,266.1,418.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H266.1V418.3z;                  M268.8,429.1C268.7,429.1,268.7,429.1,268.8,429.1c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H268.8V429.1z;                  M271.7,438.8C271.6,438.8,271.6,438.8,271.7,438.8c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H427v-55.1H271.7V438.8z;                  M274.7,447.2C274.6,447.2,274.6,447.2,274.7,447.2c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6H430v-55.1H274.7V447.2z;                  M278,454.3C277.9,454.3,277.9,454.3,278,454.3c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3v-55.1H278V454.3z;                  M281.3,459.9C281.2,459.9,281.2,459.9,281.3,459.9c-1.8,0-3.2,12.3-3.2,27.6s1.4,27.6,3.2,27.6h155.3V460H281.3V459.9z">
+					</animate>
+				
+					<animate  accumulate="none" additive="replace" attributeName="fill" attributeType="XML" calcMode="linear" dur=".125s" fill="remove" from="#868686" linear="infinit" repeatCount="indefinite" restart="always" to="#6F6F6F">
+					</animate>
+			</path>
+		</g>
+		<g>
+			
+				<radialGradient id="SVGID_00000168103436332367593310000008015619362232601264_" cx="443.5" cy="-3861.1001" r="140.9113" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#7E7E7E"/>
+				<stop  offset="0.33" style="stop-color:#797979"/>
+				<stop  offset="0.71" style="stop-color:#6B6B6B"/>
+				<stop  offset="1" style="stop-color:#5B5B5B"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000168103436332367593310000008015619362232601264_);" cx="443.5" cy="327.1" rx="36" ry="196"/>
+			<ellipse class="st8" cx="446.6" cy="327.1" rx="36" ry="196"/>
+			
+				<radialGradient id="SVGID_00000142145591578264816520000006653847840509131928_" cx="446.6" cy="-3861.1001" r="140.9113" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#5B5B5B"/>
+				<stop  offset="0.29" style="stop-color:#6B6B6B"/>
+				<stop  offset="0.67" style="stop-color:#797979"/>
+				<stop  offset="1" style="stop-color:#7E7E7E"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000142145591578264816520000006653847840509131928_);" cx="446.6" cy="327.1" rx="36" ry="196"/>
+			
+				<radialGradient id="SVGID_00000097468720138456920380000010530429585024434066_" cx="448.65" cy="-3861.1001" r="93.028" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#7E7E7E"/>
+				<stop  offset="0.33" style="stop-color:#797979"/>
+				<stop  offset="0.71" style="stop-color:#6B6B6B"/>
+				<stop  offset="1" style="stop-color:#5B5B5B"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000097468720138456920380000010530429585024434066_);" cx="448.6" cy="327.1" rx="23.8" ry="129.4"/>
+			
+				<radialGradient id="SVGID_00000103985392320493657260000006690254414785984169_" cx="455.1" cy="-3861.1001" r="90.8713" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#5B5B5B"/>
+				<stop  offset="0.29" style="stop-color:#6B6B6B"/>
+				<stop  offset="0.67" style="stop-color:#797979"/>
+				<stop  offset="1" style="stop-color:#7E7E7E"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000103985392320493657260000006690254414785984169_);" cx="455.1" cy="327.1" rx="23.2" ry="126.4"/>
+			<ellipse class="st8" cx="455.8" cy="327.1" rx="21.1" ry="114.8"/>
+			
+				<radialGradient id="SVGID_00000139996625351008918580000014660569459507557047_" cx="455.75" cy="-3861.1001" r="82.542" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#7E7E7E"/>
+				<stop  offset="0.33" style="stop-color:#797979"/>
+				<stop  offset="0.71" style="stop-color:#6B6B6B"/>
+				<stop  offset="1" style="stop-color:#5B5B5B"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000139996625351008918580000014660569459507557047_);" cx="455.8" cy="327.1" rx="21.1" ry="114.8"/>
+			
+				<radialGradient id="SVGID_00000058558178255152948260000018435846921846177981_" cx="461.1" cy="-3861.1001" r="80.8026" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#5B5B5B"/>
+				<stop  offset="0.29" style="stop-color:#6B6B6B"/>
+				<stop  offset="0.67" style="stop-color:#797979"/>
+				<stop  offset="1" style="stop-color:#7E7E7E"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000058558178255152948260000018435846921846177981_);" cx="461.1" cy="327.1" rx="20.6" ry="112.4"/>
+			
+				<linearGradient id="SVGID_00000084506540355049822700000010685376317557448833_" gradientUnits="userSpaceOnUse" x1="458.9" y1="-3913.1001" x2="458.9" y2="-3809.1001" gradientTransform="matrix(1 0 0 -1 0 -3534)">
+				<stop  offset="0" style="stop-color:#1E1F1E"/>
+				<stop  offset="9.000000e-02" style="stop-color:#404140"/>
+				<stop  offset="0.21" style="stop-color:#696969"/>
+				<stop  offset="0.33" style="stop-color:#898989"/>
+				<stop  offset="0.45" style="stop-color:#A0A0A0"/>
+				<stop  offset="0.56" style="stop-color:#AEAEAE"/>
+				<stop  offset="0.66" style="stop-color:#B3B3B3"/>
+				<stop  offset="0.72" style="stop-color:#A8A8A8"/>
+				<stop  offset="0.83" style="stop-color:#898A8A"/>
+				<stop  offset="0.97" style="stop-color:#595A5A"/>
+				<stop  offset="1" style="stop-color:#4F5050"/>
+			</linearGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000084506540355049822700000010685376317557448833_);" cx="458.9" cy="327.1" rx="9.5" ry="52"/>
+			
+				<linearGradient id="SVGID_00000080904430016393797660000015721441901826382521_" gradientUnits="userSpaceOnUse" x1="482.4" y1="-3913.2" x2="482.4" y2="-3809.2097" gradientTransform="matrix(1 0 0 -1 0 -3534)">
+				<stop  offset="0" style="stop-color:#1E1F1E"/>
+				<stop  offset="9.000000e-02" style="stop-color:#404140"/>
+				<stop  offset="0.21" style="stop-color:#696969"/>
+				<stop  offset="0.33" style="stop-color:#898989"/>
+				<stop  offset="0.45" style="stop-color:#A0A0A0"/>
+				<stop  offset="0.56" style="stop-color:#AEAEAE"/>
+				<stop  offset="0.66" style="stop-color:#B3B3B3"/>
+				<stop  offset="0.72" style="stop-color:#A8A8A8"/>
+				<stop  offset="0.83" style="stop-color:#898A8A"/>
+				<stop  offset="0.97" style="stop-color:#595A5A"/>
+				<stop  offset="1" style="stop-color:#4F5050"/>
+			</linearGradient>
+			<path style="fill:url(#SVGID_00000080904430016393797660000015721441901826382521_);" d="M458.9,275.1c0,0,19.5,8.6,47,8.6v86.9
+				c0,0-31.3-0.9-47,8.6V275.1z"/>
+			
+				<linearGradient id="SVGID_00000097488793279524123000000017892402566938836147_" gradientUnits="userSpaceOnUse" x1="501.4" y1="-3908.2" x2="501.4" y2="-3814" gradientTransform="matrix(1 0 0 -1 0 -3534)">
+				<stop  offset="0" style="stop-color:#1E1F1E"/>
+				<stop  offset="2.000000e-02" style="stop-color:#262726"/>
+				<stop  offset="0.1" style="stop-color:#494A49"/>
+				<stop  offset="0.19" style="stop-color:#666766"/>
+				<stop  offset="0.28" style="stop-color:#7D7D7D"/>
+				<stop  offset="0.38" style="stop-color:#8D8D8D"/>
+				<stop  offset="0.5" style="stop-color:#969696"/>
+				<stop  offset="0.66" style="stop-color:#999999"/>
+				<stop  offset="0.73" style="stop-color:#8E8E8E"/>
+				<stop  offset="0.87" style="stop-color:#707070"/>
+				<stop  offset="1" style="stop-color:#4F5050"/>
+			</linearGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000097488793279524123000000017892402566938836147_);" cx="501.4" cy="327.1" rx="8.6" ry="47.1"/>
+			
+				<linearGradient id="SVGID_00000011000116999967969190000011824348477013397146_" gradientUnits="userSpaceOnUse" x1="502.8" y1="-3908.2" x2="502.8" y2="-3814" gradientTransform="matrix(1 0 0 -1 0 -3534)">
+				<stop  offset="0" style="stop-color:#1E1F1E"/>
+				<stop  offset="5.000000e-02" style="stop-color:#2E2F2F"/>
+				<stop  offset="0.14" style="stop-color:#4B4B4B"/>
+				<stop  offset="0.25" style="stop-color:#616162"/>
+				<stop  offset="0.36" style="stop-color:#717172"/>
+				<stop  offset="0.48" style="stop-color:#7A7A7B"/>
+				<stop  offset="0.66" style="stop-color:#7D7D7E"/>
+				<stop  offset="0.77" style="stop-color:#727273"/>
+				<stop  offset="0.97" style="stop-color:#545455"/>
+				<stop  offset="1" style="stop-color:#4F5050"/>
+			</linearGradient>
+			
+				<rect x="501.4" y="280" style="fill:url(#SVGID_00000011000116999967969190000011824348477013397146_);" width="2.8" height="94.2"/>
+			
+				<radialGradient id="SVGID_00000024695081909828015050000011144859112293542839_" cx="504.2" cy="-3861.1001" r="33.8554" gradientTransform="matrix(1 0 0 -1 0 -3534)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0" style="stop-color:#5B5B5B"/>
+				<stop  offset="0.29" style="stop-color:#6B6B6B"/>
+				<stop  offset="0.67" style="stop-color:#797979"/>
+				<stop  offset="1" style="stop-color:#7E7E7E"/>
+			</radialGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000024695081909828015050000011144859112293542839_);" cx="504.2" cy="327.1" rx="8.6" ry="47.1"/>
+			
+				<linearGradient id="SVGID_00000109750874332368710170000004118022737398994351_" gradientUnits="userSpaceOnUse" x1="503.4" y1="-3876.8" x2="503.4" y2="-3845.4602" gradientTransform="matrix(1 0 0 -1 0 -3534)">
+				<stop  offset="0" style="stop-color:#212222"/>
+				<stop  offset="0.16" style="stop-color:#515252"/>
+				<stop  offset="0.28" style="stop-color:#707070"/>
+				<stop  offset="0.34" style="stop-color:#7B7B7B"/>
+				<stop  offset="0.53" style="stop-color:#787878"/>
+				<stop  offset="0.66" style="stop-color:#6F6F6F"/>
+				<stop  offset="0.78" style="stop-color:#5F5F5F"/>
+				<stop  offset="0.89" style="stop-color:#484848"/>
+				<stop  offset="1" style="stop-color:#2C2C2C"/>
+				<stop  offset="1" style="stop-color:#2B2B2B"/>
+			</linearGradient>
+			
+				<ellipse style="fill:url(#SVGID_00000109750874332368710170000004118022737398994351_);" cx="503.4" cy="327.1" rx="2.9" ry="15.7"/>
+		</g>
+	</g>
+</g>
+<g id="Layer_2_00000105407827415149992120000016094593021380332691_" class="st20">
+</g>
+</svg>

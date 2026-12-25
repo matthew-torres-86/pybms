@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="7082.8px" height="995.1px" viewBox="0 0 7082.8 995.1" style="enable-background:new 0 0 7082.8 995.1;"
+	 xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#676767;}
+	.st1{fill:#606061;}
+	.st2{fill:#706F70;}
+	.st3{fill:#616060;}
+	.st4{fill:#232424;}
+	.st5{fill:#171717;}
+	.st6{fill:#E0E2E1;}
+	.st7{fill:#232423;}
+	.st8{fill:#171817;}
+	.st9{fill:url(#SVGID_1_);}
+	.st10{fill:#1C1C1C;}
+	.st11{fill:#7F7F7E;}
+	.st12{fill:#959595;}
+	.st13{fill:#80807F;}
+	.st14{fill:#7F7E7F;}
+	.st15{fill:#969696;}
+	.st16{fill:#989997;}
+	.st17{fill:#1C1B1C;}
+	.st18{fill:#939494;}
+	.st19{fill:#232323;}
+	.st20{fill:#E0E0E2;}
+	.st21{fill:#E2E1E1;}
+	.st22{fill:#E1E1E1;}
+	.st23{fill:#DCDCDD;}
+	.st24{fill:#999A9A;}
+	.st25{fill:#242324;}
+	.st26{fill:#141514;}
+	.st27{fill:#1B1A1B;}
+	.st28{fill:#E1E1E0;}
+	.st29{fill:#A5A6A6;}
+	.st30{fill:#A0A09F;}
+	.st31{fill:#858586;}
+</style>
+<title>AHU-Duct</title>
+<g>
+	<g id="Symbols">
+		<g id="AHU-Duct">
+			<polygon class="st0" points="43.1,171.6 139.3,171.6 139.3,830.2 43.1,915 			"/>
+			<polygon class="st1" points="6894.7,863.5 6894.7,953.2 86,953.2 181.2,870.4 			"/>
+			<polygon class="st2" points="7077.2,45.8 7077.2,833 6939.2,952 6939.2,160.5 			"/>
+			<polygon class="st3" points="180.8,4.8 44.6,124 6900.3,123.5 7036.2,4.8 			"/>
+			<polygon class="st4" points="0,214.5 43.1,214.5 43.1,171.6 85.7,171.6 85.7,129.6 0,129.6 			"/>
+			<polygon class="st5" points="0,129.6 16.3,115.3 58.2,115.3 50.2,121.9 93,121.9 85.7,129.6 			"/>
+			<polyline class="st6" points="85.7,129.6 85.7,171.6 6848.6,171.6 6848.6,129.6 85.7,129.6 			"/>
+			<polyline class="st7" points="6848.6,171.6 6892.3,171.6 6892.3,214.4 6935.5,214.4 6935.5,129.6 6848.6,129.6 6848.6,171.6 			
+				"/>
+			<polyline class="st8" points="6848.6,129.6 6935.5,129.6 6950.5,115.8 6907,115.8 6900.2,121.9 6856.5,121.9 6848.6,129.6 			"/>
+			
+				<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="3471.1001" y1="-66.5" x2="3471.1001" y2="-68.94" gradientTransform="matrix(1 0 0 1 0 196)">
+				<stop  offset="0.28" style="stop-color:#EBEDEC"/>
+				<stop  offset="1" style="stop-color:#807F80"/>
+			</linearGradient>
+			<polygon class="st9" points="93,121.9 85.7,129.6 6848.6,129.6 6856.5,121.9 			"/>
+			<polygon class="st10" points="6950.5,115.8 6950.5,158.8 6942.9,165.3 6942.9,208.3 6935.5,214.4 6935.5,129.6 			"/>
+			<polygon class="st11" points="6950.5,115.8 7068.8,13.3 7024.1,13.3 6907,115.8 			"/>
+			<polygon class="st12" points="6950.5,158.8 7068.8,56 7068.8,13.3 6950.5,115.8 			"/>
+			<polygon class="st8" points="7024.1,13.3 7032.2,6.7 6987.9,6.7 6996.3,0 7082.8,0 7068.8,13.3 			"/>
+			<polygon class="st10" points="7082.8,0 7082.8,86.8 7075.7,93.1 7075.7,49.8 7068.8,56 7068.8,13.3 			"/>
+			<polygon class="st13" points="6996.3,0 232.5,0 225.3,6.8 6987.9,6.7 			"/>
+			<polygon class="st5" points="232.5,0 147.8,0 132.8,12.8 175.1,12.8 182.7,6.8 225.3,6.8 			"/>
+			<polygon class="st14" points="175.1,12.8 58.2,115.3 16.3,115.3 132.8,12.8 			"/>
+			<polygon class="st15" points="7082.8,86.8 7082.8,781.1 7075.8,786.9 7075.8,93.1 			"/>
+			<polygon class="st16" points="6942.9,208.3 6942.9,902.7 6935.5,909.3 6935.5,214.4 			"/>
+			<polygon class="st17" points="6942.9,902.7 6942.9,945.5 6950.5,938.8 6950.5,981.4 6935.5,995.1 6935.5,909.3 			"/>
+			<polygon class="st18" points="6950.5,938.8 7067.8,836.3 7067.8,879.3 6950.5,981.4 			"/>
+			<polygon class="st17" points="7067.8,879.3 7082.8,866.9 7082.8,781.1 7075.5,787.3 7075.5,830 7067.8,836.3 			"/>
+			<polygon class="st19" points="6935.5,909.3 6892.3,909.3 6892.3,950.8 6849.5,950.8 6849.5,995.1 6935.5,995.1 			"/>
+			<rect x="6892.3" y="214.4" class="st20" width="43.1" height="694.9"/>
+			<rect x="86" y="950.8" class="st21" width="6763.5" height="44.3"/>
+			<polygon class="st4" points="86,950.8 43.1,950.8 43.1,908.9 0.2,908.9 0.2,995.1 86,995.1 			"/>
+			<polygon class="st22" points="0,214.5 43.1,214.5 43.1,908.9 0.2,908.9 			"/>
+			<rect x="148.3" y="171.6" class="st23" width="42.2" height="609.9"/>
+			<polygon class="st24" points="148.3,171.6 139.3,171.6 139.3,788.9 148.3,781.5 			"/>
+			<polygon class="st25" points="190.5,781.5 190.5,823.8 233.5,823.8 233.5,867 148.3,867 148.3,781.5 			"/>
+			<polygon class="st26" points="233.5,867 226.3,873.9 182,873.9 174.7,880.4 131.8,880.4 148.3,867 			"/>
+			<polygon class="st27" points="148.3,781.5 139.3,788.9 139.3,830.2 131.8,836.8 131.8,880.4 148.3,867 			"/>
+			<polygon class="st28" points="233.5,867 6892.5,867 6892.3,824.3 233.5,824.3 			"/>
+			<polygon class="st29" points="233.5,867 226.3,873.9 6892.5,873.9 6892.5,867 			"/>
+			<rect x="190.5" y="171.6" class="st14" width="6701.8" height="652.2"/>
+			<polygon class="st30" points="131.8,836.8 43.1,915 43.1,950.8 51.1,950.8 131.8,880.4 			"/>
+			<polygon class="st31" points="131.8,880.4 169.7,880.4 88.7,950.8 51.1,950.8 			"/>
+		</g>
+	</g>
+</g>
+</svg>

@@ -7,30 +7,28 @@ from typing import List, Optional
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.bacnet.models.bacnet_point import BACnetPoint
 from app.db.models.point import Point
 
 
-async def insert_point(db: AsyncSession, point: BACnetPoint, device_id: int) -> Point:
+async def insert_point(db: AsyncSession, point: Point, device_id: int) -> Point:
     """Create a new point record in the database."""
-    record = Point(
-        object_type=point.object_type,
-        instance=point.instance,
-        name=point.name,
-        description=point.description,
-        units=point.units,
-        device_id=device_id,
-    )
-
-    db.add(record)
+    db.add(point)
     await db.commit()
-    await db.refresh(record)
-    return record
+    await db.refresh(point)
+    return point
 
 
 async def get_point_by_id(db: AsyncSession, _id: int) -> Optional[Point]:
     """Get a point by ID."""
     return await db.scalar(select(Point).where(Point.id == _id))
+
+
+async def get_points_by_point_ids(
+    db: AsyncSession, point_ids: list[int]
+) -> list[Point]:
+    """Get points by their point IDs."""
+    result = await db.execute(select(Point).where(Point.id.in_(point_ids)))
+    return list(result.scalars().all())
 
 
 async def list_points(

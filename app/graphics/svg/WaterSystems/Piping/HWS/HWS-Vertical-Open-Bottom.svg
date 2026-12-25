@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#Pipe-Vertical_1_);}
+	.st2{fill:#D32E2A;}
+	.st3{fill:url(#SVGID_1_);}
+</style>
+<title>HWS-Vertical</title>
+<g id="Layer_2_1_">
+	<g id="Symbols">
+		<g id="HWS-Vertical">
+			<rect id="bounding" class="st0" width="200" height="197"/>
+			
+				<linearGradient id="Pipe-Vertical_1_" gradientUnits="userSpaceOnUse" x1="2559.5" y1="3668" x2="2559.5" y2="3720" gradientTransform="matrix(6.123234e-17 1 -1 6.123234e-17 3794 -2461)">
+				<stop  offset="0" style="stop-color:#FF3E2D"/>
+				<stop  offset="0.13" style="stop-color:#FF7754"/>
+				<stop  offset="0.16" style="stop-color:#FF6246"/>
+				<stop  offset="0.18" style="stop-color:#FF4F3A"/>
+				<stop  offset="0.21" style="stop-color:#FF4432"/>
+				<stop  offset="0.24" style="stop-color:#FF4030"/>
+				<stop  offset="0.28" style="stop-color:#FF4333"/>
+				<stop  offset="0.31" style="stop-color:#FF4D3C"/>
+				<stop  offset="0.34" style="stop-color:#FF5D4B"/>
+				<stop  offset="0.36" style="stop-color:#FF745F"/>
+				<stop  offset="0.38" style="stop-color:#FF8973"/>
+				<stop  offset="0.44" style="stop-color:#FF9281"/>
+				<stop  offset="0.52" style="stop-color:#FFA5A0"/>
+				<stop  offset="0.54" style="stop-color:#FF9F98"/>
+				<stop  offset="0.58" style="stop-color:#FF8E84"/>
+				<stop  offset="0.63" style="stop-color:#FF7362"/>
+				<stop  offset="0.66" style="stop-color:#FF614B"/>
+				<stop  offset="0.74" style="stop-color:#FF5F4A"/>
+				<stop  offset="0.77" style="stop-color:#FF5844"/>
+				<stop  offset="0.8" style="stop-color:#FF4D3C"/>
+				<stop  offset="0.81" style="stop-color:#FF3D30"/>
+				<stop  offset="0.86" style="stop-color:#FF4336"/>
+				<stop  offset="0.92" style="stop-color:#FF5545"/>
+				<stop  offset="0.98" style="stop-color:#FF6A59"/>
+			</linearGradient>
+			<rect id="Pipe-Vertical" x="74" class="st1" width="52" height="197"/>
+		</g>
+	</g>
+</g>
+<g>
+	<ellipse class="st2" cx="100" cy="197" rx="26" ry="3"/>
+	
+		<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="366" y1="500.8" x2="366" y2="544.421" gradientTransform="matrix(6.123234e-17 1 1 -6.123234e-17 -423 -169)">
+		<stop  offset="2.000000e-02" style="stop-color:#FF6A59"/>
+		<stop  offset="8.000000e-02" style="stop-color:#FF5545"/>
+		<stop  offset="0.14" style="stop-color:#FF4336"/>
+		<stop  offset="0.19" style="stop-color:#FF3D30"/>
+		<stop  offset="0.2" style="stop-color:#FF4D3C"/>
+		<stop  offset="0.23" style="stop-color:#FF5844"/>
+		<stop  offset="0.26" style="stop-color:#FF5F4A"/>
+		<stop  offset="0.34" style="stop-color:#FF614B"/>
+		<stop  offset="0.37" style="stop-color:#FF7362"/>
+		<stop  offset="0.42" style="stop-color:#FF8E84"/>
+		<stop  offset="0.46" style="stop-color:#FF9F98"/>
+		<stop  offset="0.48" style="stop-color:#FFA5A0"/>
+		<stop  offset="0.56" style="stop-color:#FF9281"/>
+		<stop  offset="0.62" style="stop-color:#FF8973"/>
+		<stop  offset="0.64" style="stop-color:#FF745F"/>
+		<stop  offset="0.66" style="stop-color:#FF5D4B"/>
+		<stop  offset="0.69" style="stop-color:#FF4D3C"/>
+		<stop  offset="0.72" style="stop-color:#FF4333"/>
+		<stop  offset="0.76" style="stop-color:#FF4030"/>
+		<stop  offset="0.79" style="stop-color:#FF4432"/>
+		<stop  offset="0.82" style="stop-color:#FF4F3A"/>
+		<stop  offset="0.84" style="stop-color:#FF6246"/>
+		<stop  offset="0.87" style="stop-color:#FF7754"/>
+		<stop  offset="1" style="stop-color:#FF3E2D"/>
+	</linearGradient>
+	<ellipse class="st3" cx="99.6" cy="197" rx="21.8" ry="2"/>
+</g>
+</svg>

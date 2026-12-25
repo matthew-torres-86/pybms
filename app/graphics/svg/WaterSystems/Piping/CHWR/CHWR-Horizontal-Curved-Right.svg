@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#SVGID_1_);}
+</style>
+<title>CHWR-Horizontal</title>
+<g>
+	<polygon class="st0" points="0,126 0,200 200,200 200,126 5,126 	"/>
+	<polygon class="st0" points="0,0 0,74 5,74 200,74 200,0 	"/>
+	
+		<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="100" y1="74" x2="100" y2="126" gradientTransform="matrix(-1 0 0 1 200 0)">
+		<stop  offset="0" style="stop-color:#0030A8"/>
+		<stop  offset="0.13" style="stop-color:#005BB8"/>
+		<stop  offset="0.15" style="stop-color:#0052B5"/>
+		<stop  offset="0.18" style="stop-color:#003FAE"/>
+		<stop  offset="0.21" style="stop-color:#0034A9"/>
+		<stop  offset="0.24" style="stop-color:#0030A8"/>
+		<stop  offset="0.28" style="stop-color:#0033AA"/>
+		<stop  offset="0.32" style="stop-color:#003DB2"/>
+		<stop  offset="0.35" style="stop-color:#004DBE"/>
+		<stop  offset="0.37" style="stop-color:#0064D0"/>
+		<stop  offset="0.38" style="stop-color:#006DD7"/>
+		<stop  offset="0.41" style="stop-color:#007BDC"/>
+		<stop  offset="0.46" style="stop-color:#00A0EB"/>
+		<stop  offset="0.52" style="stop-color:#00D5FF"/>
+		<stop  offset="0.54" style="stop-color:#00CDFB"/>
+		<stop  offset="0.56" style="stop-color:#00B9EF"/>
+		<stop  offset="0.6" style="stop-color:#0097DC"/>
+		<stop  offset="0.63" style="stop-color:#0068C2"/>
+		<stop  offset="0.66" style="stop-color:#0045AF"/>
+		<stop  offset="0.75" style="stop-color:#0043AE"/>
+		<stop  offset="0.79" style="stop-color:#003CAC"/>
+		<stop  offset="0.81" style="stop-color:#0031A8"/>
+		<stop  offset="0.81" style="stop-color:#0030A8"/>
+		<stop  offset="0.87" style="stop-color:#0036AC"/>
+		<stop  offset="0.96" style="stop-color:#0048B9"/>
+		<stop  offset="0.98" style="stop-color:#004EBD"/>
+	</linearGradient>
+	<path class="st1" d="M195,74c2.8,0,5,11.6,5,26s-2.2,26-5,26H0l0-52H195z"/>
+</g>
+</svg>

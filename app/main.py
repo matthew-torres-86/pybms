@@ -2,6 +2,8 @@
 FastAPI application factory.
 """
 
+import asyncio
+import contextlib
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -13,8 +15,10 @@ from starlette.responses import HTMLResponse
 
 from app.api import api_router
 from app.bacnet import BACnetDriver
-from app.db.engine import dispose_db, init_db
-from app.pages import register_page_routes
+from app.bacnet.tasks.poller import Poller
+from app.db.engine import AsyncSessionLocal, dispose_db, init_db
+from app.device.base import DriverManager
+from app.graphics.sse_routes import PointBus
 from app.settings import get_settings
 from config import get_logger
 
@@ -40,17 +44,27 @@ async def lifespan(app: FastAPI):
 
     # Initialize BACnet manager
     settings = get_settings()
-    bacnet_driver = BACnetDriver()
+    bus = PointBus()
+    drivers = DriverManager()
 
-    try:
-        await bacnet_driver.start()
-    except Exception as e:
-        logger.error(f"Failed to start BACnet: {e}")
+    logger.info("Initializing BACnet driver")
+    bacnet_driver = BACnetDriver()
+    drivers.add(bacnet_driver)
+    await drivers.start_all()
+
+    logger.info("Starting poller")
+    poller = Poller(AsyncSessionLocal, drivers, interval=10.0, bus=bus)
+    poller_task = asyncio.create_task(poller.run(), name="poller")
 
     app.state.bacnet = bacnet_driver
+    app.state.drivers = drivers
+    app.state.bus = bus
 
     yield
 
+    poller_task.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await poller_task
     await bacnet_driver.stop()
     await shutdown()
 
@@ -124,10 +138,6 @@ async def login_page(request: Request):
     """Login page."""
     template = templates.get_template("login.html")
     return template.render(request=request)
-
-
-# Register authenticated page routes
-register_page_routes(app, templates)
 
 
 def main():

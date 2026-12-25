@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 22.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{fill:url(#SVGID_2_);}
+	.st2{fill:url(#SVGID_3_);}
+	.st3{fill:none;}
+</style>
+<title>PVC-Elbow-Up-Right</title>
+<g id="Layer_2_1_">
+	<g id="Symbols">
+		<g id="PVC-Elbow-Up-Right">
+			
+				<radialGradient id="SVGID_1_" cx="-1109.3199" cy="-406.77" r="115.18" gradientTransform="matrix(6.123234e-17 -1 -1 -6.123234e-17 -218 -1098)" gradientUnits="userSpaceOnUse">
+				<stop  offset="0.5" style="stop-color:#C7C7C7"/>
+				<stop  offset="0.6" style="stop-color:#DADADA"/>
+				<stop  offset="0.67" style="stop-color:#F8F8F8"/>
+				<stop  offset="0.75" style="stop-color:#EEEEEE"/>
+				<stop  offset="0.79" style="stop-color:#FFFFFF"/>
+				<stop  offset="0.84" style="stop-color:#DEDEDE"/>
+				<stop  offset="0.92" style="stop-color:#DCDCDC"/>
+				<stop  offset="1" style="stop-color:#C7C7C7"/>
+			</radialGradient>
+			<path class="st0" d="M73.7,11.7v0.4c0,62.8,51.1,113.7,114.1,113.7h0.4V73.4H187c-33.5,0.1-60.7-27-60.8-60.5c0,0,0,0,0,0v-1.2
+				H73.7z"/>
+			
+				<linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="432.67" y1="-412.135" x2="494.67" y2="-412.135" gradientTransform="matrix(6.123234e-17 1 -1 6.123234e-17 -218 -363.67)">
+				<stop  offset="0" style="stop-color:#C7C7C7"/>
+				<stop  offset="0.14" style="stop-color:#DADADA"/>
+				<stop  offset="0.26" style="stop-color:#F8F8F8"/>
+				<stop  offset="0.43" style="stop-color:#EEEEEE"/>
+				<stop  offset="0.55" style="stop-color:#FFFFFF"/>
+				<stop  offset="0.67" style="stop-color:#DEDEDE"/>
+				<stop  offset="0.82" style="stop-color:#DCDCDC"/>
+				<stop  offset="1" style="stop-color:#C7C7C7"/>
+			</linearGradient>
+			<rect x="188.3" y="69" class="st1" width="11.7" height="62"/>
+			
+				<linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="-225.845" y1="1431" x2="-225.845" y2="1369" gradientTransform="matrix(-6.123234e-17 1 1 6.123234e-17 -1300 231.69)">
+				<stop  offset="0" style="stop-color:#C7C7C7"/>
+				<stop  offset="0.14" style="stop-color:#DADADA"/>
+				<stop  offset="0.26" style="stop-color:#F8F8F8"/>
+				<stop  offset="0.43" style="stop-color:#EEEEEE"/>
+				<stop  offset="0.55" style="stop-color:#FFFFFF"/>
+				<stop  offset="0.67" style="stop-color:#DEDEDE"/>
+				<stop  offset="0.82" style="stop-color:#DCDCDC"/>
+				<stop  offset="1" style="stop-color:#C7C7C7"/>
+			</linearGradient>
+			<rect x="69" class="st2" width="62" height="11.7"/>
+			<rect id="bounding" class="st3" width="200" height="200"/>
+		</g>
+	</g>
+</g>
+</svg>

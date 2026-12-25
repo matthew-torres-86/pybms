@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#Pipe-Vertical_1_);}
+	.st2{fill:#023000;}
+	.st3{fill:url(#SVGID_1_);}
+</style>
+<title>CWR-Vertical</title>
+<g id="Layer_2_1_">
+	<g id="Symbols">
+		<g id="CWR-Vertical">
+			<rect id="bounding" class="st0" width="200" height="197"/>
+			
+				<linearGradient id="Pipe-Vertical_1_" gradientUnits="userSpaceOnUse" x1="2559.5" y1="3668" x2="2559.5" y2="3720" gradientTransform="matrix(6.123234e-17 1 -1 6.123234e-17 3794 -2461)">
+				<stop  offset="0" style="stop-color:#006302"/>
+				<stop  offset="0.13" style="stop-color:#008E12"/>
+				<stop  offset="0.15" style="stop-color:#00850F"/>
+				<stop  offset="0.18" style="stop-color:#007208"/>
+				<stop  offset="0.21" style="stop-color:#006703"/>
+				<stop  offset="0.24" style="stop-color:#006302"/>
+				<stop  offset="0.28" style="stop-color:#006604"/>
+				<stop  offset="0.32" style="stop-color:#00700C"/>
+				<stop  offset="0.35" style="stop-color:#008018"/>
+				<stop  offset="0.37" style="stop-color:#00972A"/>
+				<stop  offset="0.38" style="stop-color:#00A031"/>
+				<stop  offset="0.41" style="stop-color:#00AE37"/>
+				<stop  offset="0.46" style="stop-color:#00D346"/>
+				<stop  offset="0.52" style="stop-color:#00FF59"/>
+				<stop  offset="0.54" style="stop-color:#00F755"/>
+				<stop  offset="0.57" style="stop-color:#00E348"/>
+				<stop  offset="0.6" style="stop-color:#00C134"/>
+				<stop  offset="0.64" style="stop-color:#009218"/>
+				<stop  offset="0.66" style="stop-color:#007809"/>
+				<stop  offset="0.75" style="stop-color:#007608"/>
+				<stop  offset="0.79" style="stop-color:#006F06"/>
+				<stop  offset="0.81" style="stop-color:#006402"/>
+				<stop  offset="0.81" style="stop-color:#006302"/>
+				<stop  offset="0.87" style="stop-color:#006906"/>
+				<stop  offset="0.96" style="stop-color:#007B13"/>
+				<stop  offset="0.98" style="stop-color:#008117"/>
+			</linearGradient>
+			<rect id="Pipe-Vertical" x="74" class="st1" width="52" height="197"/>
+		</g>
+	</g>
+</g>
+<g>
+	<ellipse class="st2" cx="100" cy="197" rx="26" ry="3"/>
+	
+		<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="69" y1="235.8" x2="69" y2="279.4211" gradientTransform="matrix(6.123234e-17 1 1 -6.123234e-17 -158 128)">
+		<stop  offset="0" style="stop-color:#006302"/>
+		<stop  offset="0.13" style="stop-color:#008E12"/>
+		<stop  offset="0.15" style="stop-color:#00850F"/>
+		<stop  offset="0.18" style="stop-color:#007208"/>
+		<stop  offset="0.21" style="stop-color:#006703"/>
+		<stop  offset="0.24" style="stop-color:#006302"/>
+		<stop  offset="0.28" style="stop-color:#006604"/>
+		<stop  offset="0.32" style="stop-color:#00700C"/>
+		<stop  offset="0.35" style="stop-color:#008018"/>
+		<stop  offset="0.37" style="stop-color:#00972A"/>
+		<stop  offset="0.38" style="stop-color:#00A031"/>
+		<stop  offset="0.41" style="stop-color:#00AE37"/>
+		<stop  offset="0.46" style="stop-color:#00D346"/>
+		<stop  offset="0.52" style="stop-color:#00FF59"/>
+		<stop  offset="0.54" style="stop-color:#00F755"/>
+		<stop  offset="0.57" style="stop-color:#00E348"/>
+		<stop  offset="0.6" style="stop-color:#00C134"/>
+		<stop  offset="0.64" style="stop-color:#009218"/>
+		<stop  offset="0.66" style="stop-color:#007809"/>
+		<stop  offset="0.75" style="stop-color:#007608"/>
+		<stop  offset="0.79" style="stop-color:#006F06"/>
+		<stop  offset="0.81" style="stop-color:#006402"/>
+		<stop  offset="0.81" style="stop-color:#006302"/>
+		<stop  offset="0.87" style="stop-color:#006906"/>
+		<stop  offset="0.96" style="stop-color:#007B13"/>
+		<stop  offset="0.98" style="stop-color:#008117"/>
+	</linearGradient>
+	<ellipse class="st3" cx="99.6" cy="197" rx="21.8" ry="2"/>
+</g>
+</svg>

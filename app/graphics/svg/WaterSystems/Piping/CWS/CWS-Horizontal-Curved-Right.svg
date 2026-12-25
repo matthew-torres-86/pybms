@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 23.0.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="200px" viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:url(#SVGID_1_);}
+</style>
+<title>CWS-Horizontal</title>
+<rect id="bounding" class="st0" width="200" height="200"/>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="100" y1="126" x2="100" y2="74">
+	<stop  offset="2.000000e-02" style="stop-color:#00CD59"/>
+	<stop  offset="8.000000e-02" style="stop-color:#00B846"/>
+	<stop  offset="0.14" style="stop-color:#00A637"/>
+	<stop  offset="0.19" style="stop-color:#00A032"/>
+	<stop  offset="0.2" style="stop-color:#00B03E"/>
+	<stop  offset="0.23" style="stop-color:#00BB46"/>
+	<stop  offset="0.26" style="stop-color:#00C24C"/>
+	<stop  offset="0.34" style="stop-color:#00C44D"/>
+	<stop  offset="0.4" style="stop-color:#00E353"/>
+	<stop  offset="0.45" style="stop-color:#00F757"/>
+	<stop  offset="0.48" style="stop-color:#00FF59"/>
+	<stop  offset="0.51" style="stop-color:#00FA59"/>
+	<stop  offset="0.62" style="stop-color:#00EC59"/>
+	<stop  offset="0.64" style="stop-color:#00D74E"/>
+	<stop  offset="0.66" style="stop-color:#00C041"/>
+	<stop  offset="0.69" style="stop-color:#00B039"/>
+	<stop  offset="0.72" style="stop-color:#00A634"/>
+	<stop  offset="0.76" style="stop-color:#00A332"/>
+	<stop  offset="0.79" style="stop-color:#00A734"/>
+	<stop  offset="0.82" style="stop-color:#00B23C"/>
+	<stop  offset="0.84" style="stop-color:#00C548"/>
+	<stop  offset="0.87" style="stop-color:#00DA56"/>
+	<stop  offset="1" style="stop-color:#00A12F"/>
+</linearGradient>
+<path class="st1" d="M196.1,74H0v52h196.1c2.2,0,3.9-11.6,3.9-26S198.3,74,196.1,74z"/>
+</svg>

@@ -1,0 +1,101 @@
+:root {
+    color-scheme: light dark;
+    --bg: #f4f6f8;
+    --text: #17212b;
+    --muted: #5b6977;
+    --tag: #ffffff;
+    --line: #b8c2cc;
+    --warn: #b97f00;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #11161c;
+        --text: #dde5ec;
+        --muted: #8d9cab;
+        --tag: #1d2630;
+        --line: #3a4857;
+        --warn: #e5b84b;
+    }
+}
+
+body {
+    position: relative;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.4 system-ui, sans-serif;
+}
+
+h1 {
+    margin: 0;
+    padding: 12px 16px;
+    font-size: 20px;
+}
+
+/* Anything with position="absolute" is placed by x and y (see graphic.js) */
+[position="absolute"] {
+    position: absolute;
+}
+
+/* ---- Live point tags ---- */
+
+point {
+    display: inline-block;
+    padding: 2px 8px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+point[label]::before {
+    content: attr(label) ": ";
+    font-weight: 400;
+    color: var(--muted);
+}
+
+point[units]::after {
+    content: " " attr(units);
+    font-weight: 400;
+    color: var(--muted);
+}
+
+/* No value yet, or the last read failed */
+point.bad {
+    color: var(--muted);
+}
+
+point.bad::after {
+    content: none;
+}
+
+/* ---- Status banner ---- */
+
+.offline point {
+    opacity: 0.5;
+}
+
+body.offline::after,
+body.sim::after {
+    position: fixed;
+    top: 8px;
+    right: 12px;
+    padding: 4px 10px;
+    background: var(--tag);
+    border: 1px solid var(--warn);
+    border-radius: 999px;
+    font-size: 13px;
+}
+
+body.offline::after {
+    content: "Disconnected, retrying";
+}
+
+body.sim::after {
+    content: "Simulated data";
+}

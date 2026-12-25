@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="523.92" height="252.85" viewBox="0 0 523.92 252.85">
+  <defs>
+    <linearGradient id="linear-gradient" x1="-181.61" y1="-356.48" x2="-44.6" y2="-356.48" gradientTransform="translate(834.69 68.91) rotate(-90)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#535353"/>
+      <stop offset="1" stop-color="#232223"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="-181.52" y1="-604.85" x2="-44.6" y2="-604.85" gradientTransform="translate(834.69 68.91) rotate(-90)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8e8e8f"/>
+      <stop offset="1" stop-color="#3c3c3b"/>
+    </linearGradient>
+  </defs>
+  <g id="Layer_2" data-name="Layer 2">
+    <g id="Layer_4" data-name="Layer 4">
+      <g id="Layer_2-2" data-name="Layer 2">
+        <g id="Symbols">
+          <g id="Connection-Bottom-No_Base">
+            <polygon points="72.92 174.62 0 252.85 455.63 252.85 523.92 174.62 510.17 174.62 72.92 174.62" style="fill: #2b2c2b"/>
+            <polygon points="446.25 113.52 446.25 250.52 510.17 177.81 510.17 113.51 446.25 113.52" style="fill: url(#linear-gradient)"/>
+            <rect x="13.42" y="113.51" width="432.83" height="136.92" style="fill: url(#linear-gradient-2)"/>
+            <polygon points="461.59 68.91 452.79 68.91 511.54 2.83 74.42 2.83 17.25 68.91 7.67 68.91 67.04 0 522.42 0 461.59 68.91" style="fill: #2b2b2c"/>
+            <polygon points="76.75 68.91 76.75 2.83 511.54 2.83 452.79 68.91 76.75 68.91" style="fill: #909190"/>
+            <polygon points="76.75 2.83 74.42 2.83 17.25 68.91 76.75 68.91 76.75 2.83" style="fill: #605f5f"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

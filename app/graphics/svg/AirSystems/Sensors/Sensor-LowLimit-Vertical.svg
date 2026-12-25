@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="779.25" height="346.67" viewBox="0 0 779.25 346.67">
+  <defs>
+    <radialGradient id="radial-gradient" cx="517.57" cy="118.26" r="45.39" gradientTransform="matrix(0, -1, -1, 0, 562.96, 562.96)" gradientUnits="userSpaceOnUse">
+      <stop offset="0.88" stop-color="#2e211b"/>
+      <stop offset="0.89" stop-color="#463028"/>
+      <stop offset="0.89" stop-color="#7d5346"/>
+      <stop offset="0.9" stop-color="#a86e5d"/>
+      <stop offset="0.9" stop-color="#c6826e"/>
+      <stop offset="0.91" stop-color="#d98e78"/>
+      <stop offset="0.91" stop-color="#e0927c"/>
+      <stop offset="0.91" stop-color="#e29883"/>
+      <stop offset="0.92" stop-color="#e6a795"/>
+      <stop offset="0.92" stop-color="#edc1b4"/>
+      <stop offset="0.93" stop-color="#f7e4de"/>
+      <stop offset="0.93" stop-color="#fff"/>
+      <stop offset="0.93" stop-color="#faf7f7"/>
+      <stop offset="0.94" stop-color="#decfcb"/>
+      <stop offset="0.94" stop-color="#c6ada6"/>
+      <stop offset="0.94" stop-color="#b29087"/>
+      <stop offset="0.95" stop-color="#a37b70"/>
+      <stop offset="0.95" stop-color="#986b5f"/>
+      <stop offset="0.95" stop-color="#926255"/>
+      <stop offset="0.96" stop-color="#905f52"/>
+      <stop offset="0.99" stop-color="#2e211b"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-2" cx="511.59" cy="123.4" r="45.39" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-3" cx="505.62" cy="127.64" r="45.39" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-4" cx="500.47" cy="132.45" r="45.39" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-5" cx="494.5" cy="137.26" r="45.39" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-6" cx="488.52" cy="142.57" r="45.39" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-7" cx="483.28" cy="147.83" r="45.4" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-8" cx="478.15" cy="151.65" r="45.39" xlink:href="#radial-gradient"/>
+    <radialGradient id="radial-gradient-9" cx="475.96" cy="155.59" r="43.62" xlink:href="#radial-gradient"/>
+    <linearGradient id="linear-gradient" x1="401.27" y1="92.23" x2="401.27" y2="129.29" gradientTransform="translate(213.54 562.96) rotate(-90)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9c9c9c"/>
+      <stop offset="0.7" stop-color="#f8f8f8"/>
+      <stop offset="0.79" stop-color="#f2f2f2"/>
+      <stop offset="0.93" stop-color="#e0e0e2"/>
+      <stop offset="1" stop-color="#d4d4d6"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="406.91" y1="92.23" x2="406.91" y2="129.29" xlink:href="#linear-gradient"/>
+    <radialGradient id="radial-gradient-10" cx="415.03" cy="217.91" r="5.21" gradientTransform="translate(-452.69 562.96) rotate(-90) scale(1 3.56)" gradientUnits="userSpaceOnUse">
+      <stop offset="0.44" stop-color="#acadad"/>
+      <stop offset="1" stop-color="#e0e0e0"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-11" cx="379.95" cy="-2494.54" r="66.6" gradientTransform="matrix(0.1, -1, 0.08, 0.01, 541.4, 557.99)" gradientUnits="userSpaceOnUse">
+      <stop offset="0.09" stop-color="#fff"/>
+      <stop offset="0.21" stop-color="#905f52"/>
+      <stop offset="0.29" stop-color="#85584c"/>
+      <stop offset="0.43" stop-color="#66443a"/>
+      <stop offset="0.61" stop-color="#35251f"/>
+      <stop offset="0.63" stop-color="#2e211b"/>
+      <stop offset="0.7" stop-color="#32231d"/>
+      <stop offset="0.77" stop-color="#3d2b23"/>
+      <stop offset="0.83" stop-color="#50372e"/>
+      <stop offset="0.9" stop-color="#6a473d"/>
+      <stop offset="0.92" stop-color="#754e43"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-3" x1="308.4" y1="64.13" x2="308.4" y2="276.96" gradientTransform="translate(213.54 562.96) rotate(-90)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#313131"/>
+      <stop offset="0.15" stop-color="#525252"/>
+      <stop offset="0.29" stop-color="#666"/>
+      <stop offset="0.38" stop-color="#6e6e6e"/>
+    </linearGradient>
+  </defs>
+  <g id="Layer_2" data-name="Layer 2">
+    <g id="Layer_1-2" data-name="Layer 1">
+      <g id="Layer_2-2" data-name="Layer 2">
+        <g id="Symbols">
+          <g id="Sensor-LowLimit-Horizontal">
+            <g id="Panel">
+              <rect y="250.57" width="779.25" height="28.83" style="fill: #e2e1e1"/>
+              <rect y="213.57" width="779.25" height="28.83" style="fill: #e2e1e1"/>
+              <rect y="242.4" width="779.25" height="8.17" style="fill: #515151"/>
+            </g>
+            <rect x="260.5" y="207.54" width="23.75" height="81.13" style="fill: #6e6e6e"/>
+            <polygon points="260.5 207.54 261.58 206.29 291.32 206.29 290.32 207.54 260.5 207.54" style="fill: #4d4d4d"/>
+            <polygon points="492.08 284.04 490.17 284.04 487.96 220.13 492.08 212.17 492.08 207.54 517.33 207.54 517.33 288.67 492.08 288.67 492.08 284.04" style="fill: #6e6e6e"/>
+            <polygon points="487.51 207.54 487.58 206.29 518.33 206.29 517.33 207.54 487.51 207.54" style="fill: #4d4d4d"/>
+            <path d="M444.7,0a45.39,45.39,0,1,1-45.39,45.39A45.39,45.39,0,0,1,444.7,0Zm0,6h0a39.42,39.42,0,1,0,39.43,39.41A39.42,39.42,0,0,0,444.69,6Z" style="fill: url(#radial-gradient)"/>
+            <path d="M439.56,6a45.39,45.39,0,1,1-45.39,45.39A45.39,45.39,0,0,1,439.56,6ZM479,51.37A39.46,39.46,0,0,0,439.56,12h0A39.42,39.42,0,1,0,479,51.37Z" style="fill: url(#radial-gradient-2)"/>
+            <path d="M435.32,12a45.39,45.39,0,1,1-45.39,45.39A45.39,45.39,0,0,1,435.32,12Zm0,6h0a39.42,39.42,0,1,0,39.43,39.41A39.42,39.42,0,0,0,435.31,17.93Z" style="fill: url(#radial-gradient-3)"/>
+            <path d="M430.51,17.1a45.39,45.39,0,1,1-45.39,45.39A45.39,45.39,0,0,1,430.51,17.1Zm0,6h0a39.42,39.42,0,1,0,39.42,39.42A39.42,39.42,0,0,0,430.51,23.07Z" style="fill: url(#radial-gradient-4)"/>
+            <path d="M425.7,23.07a45.39,45.39,0,1,1-45.39,45.39A45.39,45.39,0,0,1,425.7,23.07Zm0,6h0a39.42,39.42,0,1,0,39.43,39.41A39.42,39.42,0,0,0,425.68,29.05Z" style="fill: url(#radial-gradient-5)"/>
+            <path d="M420.39,29.05A45.39,45.39,0,1,1,375,74.44,45.39,45.39,0,0,1,420.39,29.05Zm0,6h0A39.42,39.42,0,1,0,459.8,74.44,39.42,39.42,0,0,0,420.38,35Z" style="fill: url(#radial-gradient-6)"/>
+            <path d="M415.13,34.28h0a45.4,45.4,0,1,1-45.41,45.39A45.4,45.4,0,0,1,415.14,34.28Zm0,6h0a39.42,39.42,0,1,0,39.43,39.41A39.42,39.42,0,0,0,415.11,40.26Z" style="fill: url(#radial-gradient-7)"/>
+            <path d="M411.31,39.42a45.39,45.39,0,1,1-45.39,45.39A45.39,45.39,0,0,1,411.31,39.42Zm39.41,45.39a39.46,39.46,0,0,0-39.41-39.42h0a39.42,39.42,0,1,0,39.42,39.42Z" style="fill: url(#radial-gradient-8)"/>
+            <path d="M379.84,54.33C399,37.87,426.65,38.6,441.57,55.87s11.53,44.8-7.59,61.27-46.81,15.78-61.73-1.53S360.73,70.79,379.84,54.33Zm57.22,5.47c-13-15-37-15.66-53.61-1.35s-19.55,38.22-6.59,53.22,36.95,15.64,53.55,1.34S450,74.8,437,59.8Z" style="fill: url(#radial-gradient-9)"/>
+            <ellipse cx="324.3" cy="161.69" rx="18.53" ry="5.19" style="fill: url(#linear-gradient)"/>
+            <rect x="305.77" y="150.42" width="37.06" height="11.27" style="fill: url(#linear-gradient-2)"/>
+            <ellipse cx="324.3" cy="150.43" rx="18.53" ry="5.19" style="fill: url(#radial-gradient-10)"/>
+            <circle cx="387.02" cy="122.08" r="20.65" style="fill: #353535"/>
+            <circle cx="385.95" cy="123.15" r="19.58" style="fill: #505151"/>
+            <path d="M382.71,155.17c.37-8.25,2.37-24.25,2.37-24.25h.18a2.29,2.29,0,0,0,2.07-2.49c0-2.5-1.24-4.5-2.87-5s-4.12-1-4.75,2.37-3,29-3.5,34.75.75,6.88,3.5,6.88C383.08,167.42,382.34,163.42,382.71,155.17Z" style="fill: url(#radial-gradient-11)"/>
+            <rect x="282.33" y="177.67" width="192.41" height="169" style="fill: #6e6e6e"/>
+            <polygon points="474.74 177.67 477.96 172.54 483.46 334.67 474.74 346.67 474.74 177.67" style="fill: #4d4d4d"/>
+            <polygon points="474.74 177.67 282.33 177.67 289 172.54 477.96 172.54 474.74 177.67" style="fill: #646463"/>
+            <polygon points="483.46 334.67 477.96 172.54 289 172.54 282.33 177.67 282.33 302.67 277.67 165.42 484.95 165.42 490.5 343.71 476.89 343.71 483.46 334.67" style="fill: url(#linear-gradient-3)"/>
+            <polygon points="484.95 165.42 486.17 163.84 492.08 340.92 490.5 343.71 484.95 165.42" style="fill: #4d4d4d"/>
+            <polygon points="486.17 163.84 484.95 165.42 277.67 165.42 278.89 163.84 486.17 163.84" style="fill: #646463"/>
+            <polygon points="490.28 287.04 492.08 284.04 492.08 288.67 490.43 291.55 490.28 287.04" style="fill: #4d4d4d"/>
+            <polygon points="490.28 287.04 490.17 284.04 492.08 284.04 490.28 287.04" style="fill: #646463"/>
+            <polygon points="487.8 215.63 492.08 207.54 492.08 212.17 487.96 220.13 487.8 215.63" style="fill: #4d4d4d"/>
+            <polygon points="487.8 215.63 487.62 207.54 492.08 207.54 487.8 215.63" style="fill: #646463"/>
+            <polygon points="517.33 207.54 517.33 288.67 518.33 287.42 518.33 206.29 517.33 207.54" style="fill: #4d4d4d"/>
+            <polygon points="487.51 207.54 487.58 206.29 518.33 206.29 517.33 207.54 487.51 207.54" style="fill: #4d4d4d"/>
+            <rect x="352.84" y="203.54" width="46.51" height="117.13" style="fill: #f3f4f4"/>
+            <rect x="364.63" y="224.42" width="10.2" height="75.5" style="fill: #767676"/>
+            <circle cx="317.05" cy="295.95" r="17.84" style="fill: #353535"/>
+            <circle cx="316.12" cy="296.87" r="16.91" style="fill: #505151"/>
+            <circle cx="504.05" cy="266.81" r="6.36" style="fill: #353535"/>
+            <circle cx="503.72" cy="267.14" r="6.03" style="fill: #505151"/>
+            <circle cx="504.05" cy="228.06" r="6.36" style="fill: #353535"/>
+            <circle cx="503.72" cy="228.39" r="6.03" style="fill: #505151"/>
+            <circle cx="272.09" cy="266.31" r="6.36" transform="translate(-78.07 415.78) rotate(-67.5)" style="fill: #353535"/>
+            <circle cx="271.76" cy="266.64" r="6.03" transform="translate(-34.97 492.18) rotate(-80.78)" style="fill: #505151"/>
+            <circle cx="272.09" cy="227.56" r="6.36" transform="translate(-42.27 391.85) rotate(-67.5)" style="fill: #353535"/>
+            <circle cx="271.76" cy="227.89" r="6.03" transform="translate(3.28 459.64) rotate(-80.78)" style="fill: #505151"/>
+            <polygon points="399.35 203.54 399.35 320.67 400.35 319.42 400.35 202.29 399.35 203.54" style="fill: #dbdbda"/>
+            <polygon points="352.8 203.54 353.71 202.29 400.35 202.29 399.35 203.54 352.8 203.54" style="fill: #bcbdbc"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

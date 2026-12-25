@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1011.8" height="251.08" viewBox="0 0 1011.8 251.08">
+  <defs>
+    <linearGradient id="linear-gradient" x1="432.43" y1="248.83" x2="432.43" y2="127.71" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1c1c1c"/>
+      <stop offset="0.1" stop-color="#303030"/>
+      <stop offset="0.23" stop-color="#414141"/>
+      <stop offset="0.36" stop-color="#4c4b4c"/>
+      <stop offset="0.53" stop-color="#4f4e4f"/>
+      <stop offset="0.65" stop-color="#484849"/>
+      <stop offset="0.83" stop-color="#363637"/>
+      <stop offset="1" stop-color="#1e1e1f"/>
+    </linearGradient>
+    <clipPath id="clip-path" transform="translate(0 -130.96)">
+      <rect x="43.1" width="778.2" height="259.29" style="fill: none"/>
+    </clipPath>
+    <linearGradient id="linear-gradient-2" x1="864.86" y1="72.83" x2="1011.8" y2="72.83" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4e4f4e"/>
+      <stop offset="0.95" stop-color="#1c1c1c"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="48.59" y1="79.64" x2="148.23" y2="79.64" xlink:href="#linear-gradient-2"/>
+    <linearGradient id="linear-gradient-4" x1="556.3" y1="123.17" x2="556.3" y2="13.25" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#474848"/>
+      <stop offset="0.26" stop-color="#333334"/>
+      <stop offset="0.43" stop-color="#2b2b2c"/>
+      <stop offset="0.7" stop-color="#3d3d3e"/>
+      <stop offset="0.93" stop-color="#474848"/>
+      <stop offset="1" stop-color="#181718"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-5" x1="864.86" y1="239.42" x2="884.83" y2="239.42" xlink:href="#linear-gradient-2"/>
+    <linearGradient id="linear-gradient-6" x1="811.33" y1="210.13" x2="811.33" y2="169.37" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#919191"/>
+      <stop offset="0.05" stop-color="#b5b5b5"/>
+      <stop offset="0.95" stop-color="#b5b5b5"/>
+      <stop offset="1" stop-color="#969594"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-7" x1="717.47" y1="210.13" x2="717.47" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-8" x1="622.28" y1="210.13" x2="622.28" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-9" x1="527.18" y1="210.13" x2="527.18" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-10" x1="432.93" y1="210.13" x2="432.93" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-11" x1="336.83" y1="210.13" x2="336.83" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-12" x1="240.56" y1="210.13" x2="240.56" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-13" x1="146.32" y1="210.13" x2="146.32" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-14" x1="50.21" y1="210.13" x2="50.21" y2="169.37" xlink:href="#linear-gradient-6"/>
+    <linearGradient id="linear-gradient-15" x1="122.92" y1="205.42" x2="167.75" y2="257" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b3b4b3"/>
+      <stop offset="0.46" stop-color="#959697"/>
+      <stop offset="0.49" stop-color="#888887"/>
+      <stop offset="0.6" stop-color="#939494"/>
+      <stop offset="0.74" stop-color="#4e4d4f"/>
+      <stop offset="0.81" stop-color="#656565"/>
+      <stop offset="1" stop-color="#4d4d4d"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-16" x1="218.28" y1="205.42" x2="263.11" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-17" x1="313.13" y1="205.42" x2="357.96" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-18" x1="408.49" y1="205.42" x2="453.32" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-19" x1="503.85" y1="205.42" x2="548.69" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-20" x1="599.21" y1="205.42" x2="644.04" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-21" x1="694.07" y1="205.42" x2="738.9" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-22" x1="788.17" y1="205.42" x2="833.01" y2="257" xlink:href="#linear-gradient-15"/>
+    <linearGradient id="linear-gradient-23" x1="744.25" y1="291.94" x2="744.25" y2="281.9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#333"/>
+      <stop offset="0.18" stop-color="#5f605f"/>
+      <stop offset="0.58" stop-color="#afafaf"/>
+      <stop offset="1" stop-color="#5f605f"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-24" x1="685.7" y1="367.03" x2="685.7" y2="356.99" xlink:href="#linear-gradient-23"/>
+    <linearGradient id="linear-gradient-25" x1="554.04" y1="292.36" x2="554.04" y2="282.32" xlink:href="#linear-gradient-23"/>
+    <linearGradient id="linear-gradient-26" x1="495.39" y1="366.36" x2="495.39" y2="356.32" xlink:href="#linear-gradient-23"/>
+    <linearGradient id="linear-gradient-27" x1="364.08" y1="292.36" x2="364.08" y2="282.32" xlink:href="#linear-gradient-23"/>
+    <linearGradient id="linear-gradient-28" x1="303.27" y1="366.78" x2="303.27" y2="356.74" xlink:href="#linear-gradient-23"/>
+    <linearGradient id="linear-gradient-29" x1="173.7" y1="291.91" x2="173.7" y2="281.87" xlink:href="#linear-gradient-23"/>
+    <linearGradient id="linear-gradient-30" x1="116.24" y1="367.21" x2="116.24" y2="357.16" xlink:href="#linear-gradient-23"/>
+  </defs>
+  <title>Damper-Parallel-Horizontal_Duct-0008</title>
+  <g id="Layer_2" data-name="Layer 2">
+    <g id="working">
+      <g id="Larger_Symbols" data-name="Larger Symbols">
+        <g id="Damper-Parallel-Horizontal">
+          <g id="HorizontalFrame">
+            <rect y="128.33" width="864.86" height="120.17" style="fill: url(#linear-gradient)"/>
+            <rect x="14.85" y="135.33" width="439.97" height="4.08" style="fill: #515152"/>
+            <polygon points="20.19 131.02 14.85 135.33 454.81 135.33 460.16 131.02 20.19 131.02" style="fill: #2f2f2f"/>
+            <polygon points="460.16 131.02 460.16 134.69 454.81 139.42 454.81 135.33 460.16 131.02" style="fill: #373837"/>
+            <rect x="524.29" y="135.33" width="324.1" height="4.08" style="fill: #515152"/>
+            <polygon points="529.63 131.02 524.29 135.33 848.39 135.33 853.73 131.02 529.63 131.02" style="fill: #2f2f2f"/>
+            <polygon points="853.73 131.02 853.73 134.69 848.39 139.42 848.39 135.33 853.73 131.02" style="fill: #373837"/>
+            <rect x="14.85" y="247" width="439.97" height="4.08" style="fill: #515152"/>
+            <polygon points="20.19 242.69 14.85 247 454.81 247 460.16 242.69 20.19 242.69" style="fill: #2f2f2f"/>
+            <polygon points="460.16 242.69 460.16 246.35 454.81 251.08 454.81 247 460.16 242.69" style="fill: #373837"/>
+            <rect x="524.29" y="247" width="324.1" height="4.08" style="fill: #515152"/>
+            <polygon points="529.63 242.69 524.29 247 848.39 247 853.73 242.69 529.63 242.69" style="fill: #2f2f2f"/>
+            <polygon points="853.73 242.69 853.73 246.35 848.39 251.08 848.39 247 853.73 242.69" style="fill: #373837"/>
+            <g style="clip-path: url(#clip-path)">
+              <polygon points="1011.8 0 1011.8 60.33 913.78 145.67 864.86 145.67 864.86 128.33 1011.8 0" style="fill: url(#linear-gradient-2)"/>
+              <polygon points="1011.8 0 146.82 0 174.4 4.88 974.02 4.88 1011.8 0" style="fill: #262525"/>
+              <polygon points="146.82 0 174.4 4.88 37.11 123.17 0 128.33 146.82 0" style="fill: #262525"/>
+              <polygon points="0 128.33 864.86 128.33 840.06 123.17 37.11 123.17 0 128.33" style="fill: #2f2f2f"/>
+              <polygon points="840.06 123.17 864.86 128.33 1011.8 0 974.02 4.88 840.06 123.17" style="fill: #2e2f2e"/>
+              <polygon points="974.02 4.88 174.4 4.88 174.4 13.25 964.37 13.25 974.02 4.88" style="fill: #4e4e4e"/>
+              <polygon points="174.4 4.88 37.11 123.17 48.59 123.17 174.4 13.25 174.4 4.88" style="fill: #393838"/>
+              <polygon id="rear" points="148.23 36.12 148.23 123.17 48.59 123.17 148.23 36.12" style="fill: url(#linear-gradient-3)"/>
+              <polygon id="rear-2" data-name="rear" points="148.23 123.17 148.23 36.12 174.4 13.25 964.37 13.25 840.06 123.17 148.23 123.17" style="fill: url(#linear-gradient-4)"/>
+              <polygon points="864.86 248.5 884.83 230.33 864.86 230.33 864.86 248.5" style="fill: url(#linear-gradient-5)"/>
+            </g>
+            <g id="bracket">
+              <rect x="794.19" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="794.19" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="793.11" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-6)"/>
+            </g>
+            <g id="bracket-2" data-name="bracket">
+              <rect x="700.33" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="700.33" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="699.25" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-7)"/>
+            </g>
+            <g id="bracket-3" data-name="bracket">
+              <rect x="605.14" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="605.14" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="604.06" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-8)"/>
+            </g>
+            <g id="bracket-4" data-name="bracket">
+              <rect x="510.04" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="510.04" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="508.95" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-9)"/>
+            </g>
+            <g id="bracket-5" data-name="bracket">
+              <rect x="415.79" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="415.79" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="414.71" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-10)"/>
+            </g>
+            <g id="bracket-6" data-name="bracket">
+              <rect x="319.69" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="319.69" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="318.61" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-11)"/>
+            </g>
+            <g id="bracket-7" data-name="bracket">
+              <rect x="223.42" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="223.42" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="222.34" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-12)"/>
+            </g>
+            <g id="bracket-8" data-name="bracket">
+              <rect x="129.18" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="129.18" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="128.1" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-13)"/>
+            </g>
+            <g id="bracket-9" data-name="bracket">
+              <rect x="33.07" y="209.13" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="33.07" y="157.63" width="36.44" height="12.5" style="fill: #b5b5b5"/>
+              <rect x="31.99" y="169.38" width="36.44" height="40.75" style="fill: url(#linear-gradient-14)"/>
+            </g>
+          </g>
+          <g id="Dampers0008">
+            <g style="clip-path: url(#clip-path)">
+              <g id="Dampers0008-2" data-name="Dampers0008">
+                <path d="M193.88,186.77s7.39-1.87,11,.3c3,1.83,5.34,7,5.34,7l11.07,3.5L156,254.12H60.05l93.89-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-15)"/>
+                <path d="M289.24,186.77s7.38-1.87,11,.3c3,1.83,5.35,7,5.35,7l11.06,3.5-65.29,56.6H155.4l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-16)"/>
+                <path d="M384.1,186.77s7.38-1.87,11,.3c3,1.83,5.34,7,5.34,7l11.07,3.5-65.3,56.6H250.26l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-17)"/>
+                <path d="M479.45,186.77s7.39-1.87,11,.3c3,1.83,5.35,7,5.35,7l11.07,3.5-65.3,56.6H345.61l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-18)"/>
+                <path d="M574.82,186.77s7.38-1.87,11,.3c3,1.83,5.35,7,5.35,7l11.06,3.5-65.29,56.6H441l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-19)"/>
+                <path d="M670.17,186.77s7.39-1.87,11,.3c3,1.83,5.34,7,5.34,7l11.07,3.5-65.3,56.6H536.34l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-20)"/>
+                <path d="M765,186.77s7.39-1.87,11,.3c3,1.83,5.35,7,5.35,7l11.07,3.5-65.3,56.6H631.19l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-21)"/>
+                <path d="M859.14,186.77s7.38-1.87,11,.3c3,1.83,5.35,7,5.35,7l11.06,3.5-65.29,56.6H725.3l93.9-80.85Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-22)"/>
+                <polygon points="926.27 47.14 914.79 42.31 821.89 123.17 841.99 123.17 926.27 47.14" style="fill: #b3b4b3"/>
+              </g>
+            </g>
+          </g>
+          <g id="Rods0008">
+            <g>
+              <path d="M838.35,368.14,827,373.56a3,3,0,0,1-4-1.42l-42-88.39a3,3,0,0,1,1.41-4l11.36-5.41a3,3,0,0,1,4,1.41l42,88.39A3,3,0,0,1,838.35,368.14Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="810.17" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="809.47" cy="193.48" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M743.89,367.8l-11.28,5.55a3,3,0,0,1-4-1.36l-43.07-87.87a3,3,0,0,1,1.36-4l11.29-5.55a3,3,0,0,1,4,1.36l43.07,87.87A3,3,0,0,1,743.89,367.8Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="715.18" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="714.48" cy="193.49" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M648.51,368l-11.33,5.48a3,3,0,0,1-4-1.39L590.7,283.93a3,3,0,0,1,1.39-4l11.32-5.48a3,3,0,0,1,4,1.39L649.89,364A3,3,0,0,1,648.51,368Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="620.07" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="619.37" cy="193.48" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M554.27,367.74,543,373.31a3,3,0,0,1-4-1.35l-43.25-87.78a3,3,0,0,1,1.35-4l11.28-5.58a3,3,0,0,1,4,1.36l43.25,87.78A3,3,0,0,1,554.27,367.74Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="525.47" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="524.77" cy="193.49" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M456.87,368.25l-11.38,5.37a3,3,0,0,1-4-1.43l-41.66-88.55a3,3,0,0,1,1.43-4l11.37-5.37a3,3,0,0,1,4,1.42l41.66,88.56A3,3,0,0,1,456.87,368.25Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="428.86" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="428.15" cy="193.47" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M361.33,368.59l-11.44,5.23a3,3,0,0,1-3.94-1.48l-40.57-89a3,3,0,0,1,1.47-4l11.44-5.23a3,3,0,0,1,3.94,1.47l40.57,89.06A3,3,0,0,1,361.33,368.59Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="333.87" cy="193.1" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="333.16" cy="193.46" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M267.05,368.07l-11.34,5.44a3,3,0,0,1-4-1.4l-42.22-88.28a3,3,0,0,1,1.4-4l11.34-5.44a3,3,0,0,1,4,1.4l42.22,88.28A3,3,0,0,1,267.05,368.07Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="238.76" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="238.06" cy="193.48" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M172.36,368.13,161,373.55a3,3,0,0,1-4-1.41l-42-88.37a3,3,0,0,1,1.41-4l11.35-5.42a3,3,0,0,1,4,1.41l42,88.37A3,3,0,0,1,172.36,368.13Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="144.16" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="143.45" cy="193.48" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <path d="M79,367.66l-11.26,5.6a3,3,0,0,1-4-1.34L20.22,284.27a3,3,0,0,1,1.34-4l11.26-5.61a3,3,0,0,1,4,1.35l43.51,87.65A3,3,0,0,1,79,367.66Z" transform="translate(0 -130.96)" style="fill: gray"/>
+              <ellipse cx="50.05" cy="193.11" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+              <ellipse cx="49.35" cy="193.49" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            </g>
+            <g>
+              <ellipse cx="696.51" cy="155.54" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="792.34" cy="155.54" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M698,291.94h90.8c4.82,0,8-1.92,8-5.08s-2.24-5-4.36-5a6,6,0,0,0-3.81,1.75h-89a4.3,4.3,0,0,0-3.06-1.75,4.94,4.94,0,0,0-4.81,5.23C691.7,291,695.59,291.94,698,291.94Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-23)"/>
+            </g>
+            <g>
+              <ellipse cx="637.97" cy="230.63" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="733.79" cy="230.63" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M639.46,367h90.8c4.82,0,8-1.92,8-5.08s-2.25-5-4.37-5a6,6,0,0,0-3.81,1.75H641a4.27,4.27,0,0,0-3-1.75,4.93,4.93,0,0,0-4.81,5.23C633.16,366.05,637.05,367,639.46,367Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-24)"/>
+            </g>
+            <g>
+              <ellipse cx="506.3" cy="155.96" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="602.13" cy="155.96" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M507.8,292.36h90.8c4.82,0,8-1.91,8-5.08s-2.24-5-4.37-5a6,6,0,0,0-3.8,1.75h-89a4.3,4.3,0,0,0-3.06-1.75,4.94,4.94,0,0,0-4.81,5.23C501.49,291.38,505.38,292.36,507.8,292.36Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-25)"/>
+            </g>
+            <g>
+              <ellipse cx="447.65" cy="229.96" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="543.48" cy="229.96" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M449.14,366.36h90.8c4.83,0,8-1.91,8-5.08s-2.24-5-4.37-5a6,6,0,0,0-3.8,1.75H450.7a4.27,4.27,0,0,0-3.05-1.75,4.94,4.94,0,0,0-4.81,5.23C442.84,365.38,446.73,366.36,449.14,366.36Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-26)"/>
+            </g>
+            <g>
+              <ellipse cx="316.34" cy="155.96" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="412.16" cy="155.96" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M317.83,292.36h90.8c4.83,0,8-1.91,8-5.08s-2.25-5-4.37-5a6,6,0,0,0-3.8,1.75H319.39a4.27,4.27,0,0,0-3.05-1.75,4.94,4.94,0,0,0-4.81,5.23C311.53,291.38,315.42,292.36,317.83,292.36Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-27)"/>
+            </g>
+            <g>
+              <ellipse cx="255.54" cy="230.38" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="351.36" cy="230.38" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M257,366.78h90.8c4.82,0,8-1.91,8-5.08s-2.25-5-4.37-5a6,6,0,0,0-3.81,1.75H258.59a4.27,4.27,0,0,0-3-1.75,4.94,4.94,0,0,0-4.81,5.23C250.73,365.81,254.62,366.78,257,366.78Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-28)"/>
+            </g>
+            <g>
+              <ellipse cx="125.96" cy="155.51" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="221.79" cy="155.51" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M127.45,291.91h90.8c4.83,0,8-1.91,8-5.08s-2.24-5-4.37-5a6,6,0,0,0-3.8,1.75H129a4.27,4.27,0,0,0-3-1.75,4.94,4.94,0,0,0-4.81,5.23C121.15,290.94,125,291.91,127.45,291.91Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-29)"/>
+            </g>
+            <g>
+              <ellipse cx="68.51" cy="230.81" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <ellipse cx="164.33" cy="230.81" rx="5.88" ry="5.89" style="fill: #252425"/>
+              <path d="M70,367.21h90.8c4.83,0,8-1.92,8-5.09s-2.25-5-4.37-5a6,6,0,0,0-3.81,1.75H71.56a4.27,4.27,0,0,0-3-1.75,4.94,4.94,0,0,0-4.81,5.23C63.7,366.23,67.59,367.21,70,367.21Z" transform="translate(0 -130.96)" style="fill: url(#linear-gradient-30)"/>
+            </g>
+          </g>
+          <g id="bolts">
+            <ellipse cx="810.21" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="809.65" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="715.22" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="714.66" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="620.11" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="619.55" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="525.51" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="524.95" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="428.9" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="428.34" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="333.91" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="333.35" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="238.8" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="238.24" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="144.2" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="143.64" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+            <ellipse cx="50.09" cy="193.17" rx="4.08" ry="4.08" style="fill: #cbcbca"/>
+            <ellipse cx="49.53" cy="193.73" rx="3.63" ry="3.64" style="fill: #eaebeb"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

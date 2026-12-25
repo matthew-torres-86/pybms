@@ -15,6 +15,7 @@ Naming note:
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -24,6 +25,7 @@ from typing import Any
 
 import sqlalchemy as sa
 from sqlalchemy import String
+from sqlalchemy.dialects.postgresql import TIMESTAMP
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -40,6 +42,8 @@ class Device(TimestampMixin, Base):
     # so a new protocol is a code change, not a schema change)
     protocol: Mapped[str] = mapped_column(String(32), index=True)
     enabled: Mapped[bool] = mapped_column(default=True, server_default=sa.true())
+    last_seen: Mapped[datetime | None] = mapped_column(TIMESTAMP)
+
     # MutableDict so `device.config["port"] = 1` is tracked. Never store secrets
     # here: store the NAME of an environment variable or secret instead.
     config: Mapped[dict[str, Any]] = mapped_column(MutableDict.as_mutable(JSONType))

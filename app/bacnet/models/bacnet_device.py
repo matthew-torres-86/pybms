@@ -6,9 +6,9 @@ from pydantic import BaseModel, Field
 
 from app.api.models.device import DEVICE_TYPES, Device
 from app.api.models.protocol import DeviceConfig, Protocol
-from app.api.models.registry import device_type_registry
 from app.bacnet.models.bacnet_object import ObjectType
 from app.db.models.device import Device as DBDevice
+from app.device.registry import device_type_registry
 
 
 class BACnetIPConfig(DeviceConfig):
@@ -37,7 +37,7 @@ class DeviceInstanceRange(BaseModel):
 
 @device_type_registry.register
 class BACnetDevice(Device):
-    protocol: Literal[Protocol.BACNETIP] = Protocol.BACNETIP
+    protocol: Literal[Protocol.BACNETIP] = Protocol.BACNETIP  # type: ignore
     instance: int
     address: IPv4Address
     object_type: ObjectType = ObjectType.DEVICE

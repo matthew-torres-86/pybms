@@ -13,6 +13,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse
 
+from app.alarm.engine import AlarmEngine
 from app.api import api_router
 from app.bacnet import BACnetDriver
 from app.bacnet.tasks.poller import Poller
@@ -56,6 +57,10 @@ async def lifespan(app: FastAPI):
     poller = Poller(AsyncSessionLocal, drivers, interval=10.0, bus=bus)
     poller_task = asyncio.create_task(poller.run(), name="poller")
 
+    alarms = AlarmEngine(AsyncSessionLocal)
+    await alarms.start(bus)
+
+    app.state.alarms = alarms
     app.state.bacnet = bacnet_driver
     app.state.drivers = drivers
     app.state.bus = bus

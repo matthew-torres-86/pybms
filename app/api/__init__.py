@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.api.alarm_routes import router as alarms_router
 from app.api.auth_routes import router as auth_router
 from app.api.bacnet_routes import router as bacnet_router
 from app.api.devices_routes import router as devices_router
@@ -17,6 +18,7 @@ api_router.include_router(devices_router)
 api_router.include_router(points_router)
 api_router.include_router(graphics_router)
 api_router.include_router(sse_router)
+api_router.include_router(alarms_router)
 api_router.include_router(create_saml_router())
 
 __all__ = ["api_router"]

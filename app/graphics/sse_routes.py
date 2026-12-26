@@ -25,6 +25,7 @@ from app.db.crud.points import get_points_by_point_ids
 # from app.auth import get_current_user  # adjust: import it from wherever your other routes do
 from app.db.engine import AsyncSessionLocal  # your session factory
 from app.db.models.point import Point
+from app.services.bus import PointBus
 
 router = APIRouter(prefix="/api")
 
@@ -33,54 +34,6 @@ KEEPALIVE_S = 15.0
 from config.logging_config import get_logger
 
 logger = get_logger(__name__)
-
-
-class Subscription:
-    def __init__(self, bus: "PointBus", ids: set[int]) -> None:
-        self._bus = bus
-        self.ids = ids
-        self._pending: dict[str, Any] = {}
-        self._event = asyncio.Event()
-
-    def _offer(self, updates: dict[int, Any]) -> None:
-        changed = {str(pid): v for pid, v in updates.items() if pid in self.ids}
-        if changed:
-            self._pending.update(changed)
-            self._event.set()
-
-    async def next(self) -> dict[str, Any]:
-        """Wait for the next batch of updates (latest value per point)."""
-        while True:
-            await self._event.wait()
-            self._event.clear()
-            if self._pending:
-                batch, self._pending = self._pending, {}
-                return batch
-
-    def close(self) -> None:
-        self._bus._subs.discard(self)
-
-
-class PointBus:
-    def __init__(self) -> None:
-        self._subs: set[Subscription] = set()
-
-    def subscribe(self, ids: set[int]) -> Subscription:
-        sub = Subscription(self, ids)
-        self._subs.add(sub)
-        return sub
-
-    def publish(self, updates: dict[int, Any]) -> None:
-        # Synchronous on purpose: nothing awaits, so a publish can never block the poller.
-        logger.info(
-            "publish: %d points -> %d subscribers", len(updates), len(self._subs)
-        )
-        for sub in tuple(self._subs):
-            sub._offer(updates)
-
-    @property
-    def subscriber_count(self) -> int:
-        return len(self._subs)
 
 
 def _entry(point: Point) -> dict[str, Any]:

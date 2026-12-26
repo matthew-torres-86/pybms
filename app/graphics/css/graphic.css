@@ -6,6 +6,7 @@
     --tag: #ffffff;
     --line: #b8c2cc;
     --warn: #b97f00;
+    --alarm: #d63b30;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -16,6 +17,7 @@
         --tag: #1d2630;
         --line: #3a4857;
         --warn: #e5b84b;
+        --alarm: #ef5a4f;
     }
 }
 
@@ -72,6 +74,18 @@ point.bad {
 
 point.bad::after {
     content: none;
+}
+
+/* In alarm: red. Keep this AFTER .bad so an alarm with no current reading stays red. */
+point.alarm {
+    color: var(--alarm);
+    border-color: var(--alarm);
+    background: color-mix(in srgb, var(--alarm) 14%, var(--tag));
+}
+
+point.alarm::before,
+point.alarm::after {
+    color: var(--alarm);
 }
 
 /* ---- Status banner ---- */

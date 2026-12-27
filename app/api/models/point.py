@@ -58,3 +58,54 @@ class Point(Base, ABC):
             protocol=self.protocol.value,
             config=self.config.model_dump(),
         )
+
+
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, model_validator
+
+
+class WriteRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # true/false, a number, or text such as "on". Checked against the point's
+    # kind by the server (app/writes/values.py), not here.
+    value: bool | int | float | str | None = None
+    release: bool = False  # relinquish this priority instead of writing a value
+    priority: int | None = None  # default 8; only 8 to 16 are accepted
+
+    @model_validator(mode="after")
+    def _value_or_release(self) -> "WriteRequest":
+        if self.release and self.value is not None:
+            raise ValueError("Send either a value or release, not both")
+        if not self.release and self.value is None:
+            raise ValueError("A value is required, or set release to true")
+        return self
+
+
+class WriteResult(BaseModel):
+    ok: bool = True
+    # True when the point was read back afterwards and holds what was written
+    # (for a release: when the release went through)
+    confirmed: bool
+    released: bool
+    priority: int
+    value: Any  # what the point reads after the write
+    message: str  # ready to show to the user
+
+
+class PointMenu(BaseModel):
+    point_id: int
+    label: str | None
+    value: Any
+    units: str | None
+    kind: (
+        str | None
+    )  # "analog" | "binary" | "multistate", or None if it cannot be written
+    actions: list[
+        str
+    ]  # what this user can do with this point: ["write"] today, "trend" later
+    minimum: float | None
+    maximum: float | None
+    priority: int  # the default
+    priorities: list[int]  # the ones that may be chosen

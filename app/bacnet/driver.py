@@ -9,9 +9,23 @@ Point config (points.config JSON) expected keys:
     object_type   "analogInput" or "analog-input" (bacpypes3 accepts either)
     instance      object instance number
     property      optional, defaults to "presentValue"
+
+Writes (see write_point): only presentValue is ever written, and only on object
+types that can take a command. Inputs (analogInput, binaryInput,
+multiStateInput) never can. BAC0 takes a write as one string:
+
+    "<address>:<port> <objectType> <instance> presentValue <value> - <priority>"
+
+for example   "10.21.103.50:47808 analogOutput 3 presentValue 55.0 - 8"
+and a release "10.21.103.50:47808 analogOutput 3 presentValue null - 8"
+
+That string is split on spaces, so build_write_args checks every piece first.
+BAC0 may log a failed write instead of raising, which is why the write service
+reads the value back afterwards and reports whether it took effect.
 """
 
 import asyncio
+import re
 from collections.abc import Sequence
 from ipaddress import IPv4Address, IPv4Interface
 from typing import Any, Optional
@@ -25,6 +39,7 @@ from app.api.models.protocol import Protocol
 from app.bacnet.models.bacnet_device import BACnetDevice, DeviceInstanceRange
 from app.bacnet.models.bacnet_object import BACnetObject, ObjectType
 from app.device.base import PointValue, PollPoint, ProtocolDriver
+from app.point.writes import BOOLEAN, DEFAULT_PRIORITY, ENUM, NUMERIC, WriteFailed
 
 
 class _PointRef(BaseModel):
@@ -46,8 +61,79 @@ def _coerce(raw: Any) -> float | bool | str:
         return str(raw)
 
 
+# ---- write helpers ---------------------------------------------------------
+# Plain functions, so they can be tested without BAC0 or a network.
+
+# Object types that can be commanded, keyed with all punctuation removed and
+# lower-cased, so "analogOutput" and "analog-output" both match.
+_COMMANDABLE = {
+    "analogoutput": NUMERIC,
+    "analogvalue": NUMERIC,
+    "binaryoutput": BOOLEAN,
+    "binaryvalue": BOOLEAN,
+    "multistateoutput": ENUM,
+    "multistatevalue": ENUM,
+}
+
+_OBJECT_TYPE = re.compile(r"[A-Za-z]+(?:-[A-Za-z]+)*")
+_ADDRESS = re.compile(r"[0-9]{1,3}(?:\.[0-9]{1,3}){3}")
+_VALUE_TEXT = re.compile(r"null|active|inactive|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?")
+
+
+def write_kind_for(object_type: str) -> str | None:
+    """analog / binary / multistate for an object type that can be written, else None."""
+    return _COMMANDABLE.get(re.sub(r"[^a-z]", "", object_type.lower()))
+
+
+def bac0_value_text(kind: str, value: Any) -> str:
+    """The value as BAC0 wants it written. None means release (relinquish)."""
+    if value is None:
+        return "null"
+    if kind == BOOLEAN:
+        return "active" if value else "inactive"
+    if kind == ENUM:
+        return str(int(value))
+    return repr(float(value))
+
+
+def build_write_args(
+    address: Any,
+    port: int,
+    object_type: str,
+    instance: int,
+    value_text: str,
+    priority: int,
+) -> str:
+    """The BAC0 command string, or ValueError if any piece looks wrong."""
+    address = str(address)
+    if not _ADDRESS.fullmatch(address):
+        raise ValueError(f"unsupported address {address!r}")
+    if isinstance(port, bool) or not isinstance(port, int) or not 1 <= port <= 65535:
+        raise ValueError(f"bad port {port!r}")
+    if not isinstance(object_type, str) or not _OBJECT_TYPE.fullmatch(object_type):
+        raise ValueError(f"bad object type {object_type!r}")
+    if (
+        isinstance(instance, bool)
+        or not isinstance(instance, int)
+        or not 0 <= instance <= 4194302
+    ):
+        raise ValueError(f"bad instance {instance!r}")
+    if not _VALUE_TEXT.fullmatch(value_text):
+        raise ValueError(f"bad value {value_text!r}")
+    if (
+        isinstance(priority, bool)
+        or not isinstance(priority, int)
+        or not 1 <= priority <= 16
+    ):
+        raise ValueError(f"bad priority {priority!r}")
+    return f"{address}:{port} {object_type} {instance} presentValue {value_text} - {priority}"
+
+
 class BACnetDriver(ProtocolDriver):
     protocol = Protocol.BACNETIP
+
+    # Seconds to wait for a device to answer a write
+    write_timeout_s = 15.0
 
     def __init__(
         self,
@@ -138,6 +224,12 @@ class BACnetDriver(ProtocolDriver):
                 results.append(PointValue(point.id, _coerce(raw)))
         return results
 
+    def write_kind(self, point: PollPoint) -> str | None:
+        """analog / binary / multistate if this object can take a command, else None.
+        (The database's `writable` flag is checked separately, by the write service.)"""
+        object_type = point.config.get("object_type")
+        return write_kind_for(object_type) if isinstance(object_type, str) else None
+
     async def write_point(
         self,
         device: Device,
@@ -145,9 +237,38 @@ class BACnetDriver(ProtocolDriver):
         value: float | bool | str,
         priority: int | None = None,
     ) -> None:
-        raise NotImplementedError(
-            "Writes need the audit trail (PointWrite) and priority-array handling first"
-        )
+        """Write `value` at `priority` (default 8). A value of None releases
+        (relinquishes) that priority. Raises WriteFailed if the write did not
+        happen or was refused."""
+        if not isinstance(device, BACnetDevice):
+            raise WriteFailed(f"{type(device).__name__} is not a BACnet device")
+        kind = self.write_kind(point)
+        if kind is None:
+            raise WriteFailed("This object cannot be written")
+        if self.bacnet is None:
+            raise WriteFailed("BACnet is not connected")
+
+        try:
+            args = build_write_args(
+                device.address,
+                device.port,
+                point.config["object_type"],
+                point.config["instance"],
+                bac0_value_text(kind, value),
+                DEFAULT_PRIORITY if priority is None else priority,
+            )
+            print(args)
+        except (ValueError, KeyError) as exc:
+            raise WriteFailed(
+                f"The point's BACnet settings are not valid: {exc}"
+            ) from exc
+
+        try:
+            await self.bacnet._write(args)
+        except TimeoutError:
+            raise WriteFailed("The device did not answer in time") from None
+        except Exception as exc:  # BAC0 raises several distinct types
+            raise WriteFailed(f"The device refused the write: {exc}") from exc
 
     # ---- lifecycle helpers ---------------------------------------------------
 

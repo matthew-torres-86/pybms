@@ -7,6 +7,8 @@
 // 3. Shows, inside every <boundimg point-id="..."> tag, the one child <img>
 //    that matches the point's value: by position (false or 0 = first image,
 //    true or 1 = second) or by each image's value-range (see "bound images" below).
+// 4. Clicking a point opens a menu of what the signed-in user may do with it.
+//    Today that is "Write", which opens a form to send a value to the equipment.
 //
 // Add ?sim to the page URL to preview with fake values and no server.
 // In sim mode, any value above 65 shows as an alarm.
@@ -21,6 +23,7 @@ document.addEventListener('DOMContentLoaded', () => {
         simulate(points);
     } else {
         connect(points);
+        enableActions(); // click a point for its menu (not in preview mode: no server)
     }
 });
 
@@ -264,4 +267,265 @@ function simulate(points) {
             });
         }
     }, 1000);
+}
+
+// ---- point actions: click a point for a menu ------------------------------
+//
+// Clicking a <point> or a <boundimg> asks the server what this user may do with
+// that point (GET /api/points/{id}/menu). If the answer is "nothing", for
+// example because the point is read-only, nothing opens. Otherwise a small menu
+// lists the actions.
+//
+// The server decides which actions are offered. The page only shows the ones it
+// knows how to run, so adding "Trend" later means adding one line to ACTIONS
+// (and having the server list "trend").
+
+const MENU_URL = (id) => `/api/points/${encodeURIComponent(id)}/menu`;
+const WRITE_URL = (id) => `/api/points/${encodeURIComponent(id)}/write`;
+
+const ACTIONS = {
+    write: { label: 'Write', run: openWriteDialog },
+    // trend: { label: 'Trend', run: openTrend },
+};
+
+let openMenu = null; // the menu on screen, if any
+let menuRequest = 0; // so a slow answer for an earlier click can be ignored
+
+function enableActions() {
+    document.addEventListener('click', onPageClick);
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+    });
+    window.addEventListener('scroll', closeMenu, true);
+    window.addEventListener('resize', closeMenu);
+}
+
+async function onPageClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    const el = target ? target.closest('point, boundimg') : null;
+
+    if (!el) {
+        if (!(target && target.closest('.point-menu'))) closeMenu();
+        return;
+    }
+    const id = (el.id || el.getAttribute('point-id') || '').trim();
+    if (!id) return;
+
+    closeMenu();
+    const mine = ++menuRequest;
+    const { clientX, clientY } = event;
+    try {
+        const res = await fetch(MENU_URL(id), {
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+        });
+        if (!res.ok || mine !== menuRequest) return; // signed out, unknown point, or superseded
+        showMenu(await res.json(), clientX, clientY);
+    } catch {
+        /* offline: nothing to show */
+    }
+}
+
+// DOM helper. Text always goes in as textContent, never as HTML.
+function h(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+}
+
+function showMenu(info, x, y) {
+    const names = (info.actions ?? []).filter((name) => ACTIONS[name]);
+    if (names.length === 0) return; // nothing to offer: stay out of the way
+
+    closeMenu();
+    const menu = h('div', 'point-menu');
+    menu.setAttribute('role', 'menu');
+    menu.append(h('div', 'point-menu-title', info.label ?? `Point ${info.point_id}`));
+    for (const name of names) {
+        const item = h('button', 'point-menu-item', ACTIONS[name].label);
+        item.type = 'button';
+        item.setAttribute('role', 'menuitem');
+        item.addEventListener('click', () => {
+            closeMenu();
+            ACTIONS[name].run(info);
+        });
+        menu.append(item);
+    }
+
+    document.body.append(menu);
+    // keep it on screen
+    const box = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - box.width - 4))}px`;
+    menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - box.height - 4))}px`;
+    menu.querySelector('button').focus();
+    openMenu = menu;
+}
+
+function closeMenu() {
+    if (openMenu) openMenu.remove();
+    openMenu = null;
+}
+
+// ---- the Write window -----------------------------------------------------
+
+// Pure helpers (no page needed)
+
+function formatValue(value, units) {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'boolean') return value ? 'On' : 'Off';
+    const text =
+        typeof value === 'number'
+            ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
+            : String(value);
+    return units ? `${text} ${units}` : text;
+}
+
+function priorityLabel(p) {
+    return p === 8 ? '8 (manual operator)' : String(p);
+}
+
+// What to send, from the form's raw inputs. {body} to send, or {error} to show.
+// The server checks everything again; this just saves a round trip.
+function writeBody({ kind, raw, priority, release }) {
+    const base = { priority: Number(priority) };
+    if (release) return { body: { ...base, release: true } };
+    if (kind === 'binary') return { body: { ...base, value: raw === 'true' || raw === true } };
+
+    const text = String(raw).trim();
+    const n = Number(text);
+    if (text === '' || !Number.isFinite(n)) return { error: 'Enter a number.' };
+    if (kind === 'multistate' && (!Number.isInteger(n) || n < 1)) {
+        return { error: 'Enter a state number: 1, 2, 3, ...' };
+    }
+    return { body: { ...base, value: n } };
+}
+
+function errorText(status, data) {
+    if (status === 401) return 'Your session has expired. Sign in again.';
+    const detail = data && data.detail;
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail)) return detail.map((d) => d.msg ?? String(d)).join('; ');
+    if (status === 403) return 'You do not have permission to write this point.';
+    return `The write failed (HTTP ${status}).`;
+}
+
+function labelled(text, control, suffix) {
+    const row = h('label', 'write-row');
+    row.append(h('span', 'write-label', text), control);
+    if (suffix) row.append(h('span', 'write-suffix', suffix));
+    return row;
+}
+
+function openWriteDialog(info) {
+    const kind = info.kind;
+    const dialog = h('dialog', 'write-dialog');
+    const form = h('form');
+
+    // the value control depends on the kind of point
+    let control;
+    if (kind === 'binary') {
+        control = h('select');
+        for (const [value, text] of [['true', 'On'], ['false', 'Off']]) {
+            const option = h('option', '', text);
+            option.value = value;
+            control.append(option);
+        }
+    } else {
+        control = h('input');
+        control.type = 'number';
+        control.required = true;
+        control.step = kind === 'multistate' ? '1' : 'any';
+        if (kind === 'multistate') control.min = '1';
+        if (info.minimum !== null && info.minimum !== undefined) control.min = String(info.minimum);
+        if (info.maximum !== null && info.maximum !== undefined) control.max = String(info.maximum);
+    }
+    control.setAttribute('aria-label', 'New value');
+
+    const priority = h('select');
+    for (const p of info.priorities ?? [info.priority]) {
+        const option = h('option', '', priorityLabel(p));
+        option.value = String(p);
+        option.selected = p === info.priority;
+        priority.append(option);
+    }
+
+    const message = h('p', 'write-message');
+    message.setAttribute('role', 'status');
+    const say = (text, tone) => {
+        message.textContent = text;
+        message.className = `write-message ${tone ?? ''}`.trim();
+    };
+
+    const release = h('button', 'write-button', 'Release');
+    release.type = 'button';
+    release.title = 'Give up this priority so the point returns to automatic control';
+    const cancel = h('button', 'write-button', 'Cancel');
+    cancel.type = 'button';
+    const submit = h('button', 'write-button primary', 'Write');
+    submit.type = 'submit';
+    const buttons = h('div', 'write-buttons');
+    buttons.append(release, cancel, submit);
+
+    form.append(
+        h('h2', '', `Write ${info.label ?? `point ${info.point_id}`}`),
+        h('p', 'write-current', `Current value: ${formatValue(info.value, info.units)}`),
+        labelled('New value', control, kind === 'analog' ? info.units : null),
+        labelled('Priority', priority),
+        message,
+        buttons,
+    );
+    dialog.append(form);
+
+    let finished = false;
+    const setBusy = (busy) => {
+        for (const c of form.querySelectorAll('input, select, button')) c.disabled = busy;
+    };
+
+    async function send(isRelease) {
+        const { body, error } = writeBody({
+            kind,
+            raw: control.value,
+            priority: priority.value,
+            release: isRelease,
+        });
+        if (error) return say(error, 'error');
+
+        setBusy(true);
+        say('Writing…');
+        try {
+            const res = await fetch(WRITE_URL(info.point_id), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify(body),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                say(errorText(res.status, data), 'error');
+            } else if (data.confirmed) {
+                say(data.message, 'ok');
+                finished = true;
+                setTimeout(() => dialog.close(), 1500);
+            } else {
+                say(data.message, 'warn'); // sent, but it did not read back as written
+            }
+        } catch {
+            say('Could not reach the server.', 'error');
+        } finally {
+            if (!finished) setBusy(false);
+        }
+    }
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        send(false);
+    });
+    release.addEventListener('click', () => send(true));
+    cancel.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.remove());
+
+    document.body.append(dialog);
+    dialog.showModal();
+    control.focus();
 }

@@ -1,11 +1,16 @@
 """
 Server-Sent Events endpoint that streams live point values to browser graphics.
 
-  GET /stream/points?ids=AHU1-SAT,AHU1-MAT,...      (mounted under /api)
+  GET /api/stream/points?ids=1,2,3
 
-Events (same payload shapes as the WebSocket version):
-  event: snapshot   data: {"points": {id: {value, quality, time}}, "unknown": [ids]}
-  event: update     data: {"points": {id: {value, quality, time}}}
+Events:
+  event: snapshot   data: {"points": {id: {value, status, time, alarm}}, "unknown": [ids]}
+  event: update     data: {"points": {id: {...}}}
+
+An update entry carries only what changed: from the poller {value, quality, time},
+from the alarm engine {alarm}. The two are merged per point on the bus, so one
+update may hold either or both. `alarm` is true while any enabled alarm on the
+point is in the ALARM state.
 
 A ": keepalive" comment goes out every 15 s so proxies do not close an idle
 stream. The browser's EventSource reconnects by itself, and every reconnect
@@ -20,6 +25,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 
+from app.db.crud.alarms import alarmed_point_ids
 from app.db.crud.points import get_points_by_point_ids
 
 # from app.auth import get_current_user  # adjust: import it from wherever your other routes do
@@ -36,12 +42,13 @@ from config.logging_config import get_logger
 logger = get_logger(__name__)
 
 
-def _entry(point: Point) -> dict[str, Any]:
+def _entry(point: Point, alarm: bool) -> dict[str, Any]:
     good = point.status == "OK"
     return {
         "value": point.present_value if good else None,
         "status": point.status,
         "time": point.value_updated_at.isoformat() if point.value_updated_at else None,
+        "alarm": alarm,
     }
 
 
@@ -55,9 +62,11 @@ async def _events(bus: PointBus, wanted: set[int]) -> AsyncIterator[str]:
     try:
         yield "retry: 3000\n\n"  # browser reconnect delay in ms
 
+        ids = [int(i) for i in wanted]
         async with AsyncSessionLocal() as db:
-            rows = await get_points_by_point_ids(db, [int(i) for i in wanted])
-        found = {p.id: _entry(p) for p in rows}  # was {p.id: ...}
+            rows = await get_points_by_point_ids(db, ids)
+            alarmed = await alarmed_point_ids(db, ids)
+        found = {p.id: _entry(p, p.id in alarmed) for p in rows}
         yield _sse(
             "snapshot", {"points": found, "unknown": sorted(wanted - found.keys())}
         )

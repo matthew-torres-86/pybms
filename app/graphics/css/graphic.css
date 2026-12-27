@@ -88,9 +88,33 @@ point.alarm::after {
     color: var(--alarm);
 }
 
+/* ---- Bound images ----
+   <boundimg point-id="4"> holds several <img>; graphic.js marks the one that
+   matches the point's value as .active and everything else stays hidden. */
+
+boundimg {
+    display: block;
+}
+
+boundimg > img {
+    display: none;
+}
+
+boundimg > img.active {
+    display: block;
+}
+
+/* No value, or nothing matches: the first image, dimmed.
+   An image with no value-range that the page supplies for this case (.fallback)
+   is shown as drawn. */
+boundimg.bad > img.active:not(.fallback) {
+    opacity: 0.35;
+}
+
 /* ---- Status banner ---- */
 
-.offline point {
+.offline point,
+.offline boundimg {
     opacity: 0.5;
 }
 

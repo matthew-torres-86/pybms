@@ -342,21 +342,44 @@ class Element:
     open_end: int  # where its opening tag ends
 
 
-def _value_spans(open_tag: str) -> dict[str, tuple[int, int]]:
-    """Where each attribute's value sits inside an opening tag. Scans one attribute
-    at a time, so text inside a quoted value (label="a x=5") is never mistaken for one.
-    """
+@dataclass(frozen=True)
+class _Attribute:
+    start: int  # the whole attribute, including the space before it
+    end: int
+    value_start: int | None  # the value with its quotes; None for a bare attribute
+    value_end: int | None
+
+
+def _attributes(open_tag: str) -> dict[str, _Attribute]:
+    """Where each attribute sits inside an opening tag (the first one, if repeated).
+    Scans one attribute at a time, so text inside a quoted value (label="a x=5") is
+    never mistaken for one."""
     tag_name = re.match(r"<[A-Za-z][\w-]*", open_tag)
     position = tag_name.end() if tag_name else 0
-    spans: dict[str, tuple[int, int]] = {}
+    found: dict[str, _Attribute] = {}
     while True:
         match = _ATTRIBUTE.match(open_tag, position)
         if match is None:
-            return spans
+            return found
         name = match[1].lower()
-        if match[2] is not None and name not in spans:
-            spans[name] = (match.start(2), match.end(2))
+        if name not in found:
+            has_value = match[2] is not None
+            found[name] = _Attribute(
+                match.start(),
+                match.end(),
+                match.start(2) if has_value else None,
+                match.end(2) if has_value else None,
+            )
         position = match.end()
+
+
+def _value_spans(open_tag: str) -> dict[str, tuple[int, int | None]]:
+    """Where each attribute that HAS a value keeps it."""
+    return {
+        name: (a.value_start, a.value_end)
+        for name, a in _attributes(open_tag).items()
+        if a.value_start is not None
+    }
 
 
 def list_elements(page: str) -> list[Element]:
@@ -467,3 +490,139 @@ def prepare_for_editing(
     if body:
         page = page[: body.end() - 1] + " data-editing" + page[body.end() - 1 :]
     return page
+
+
+# ---- changing an element's properties -------------------------------------------------------------
+
+# The order attributes appear in on hand-written pages. A new attribute is slotted in
+# by it, so the file still reads like the rest of the page.
+_ATTRIBUTE_ORDER = {
+    "point": ["id", "label", "units", "decimals", "position", "x", "y"],
+    "img": ["src", "alt", "position", "x", "y", "width", "height"],
+    "boundimg": ["point-id", "alt", "position", "x", "y", "width", "height"],
+}
+
+# editable field -> the attribute it lives in, for each kind of element
+_EDITABLE = {
+    "point": {
+        "point_id": "id",
+        "label": "label",
+        "units": "units",
+        "decimals": "decimals",
+    },
+    "img": {"src": "src", "alt": "alt", "width": "width", "height": "height"},
+    "boundimg": {
+        "point_id": "point-id",
+        "alt": "alt",
+        "width": "width",
+        "height": "height",
+    },
+}
+_REQUIRED = {"id", "src", "point-id"}  # an element is useless without these
+
+
+def element_at(page: str, index: int) -> Element:
+    """The element numbered `index`. IndexError if there is none."""
+    return _element(page, index)
+
+
+def attribute_values(page: str, index: int) -> dict[str, str]:
+    """An element's own attributes, as text (unquoted and unescaped)."""
+    element = _element(page, index)
+    tag = page[element.start : element.open_end]
+    values = {}
+    for name, a in _attributes(tag).items():
+        if a.value_start is not None:
+            values[name] = html.unescape(tag[a.value_start : a.value_end].strip("\"'"))
+    return values
+
+
+def attribute_changes(kind: str, fields: dict[str, object]) -> dict[str, str | None]:
+    """Turn the editor's fields (point_id, label, width, ...) into attribute changes
+    for an element of this kind. A value of None removes the attribute. ValueError
+    for a field this kind of element does not have, or for emptying one it needs."""
+    editable = _EDITABLE.get(kind, {})
+    changes: dict[str, str | None] = {}
+    for field, value in fields.items():
+        if field not in editable:
+            raise ValueError(f"A {kind} has no {field.replace('_', ' ')}")
+        name = editable[field]
+        if isinstance(value, str):
+            value = value.strip()
+            if (
+                value == "" and name != "alt"
+            ):  # an empty description stays as alt="", which is meaningful
+                value = None
+        elif value is not None:
+            value = str(value)
+        if value is None and name in _REQUIRED:
+            raise ValueError(f"The {field.replace('_', ' ')} cannot be empty")
+        changes[name] = value
+    return changes
+
+
+def _insert_attribute(tag: str, kind: str, name: str, token: str) -> str:
+    attributes = _attributes(tag)
+    order = _ATTRIBUTE_ORDER.get(kind, [])
+    if name in order:
+        position = order.index(name)
+        for earlier in reversed(
+            order[:position]
+        ):  # right after the nearest earlier one
+            if earlier in attributes:
+                at = attributes[earlier].end
+                return tag[:at] + token + tag[at:]
+        for later in order[position + 1 :]:  # else right before the nearest later one
+            if later in attributes:
+                at = attributes[later].start
+                return tag[:at] + token + tag[at:]
+    closing = "/>" if tag.endswith("/>") else ">"  # else at the end
+    body = tag[: -len(closing)]
+    stripped = body.rstrip()
+    return stripped + token + body[len(stripped) :] + closing
+
+
+def set_attributes(page: str, index: int, changes: dict[str, str | None]) -> str:
+    """Set, add or (value None) remove attributes on element `index`. Only its own
+    opening tag changes; a bound image's images, and the rest of the page, do not."""
+    element = _element(page, index)
+    tag = page[element.start : element.open_end]
+    for name, value in changes.items():
+        current = _attributes(tag).get(name)
+        if value is None:
+            if current is not None:
+                tag = tag[: current.start] + tag[current.end :]
+            continue
+        text = f'"{_attr(str(value))}"'
+        if current is not None and current.value_start is not None:
+            tag = tag[: current.value_start] + text + tag[current.value_end :]
+        elif current is not None:  # a bare attribute, e.g. <img hidden>
+            tag = tag[: current.end] + "=" + text + tag[current.end :]
+        else:
+            tag = _insert_attribute(tag, element.kind, name, f" {name}={text}")
+    return page[: element.start] + tag + page[element.open_end :]
+
+
+def set_boundimg_images(
+    page: str, index: int, images: list[tuple[str, str | None]]
+) -> str:
+    """Replace a bound image's list of images, written the way boundimg_block writes
+    them. `images` is [(src, value_range or None), ...]. The <boundimg> tag itself is kept.
+    """
+    element = _element(page, index)
+    if element.kind != "boundimg":
+        raise ValueError("Only a bound image has a list of images")
+    indent = _indent_of(page, element.start)
+    lines = []
+    for src, value_range in images:
+        ranged = f'value-range="{_attr(value_range)}" ' if value_range else ""
+        lines.append(f'{indent}    <img {ranged}src="{_attr(src)}" />')
+    return (
+        page[: element.open_end]
+        + "\n"
+        + "\n".join(lines)
+        + "\n"
+        + indent
+        + "</boundimg>"
+        + page[element.end :]
+    )

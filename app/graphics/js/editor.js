@@ -9,6 +9,11 @@
 //   * Drag an item from the palette onto the page, or press its "Add" button, to
 //     put a new one on the page.
 //   * Select something and press Delete to remove it.
+//   * Double-click something to edit its details: a point's label, units and
+//     decimals; an image's file, description and size; a bound image's point,
+//     size and list of images.
+//   * Select an image or bound image and drag the square at its bottom-right
+//     corner to resize it. The aspect ratio is kept; hold Alt to stretch freely.
 //
 // Every movable element carries data-eid: its number on the page, stamped by the
 // server. Each save also carries the file's version. If someone else changed the
@@ -21,12 +26,16 @@ const EDITOR_MAX = 20000; // the largest x or y the server accepts
 const EDITOR_MIME = 'application/x-graphic-item';
 const EDITOR_BASE = '/graphics/';
 const EDITOR_DRAG_THRESHOLD = 3; // pixels a press must travel before it counts as a drag
+const EDITOR_MIN_SIZE = 5; // the smallest an image can be made, in pixels
+const EDITOR_HANDLE = 12; // the resize square, in pixels
 
 let editorGraphic = ''; // "building-a/floor-2/ahu1"
 let editorVersion = ''; // the file's version, kept current after every save
 let editorCanvas = null; // the element x and y are measured from
 let editorSelected = null;
 let editorDrag = null; // the drag in progress, if any
+let editorResize = null; // the resize in progress, if any
+let editorHandle = null; // the resize square shown on the selected image
 let editorSaving = Promise.resolve(); // saves run one at a time, each using the version the last returned
 let editorStatus = null; // the status line in the palette
 const editorLists = { points: null, images: null }; // <datalist>s used by the bound-image window
@@ -89,6 +98,96 @@ function boundImageBody({ pointText, alt, height, rows, x, y }) {
     return { body };
 }
 
+function clampSize(n) {
+    return Math.min(EDITOR_MAX, Math.max(EDITOR_MIN_SIZE, Math.round(n)));
+}
+
+// The size of an element after its corner is dragged by (dx, dy). `has` says which
+// size attributes it has now. `fields` is what to save: the SAME attributes it had,
+// so a hand-written height="200" stays a height and does not grow a width. By
+// default the aspect ratio is kept, following whichever direction you dragged
+// further and snapping that side to the grid; with `free` (Alt) width and height
+// stretch independently.
+function resizedSize(startW, startH, dx, dy, free, has) {
+    let w;
+    let h;
+    if (free) {
+        w = clampSize(startW + dx);
+        h = clampSize(startH + dy);
+    } else {
+        const sw = (startW + dx) / startW;
+        const sh = (startH + dy) / startH;
+        const widthMoved = Math.abs(sw - 1) >= Math.abs(sh - 1);
+        const scale = widthMoved ? sw : sh;
+        // The side that is saved gets the round number; the other follows the ratio. With
+        // both saved, that is the side you pulled further.
+        if (has.width && (!has.height || widthMoved)) {
+            w = clampSize(snapTo(startW * scale));
+            h = clampSize((w * startH) / startW);
+        } else {
+            h = clampSize(snapTo(startH * scale));
+            w = clampSize((h * startW) / startH);
+        }
+    }
+    let fields;
+    if (free || (has.width && has.height)) fields = { width: w, height: h };
+    else if (has.width) fields = { width: w };
+    else fields = { height: h };
+    return { width: w, height: h, fields };
+}
+
+// What the edit window sends, from its raw fields: {fields} or {error}. `kind` is the
+// element's tag name. A blank optional field means "remove it". The server checks
+// everything again; this just saves a round trip.
+function propertiesBody(kind, raw) {
+    const text = (value) => String(value ?? '').trim();
+    const whole = (value, name, min, max) => {
+        const t = text(value);
+        if (t === '') return { value: null };
+        const n = Number(t);
+        if (!Number.isInteger(n) || n < min || n > max) {
+            return { error: `${name} must be a whole number from ${min} to ${max}.` };
+        }
+        return { value: n };
+    };
+
+    const fields = {};
+    if (kind === 'POINT' || kind === 'BOUNDIMG') {
+        const pointId = pointFromChoice(raw.point_id);
+        if (pointId === null || pointId < 1) return { error: 'Choose a point from the list.' };
+        fields.point_id = pointId;
+    }
+    if (kind === 'POINT') {
+        fields.label = text(raw.label) || null;
+        fields.units = text(raw.units) || null;
+        const decimals = whole(raw.decimals, 'Decimals', 0, 6);
+        if (decimals.error) return decimals;
+        fields.decimals = decimals.value;
+        return { fields };
+    }
+
+    if (kind === 'IMG') {
+        const src = text(raw.src);
+        if (src === '') return { error: 'Choose an image.' };
+        fields.src = src;
+    }
+    fields.alt = text(raw.alt); // an empty description is kept as alt="", not removed
+    for (const [name, label] of [['width', 'Width'], ['height', 'Height']]) {
+        const size = whole(raw[name], label, 1, EDITOR_MAX);
+        if (size.error) return size;
+        fields[name] = size.value;
+    }
+    if (kind === 'BOUNDIMG') {
+        const images = (raw.rows ?? [])
+            .map((row) => ({ src: text(row.src), range: text(row.range) }))
+            .filter((row) => row.src !== '')
+            .map((row) => (row.range ? { src: row.src, value_range: row.range } : { src: row.src }));
+        if (images.length === 0) return { error: 'Add at least one image.' };
+        fields.images = images;
+    }
+    return { fields };
+}
+
 function editorDebounce(fn, ms) {
     let timer = null;
     return () => {
@@ -149,6 +248,97 @@ function selectElement(el) {
     if (editorSelected) editorSelected.classList.remove('editor-selected');
     editorSelected = el;
     if (el) el.classList.add('editor-selected');
+    placeHandle();
+}
+
+// ---- resizing ---------------------------------------------------------------------------------
+
+const canResize = (el) => Boolean(el) && (el.tagName === 'IMG' || el.tagName === 'BOUNDIMG');
+
+// Put the resize square on the selected element's bottom-right corner, or hide it
+function placeHandle() {
+    if (!editorHandle) return;
+    if (!canResize(editorSelected)) {
+        editorHandle.style.display = 'none';
+        return;
+    }
+    const box = editorSelected.getBoundingClientRect();
+    const origin = editorCanvas.getBoundingClientRect();
+    editorHandle.style.display = '';
+    editorHandle.style.left = `${Math.round(box.left + box.width - origin.left - EDITOR_HANDLE / 2)}px`;
+    editorHandle.style.top = `${Math.round(box.top + box.height - origin.top - EDITOR_HANDLE / 2)}px`;
+}
+
+// The images whose size has to follow a resize: the element itself, or a bound image's pictures
+function sizeTargets(el) {
+    return el.tagName === 'BOUNDIMG' ? Array.from(el.children).filter((c) => c.tagName === 'IMG') : [el];
+}
+
+function sizeSnapshot(el) {
+    return {
+        width: el.getAttribute('width'),
+        height: el.getAttribute('height'),
+        styles: sizeTargets(el).map((t) => ({ t, width: t.style.width, height: t.style.height })),
+    };
+}
+
+function restoreSize(el, snapshot) {
+    for (const name of ['width', 'height']) {
+        if (snapshot[name] === null) el.removeAttribute(name);
+        else el.setAttribute(name, snapshot[name]);
+    }
+    for (const { t, width, height } of snapshot.styles) {
+        t.style.width = width;
+        t.style.height = height;
+    }
+    placeHandle();
+}
+
+// Show a size on the page: the attributes that will be saved, and the matching style
+function applySize(el, { fields }) {
+    for (const name of ['width', 'height']) {
+        if (name in fields) el.setAttribute(name, String(fields[name]));
+        else el.removeAttribute(name);
+    }
+    for (const t of sizeTargets(el)) {
+        t.style.width = 'width' in fields ? `${fields.width}px` : '';
+        t.style.height = 'height' in fields ? `${fields.height}px` : '';
+    }
+}
+
+function onHandlePointerDown(event) {
+    const el = editorSelected;
+    if (event.button !== 0 || !canResize(el)) return;
+    const box = el.getBoundingClientRect();
+    if (box.width < 1 || box.height < 1) return; // not drawn yet: nothing to scale from
+    event.preventDefault();
+    editorResize = {
+        el,
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        startW: box.width,
+        startH: box.height,
+        has: { width: el.hasAttribute('width'), height: el.hasAttribute('height') },
+        snapshot: sizeSnapshot(el),
+        result: null,
+    };
+    if (editorHandle.setPointerCapture) editorHandle.setPointerCapture(event.pointerId);
+}
+
+async function editorSaveSize(el, snapshot, result) {
+    editorSay('Saving…');
+    const res = await editorRequest('PATCH', editorUrl(`/elements/${el.getAttribute('data-eid')}/properties`), {
+        version: editorVersion,
+        ...result.fields,
+    });
+    if (res.ok && res.data && res.data.version) {
+        editorVersion = res.data.version;
+        editorSay(`Saved (${result.width} × ${result.height})`, 'ok');
+    } else {
+        restoreSize(el, snapshot); // put it back the way the file still has it
+        editorSay(editorError(res), 'error');
+    }
 }
 
 function applyPosition(el, x, y) {
@@ -156,6 +346,7 @@ function applyPosition(el, x, y) {
     el.setAttribute('y', String(y));
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
+    if (el === editorSelected) placeHandle();
 }
 
 function onEditorPointerDown(event) {
@@ -164,7 +355,8 @@ function onEditorPointerDown(event) {
     const el = target ? target.closest('[data-eid]') : null;
     if (!el) {
         // a click on empty page deselects; a click in the palette or a window does not
-        if (target && !target.closest('.editor-palette') && !target.closest('dialog')) selectElement(null);
+        const keep = target && (target.closest('.editor-palette') || target.closest('.editor-handle') || target.closest('dialog'));
+        if (target && !keep) selectElement(null);
         return;
     }
     event.preventDefault(); // no text selection, no native image drag
@@ -182,6 +374,16 @@ function onEditorPointerDown(event) {
 }
 
 function onEditorPointerMove(event) {
+    const resize = editorResize;
+    if (resize && event.pointerId === resize.id) {
+        const dx = event.clientX - resize.startX;
+        const dy = event.clientY - resize.startY;
+        resize.result = resizedSize(resize.startW, resize.startH, dx, dy, event.altKey, resize.has);
+        applySize(resize.el, resize.result);
+        placeHandle();
+        editorSay(`${resize.result.width} × ${resize.result.height}`);
+        return;
+    }
     const drag = editorDrag;
     if (!drag || event.pointerId !== drag.id) return;
     const dx = event.clientX - drag.startX;
@@ -194,6 +396,19 @@ function onEditorPointerMove(event) {
 }
 
 function onEditorPointerUp(event) {
+    const resize = editorResize;
+    if (resize && event.pointerId === resize.id) {
+        editorResize = null;
+        const { el, snapshot, result, startW, startH } = resize;
+        if (!result) return; // pressed the square without dragging
+        if (result.width === Math.round(startW) && result.height === Math.round(startH)) {
+            restoreSize(el, snapshot); // dragged back to where it began
+            editorSay('');
+            return;
+        }
+        editorQueue(() => editorSaveSize(el, snapshot, result));
+        return;
+    }
     const drag = editorDrag;
     if (!drag || event.pointerId !== drag.id) return;
     editorDrag = null;
@@ -208,6 +423,13 @@ function onEditorPointerUp(event) {
 }
 
 function onEditorPointerCancel(event) {
+    const resize = editorResize;
+    if (resize && event.pointerId === resize.id) {
+        editorResize = null;
+        restoreSize(resize.el, resize.snapshot);
+        editorSay('');
+        return;
+    }
     const drag = editorDrag;
     if (!drag || event.pointerId !== drag.id) return;
     editorDrag = null;
@@ -424,6 +646,64 @@ function boundSection() {
     return section;
 }
 
+// The list of images in a bound-image window: each is a file and the range of values
+// it is shown for. Used by both the "new" and the "edit" window.
+function createImageRows(initial) {
+    const box = h('div', 'editor-rows');
+    const rows = [];
+    function add(src = '', range = '') {
+        const row = h('div', 'editor-row');
+        const srcInput = h('input');
+        srcInput.setAttribute('list', 'editor-images-list');
+        srcInput.placeholder = 'Image file, e.g. images/Fans/Fan-ON.svg';
+        srcInput.value = src;
+        srcInput.addEventListener('input', editorDebounce(() => fillList('images', srcInput.value), 250));
+        const rangeInput = h('input');
+        rangeInput.placeholder = 'Range';
+        rangeInput.title =
+            'The values this image is shown for: 20:40, :20 (up to 20), 80: (80 and over), 1 (exactly 1). Leave empty to pick by position.';
+        rangeInput.value = range;
+        const remove = h('button', 'editor-button', '×');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', 'Remove this image');
+        const entry = { row, src: srcInput, range: rangeInput };
+        remove.addEventListener('click', () => {
+            row.remove();
+            rows.splice(rows.indexOf(entry), 1);
+        });
+        row.append(srcInput, rangeInput, remove);
+        box.append(row);
+        rows.push(entry);
+    }
+    function clear() {
+        for (const entry of rows) entry.row.remove();
+        rows.length = 0;
+    }
+    const values = () => rows.map((entry) => ({ src: entry.src.value, range: entry.range.value }));
+    for (const item of initial) add(item.src, item.range);
+    return { box, add, clear, values };
+}
+
+function imageRowTools(imageRows) {
+    const preset = h('button', 'editor-button', 'On / Off');
+    preset.type = 'button';
+    preset.title = 'Two images: the first for off (0), the second for on (1)';
+    preset.addEventListener('click', () => {
+        imageRows.clear();
+        imageRows.add('', '0:0');
+        imageRows.add('', '1:1');
+    });
+    const more = h('button', 'editor-button', 'Add an image');
+    more.type = 'button';
+    more.addEventListener('click', () => imageRows.add());
+    const tools = h('div', 'editor-buttons');
+    tools.append(preset, more);
+    return tools;
+}
+
+const IMAGE_RANGE_NOTE =
+    'Images, in order. Give each a range of values it is shown for, or leave the ranges empty to pick by position: first image for off or 0, second for on or 1.';
+
 function openBoundDialog() {
     const dialog = h('dialog', 'editor-dialog');
     const form = h('form');
@@ -447,46 +727,8 @@ function openBoundDialog() {
     heightInput.min = '1';
     heightInput.placeholder = 'Optional';
 
-    const rowsBox = h('div', 'editor-rows');
-    const rows = [];
-    function addRow(src = '', range = '') {
-        const row = h('div', 'editor-row');
-        const srcInput = h('input');
-        srcInput.setAttribute('list', 'editor-images-list');
-        srcInput.placeholder = 'Image file, e.g. images/Fans/Fan-ON.svg';
-        srcInput.value = src;
-        srcInput.addEventListener('input', editorDebounce(() => fillList('images', srcInput.value), 250));
-        const rangeInput = h('input');
-        rangeInput.placeholder = 'Range';
-        rangeInput.title = 'The values this image is shown for: 20:40, :20 (up to 20), 80: (80 and over), 1 (exactly 1). Leave empty to pick by position.';
-        rangeInput.value = range;
-        const remove = h('button', 'editor-button', '×');
-        remove.type = 'button';
-        remove.setAttribute('aria-label', 'Remove this image');
-        const entry = { row, src: srcInput, range: rangeInput };
-        remove.addEventListener('click', () => {
-            row.remove();
-            rows.splice(rows.indexOf(entry), 1);
-        });
-        row.append(srcInput, rangeInput, remove);
-        rowsBox.append(row);
-        rows.push(entry);
-    }
-    addRow();
-    addRow();
+    const imageRows = createImageRows([{ src: '', range: '' }, { src: '', range: '' }]);
 
-    const preset = h('button', 'editor-button', 'On / Off');
-    preset.type = 'button';
-    preset.title = 'Two images: the first for off (0), the second for on (1)';
-    preset.addEventListener('click', () => {
-        for (const entry of rows) entry.row.remove();
-        rows.length = 0;
-        addRow('', '0:0');
-        addRow('', '1:1');
-    });
-    const more = h('button', 'editor-button', 'Add an image');
-    more.type = 'button';
-    more.addEventListener('click', () => addRow());
     const cancel = h('button', 'editor-button', 'Cancel');
     cancel.type = 'button';
     cancel.addEventListener('click', () => dialog.close());
@@ -494,17 +736,15 @@ function openBoundDialog() {
     submit.type = 'submit';
     const buttons = h('div', 'editor-buttons');
     buttons.append(cancel, submit);
-    const tools = h('div', 'editor-buttons');
-    tools.append(preset, more);
 
     form.append(
         h('h2', '', 'New bound image'),
         labelled('Point', pointInput),
         labelled('Height', heightInput),
         labelled('Description', altInput),
-        h('p', 'editor-note', 'Images, in order. Give each a range of values it is shown for, or leave the ranges empty to pick by position: first image for off or 0, second for on or 1.'),
-        rowsBox,
-        tools,
+        h('p', 'editor-note', IMAGE_RANGE_NOTE),
+        imageRows.box,
+        imageRowTools(imageRows),
         message,
         buttons,
     );
@@ -516,7 +756,7 @@ function openBoundDialog() {
             pointText: pointInput.value,
             alt: altInput.value,
             height: heightInput.value,
-            rows: rows.map((entry) => ({ src: entry.src.value, range: entry.range.value })),
+            rows: imageRows.values(),
             ...defaultSpot(),
         });
         if (error) return say(error, 'error');
@@ -530,6 +770,119 @@ function openBoundDialog() {
     document.body.append(dialog);
     dialog.showModal();
     pointInput.focus();
+}
+
+// ---- editing an element's details (double-click) ---------------------------------------------
+
+const EDIT_TITLES = { POINT: 'Edit point', IMG: 'Edit image', BOUNDIMG: 'Edit bound image' };
+
+function openEditDialog(el) {
+    const kind = el.tagName; // POINT | IMG | BOUNDIMG
+    if (!EDIT_TITLES[kind]) return;
+
+    const dialog = h('dialog', 'editor-dialog');
+    const form = h('form');
+    const message = h('p', 'editor-status');
+    message.setAttribute('role', 'status');
+    const say = (text, tone) => {
+        message.textContent = text;
+        message.className = `editor-status ${tone ?? ''}`.trim();
+    };
+
+    const inputs = {};
+    const fieldRows = [];
+    const addField = (name, label, { value = '', type, list, min, max, placeholder } = {}) => {
+        const input = h('input');
+        if (type) input.type = type;
+        if (min !== undefined) input.min = min;
+        if (max !== undefined) input.max = max;
+        if (list) input.setAttribute('list', list);
+        if (placeholder) input.placeholder = placeholder;
+        input.value = value;
+        inputs[name] = input;
+        fieldRows.push(labelled(label, input));
+        return input;
+    };
+    const attr = (name) => (el.getAttribute(name) ?? '').trim();
+
+    if (kind === 'POINT') {
+        const point = addField('point_id', 'Point', { value: attr('id'), list: 'editor-points-list' });
+        point.addEventListener('input', editorDebounce(() => fillList('points', point.value), 250));
+        addField('label', 'Label', { value: attr('label') });
+        addField('units', 'Units', { value: attr('units') });
+        addField('decimals', 'Decimals', { value: attr('decimals'), type: 'number', min: '0', max: '6', placeholder: 'Default: 1' });
+    } else if (kind === 'IMG') {
+        const src = addField('src', 'Image', { value: attr('src'), list: 'editor-images-list' });
+        src.addEventListener('input', editorDebounce(() => fillList('images', src.value), 250));
+        addField('alt', 'Description', { value: attr('alt') });
+        addField('width', 'Width', { value: attr('width'), type: 'number', min: '1', placeholder: 'Blank: natural size' });
+        addField('height', 'Height', { value: attr('height'), type: 'number', min: '1', placeholder: 'Blank: natural size' });
+    } else {
+        const point = addField('point_id', 'Point', { value: attr('point-id'), list: 'editor-points-list' });
+        point.addEventListener('input', editorDebounce(() => fillList('points', point.value), 250));
+        addField('alt', 'Description', { value: attr('alt') });
+        addField('width', 'Width', { value: attr('width'), type: 'number', min: '1', placeholder: 'Blank: natural size' });
+        addField('height', 'Height', { value: attr('height'), type: 'number', min: '1', placeholder: 'Blank: natural size' });
+    }
+
+    let imageRows = null;
+    if (kind === 'BOUNDIMG') {
+        const current = Array.from(el.children)
+            .filter((c) => c.tagName === 'IMG')
+            .map((c) => ({ src: (c.getAttribute('src') ?? '').trim(), range: (c.getAttribute('value-range') ?? '').trim() }));
+        imageRows = createImageRows(current);
+    }
+
+    const cancel = h('button', 'editor-button', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => dialog.close());
+    const submit = h('button', 'editor-button primary', 'Save');
+    submit.type = 'submit';
+    const buttons = h('div', 'editor-buttons');
+    buttons.append(cancel, submit);
+
+    form.append(h('h2', '', EDIT_TITLES[kind]), ...fieldRows);
+    if (imageRows) form.append(h('p', 'editor-note', IMAGE_RANGE_NOTE), imageRows.box, imageRowTools(imageRows));
+    form.append(message, buttons);
+    dialog.append(form);
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const raw = Object.fromEntries(Object.entries(inputs).map(([name, input]) => [name, input.value]));
+        if (imageRows) raw.rows = imageRows.values();
+        const { fields, error } = propertiesBody(kind, raw);
+        if (error) return say(error, 'error');
+
+        say('Saving…');
+        // in line with any drag or resize still being saved, so the version is current
+        await editorQueue(async () => {
+            const res = await editorRequest('PATCH', editorUrl(`/elements/${el.getAttribute('data-eid')}/properties`), {
+                version: editorVersion,
+                ...fields,
+            });
+            if (res.ok) {
+                if (res.data && res.data.version) editorVersion = res.data.version;
+                location.reload(); // the page comes back showing the change, numbered afresh
+            } else {
+                say(editorError(res), 'error');
+            }
+        });
+    });
+    dialog.addEventListener('close', () => dialog.remove());
+
+    document.body.append(dialog);
+    dialog.showModal();
+    const first = Object.values(inputs)[0];
+    if (first) first.focus();
+}
+
+function onEditorDoubleClick(event) {
+    const target = event.target instanceof Element ? event.target : null;
+    const el = target ? target.closest('[data-eid]') : null;
+    if (!el) return;
+    event.preventDefault();
+    selectElement(el);
+    openEditDialog(el);
 }
 
 function buildPalette() {
@@ -547,7 +900,7 @@ function buildPalette() {
     aside.append(
         h('h2', '', 'Edit graphic'),
         back,
-        h('p', 'editor-note', 'Drag things on the page to move them. Drag from here, or press Add, to put something new on the page. Select something and press Delete to remove it. Hold Alt while dragging to place freely instead of on a 5 px grid.'),
+        h('p', 'editor-note', 'Drag things on the page to move them. Double-click one to edit its details. Select an image and drag the square at its bottom-right corner to resize it (Alt stretches it freely). Drag from here, or press Add, to put something new on the page. Select something and press Delete to remove it. Hold Alt while moving to place freely instead of on a 5 px grid.'),
         editorStatus,
         pointsSection(),
         imagesSection(),
@@ -568,11 +921,20 @@ function initEditor() {
 
     document.body.append(buildPalette());
 
+    editorHandle = h('div', 'editor-handle');
+    editorHandle.title = 'Drag to resize. Hold Alt to stretch freely.';
+    editorHandle.style.display = 'none';
+    editorHandle.addEventListener('pointerdown', onHandlePointerDown);
+    editorCanvas.append(editorHandle);
+
     document.addEventListener('pointerdown', onEditorPointerDown);
     document.addEventListener('pointermove', onEditorPointerMove);
     document.addEventListener('pointerup', onEditorPointerUp);
     document.addEventListener('pointercancel', onEditorPointerCancel);
     document.addEventListener('keydown', onEditorKeyDown);
+    document.addEventListener('dblclick', onEditorDoubleClick);
+    window.addEventListener('resize', placeHandle);
+    window.addEventListener('load', placeHandle); // images are their real size once loaded
     document.addEventListener('dragstart', (event) => {
         // the browser would otherwise drag an image as a file
         if (event.target instanceof Element && event.target.closest('[data-eid]')) event.preventDefault();

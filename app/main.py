@@ -7,11 +7,7 @@ import contextlib
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from starlette.requests import Request
-from starlette.responses import HTMLResponse
 
 from app.alarm.engine import AlarmEngine
 from app.api import api_router
@@ -116,33 +112,6 @@ async def health():
         "db": "ok",
         "version": "0.1.0",
     }
-
-
-# Static files
-try:
-    app.mount("/static", StaticFiles(directory="app/frontend/static"), name="static")
-except RuntimeError as e:
-    logger.warning(f"Static files not mounted: {e}")
-
-
-# Jinja2 template engine
-templates = Jinja2Templates(directory="app/frontend/templates")
-
-
-# Root page
-@app.get("/", tags=["pages"], response_class=HTMLResponse)
-async def home(request: Request):
-    """Home page."""
-    template = templates.get_template("home.html")
-    return template.render(request=request)
-
-
-# Login page
-@app.get("/login", tags=["pages"], response_class=HTMLResponse)
-async def login_page(request: Request):
-    """Login page."""
-    template = templates.get_template("login.html")
-    return template.render(request=request)
 
 
 def main():

@@ -31,6 +31,7 @@ The drag-and-drop editor:
   GET    /graphics/_api/points?q=               points for the palette
   GET    /graphics/_api/images?q=               image files for the palette
   PATCH  /graphics/{path}/elements/{n}          move element n          (x, y, version)
+  PATCH  /graphics/{path}/elements/{n}/properties   edit element n: label, size, image ... (version)
   DELETE /graphics/{path}/elements/{n}?version= remove element n
   POST   /graphics/{path}/boundimages           add a bound image
 
@@ -47,7 +48,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -668,3 +669,100 @@ async def add_bound_image_to_graphic(
         data.point_id,
     )
     return {"path": graphic, "url": f"/graphics/{graphic}", "added": block}
+
+
+class ElementProperties(BaseModel):
+    """What double-click-to-edit and drag-to-resize send. Only the fields that are
+    SENT are changed; a field sent as null (or blank text) is removed from the
+    element. Which fields suit which kind of element is checked in edit_element."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    version: str = Field(min_length=1, max_length=64)
+    point_id: int | None = Field(None, ge=1)
+    label: str | None = Field(None, max_length=64, pattern=NO_CONTROL_CHARS)
+    units: str | None = Field(None, max_length=16, pattern=NO_CONTROL_CHARS)
+    decimals: int | None = Field(None, ge=0, le=6)
+    src: str | None = Field(None, max_length=300, pattern=NO_CONTROL_CHARS)
+    alt: str | None = Field(None, max_length=100, pattern=NO_CONTROL_CHARS)
+    width: int | None = Field(None, ge=1, le=20000)
+    height: int | None = Field(None, ge=1, le=20000)
+    images: list[BoundImageRow] | None = Field(None, min_length=1, max_length=20)
+
+
+@router.patch("/{graphic:path}/elements/{eid}/properties")
+async def edit_element(
+    graphic: str,
+    eid: int,
+    data: ElementProperties,
+    user=Depends(require_graphics_editor),
+    db: AsyncSession = Depends(get_db),
+):
+    path = _graphic_file(graphic)
+    sent = data.model_fields_set - {"version"}  # the fields the editor actually sent
+    if not sent:
+        raise HTTPException(status_code=422, detail="Nothing to change")
+
+    # Everything that needs the database or the image folder is checked BEFORE the
+    # file is locked, so a slow lookup never holds up other editors.
+    if "point_id" in sent:
+        if data.point_id is None:
+            raise HTTPException(status_code=422, detail="The point cannot be empty")
+        if not await get_points_by_point_ids(db, [data.point_id]):
+            raise HTTPException(
+                status_code=404, detail=f"Point {data.point_id} does not exist"
+            )
+    fields = {name: getattr(data, name) for name in sent if name != "images"}
+    if fields.get("src") is not None:
+        fields["src"] = _image_src(
+            fields["src"]
+        )  # must be a real image file in the graphics folder
+    images = None
+    if "images" in sent:
+        if data.images is None:
+            raise HTTPException(status_code=422, detail="Give at least one image")
+        images = [(_image_src(row.src), row.value_range) for row in data.images]
+
+    async with _edit_lock:
+        page = await asyncio.to_thread(path.read_text, "utf-8")
+        _check_version(page, data.version)
+        try:
+            element = editor.element_at(page, eid)
+        except IndexError:
+            raise HTTPException(
+                status_code=404,
+                detail="That element no longer exists. Reload the page.",
+            )
+        if images is not None and element.kind != "boundimg":
+            raise HTTPException(
+                status_code=422, detail="Only a bound image has a list of images"
+            )
+        try:
+            changes = editor.attribute_changes(element.kind, fields)
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc))
+
+        if (
+            element.kind == "point" and "id" in changes
+        ):  # re-pointing a <point>: not onto one already there
+            current = editor.attribute_values(page, eid).get("id")
+            if changes["id"] != current and data.point_id in editor.existing_point_ids(
+                page
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Point {data.point_id} is already on {graphic!r}",
+                )
+
+        updated = editor.set_attributes(page, eid, changes) if changes else page
+        if images is not None:
+            updated = editor.set_boundimg_images(updated, eid, images)
+        await asyncio.to_thread(_replace, path, updated)
+    logger.warning(
+        "GRAPHIC EDIT by=%s graphic=%s edit element=%s fields=%s",
+        _actor(user),
+        graphic,
+        eid,
+        sorted(sent),
+    )
+    return {"version": editor.page_version(updated)}

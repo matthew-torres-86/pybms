@@ -1,7 +1,7 @@
 """
 Shared page furniture for graphics: one header for every page.
 
-The header lives in ONE file, graphics/html/header.html, and is added to each
+The header lives in ONE file, graphics/html/_header.html, and is added to each
 page when the page is SERVED. The page files on disk are never touched, so
 they stay plain, hand-editable HTML (and the page editor keeps working).
 
@@ -64,7 +64,7 @@ def nav_html(paths: list[str], current: str | None, base: str = "/graphics/") ->
         label = html.escape(path.replace("/", " / "))
         items.append(f'<li><a href="{href}"{here}>{label}</a></li>')
     return (
-        '<nav class="graphic-nav"><details><summary>Graphics</summary><ul>'
+        '<nav class="graphic-nav"><details><summary>Open a graphic</summary><ul>'
         + "".join(items)
         + "</ul></details></nav>"
     )

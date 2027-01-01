@@ -1,7 +1,8 @@
 """
 Serves the graphics folder, and edits it.
 
-  GET  /graphics                      list of available graphics
+  GET  /graphics                      the Graphics page (app/frontend), listing every graphic
+  GET  /graphics/_api/graphics        the same list as JSON: [{path, url}]
   GET  /graphics/{name}               graphics/html/{name}.html, with every <point>
                                       tag already filled in with its current value
   GET  /graphics/{asset path}         svg / css / js / images from the folder
@@ -47,7 +48,7 @@ import re
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -230,6 +231,28 @@ def _graphic_paths() -> list[str]:
     return sorted(p for p in paths if not layout.is_partial(p))
 
 
+def graphic_index() -> list[dict]:
+    """Every graphic with its title and how many points it shows: [{path, title, points}].
+    Read by the app's Graphics page (app/frontend)."""
+    index = []
+    for path in _graphic_paths():
+        try:
+            page = (HTML_DIR / f"{path}.html").read_text(encoding="utf-8")
+        except OSError:  # removed since the listing was made
+            continue
+        title = layout.page_title(page)
+        index.append(
+            {
+                "path": path,
+                "title": (
+                    path.rsplit("/", 1)[-1] if title == "Graphic" else title
+                ),  # "Graphic" is what a page with no title gets
+                "points": len(editor.existing_point_ids(page)),
+            }
+        )
+    return index
+
+
 def _header_for(name: str, page: str) -> str | None:
     """The shared header, filled in for this page. None if there is no _header.html."""
     partial = HTML_DIR / layout.HEADER_FILE
@@ -335,15 +358,16 @@ async def palette_images(
     return await asyncio.to_thread(_list_images, q, limit)
 
 
-@router.get("")
+# GET /graphics itself is the app's Graphics page (app/frontend). This is the same list for programs.
+@router.get("/_api/graphics")
 async def list_graphics() -> list[dict[str, str]]:
     return [{"path": p, "url": f"/graphics/{p}"} for p in _graphic_paths()]
 
 
 @router.get("/{path:path}")
 async def serve_graphics(path: str, db: AsyncSession = Depends(get_db)):
-    if path == "":  # /graphics/
-        return await list_graphics()
+    if path == "":  # /graphics/ is the list of graphics
+        return RedirectResponse(url="/graphics", status_code=307)
 
     if Path(path).suffix.lower() in ("", ".html"):
         name = path.removesuffix(".html")

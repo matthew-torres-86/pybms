@@ -15,6 +15,7 @@ from app.bacnet import BACnetDriver
 from app.bacnet.tasks.poller import Poller
 from app.db.engine import AsyncSessionLocal, dispose_db, init_db
 from app.device.base import DriverManager
+from app.frontend.setup import register_frontend
 from app.graphics.sse_routes import PointBus
 from app.settings import get_settings
 from config import get_logger
@@ -95,6 +96,7 @@ app.add_middleware(
 
 # Include API routers
 app.include_router(api_router)
+register_frontend(app)
 
 
 # Health check endpoint

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import active_alarms_table, empty %}
+{% block title %}Home{% endblock %}
+{% block head %}
+<meta http-equiv="refresh" content="30">
+{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<p class="lede">Updated {{ generated }}</p>
+
+<div class="cards">
+    <a class="card" href="/devices">
+        <div class="card-label">Devices</div>
+        <div class="card-value">{{ totals.devices }}</div>
+        <div class="card-note">{{ totals.online }} of {{ totals.devices }} online</div>
+    </a>
+    <a class="card" href="/points">
+        <div class="card-label">Points</div>
+        <div class="card-value">{{ totals.points }}</div>
+        <div class="card-note">Across {{ totals.devices }} device{{ "" if totals.devices == 1 else "s" }}</div>
+    </a>
+    <a class="card{{ ' alert' if totals.alarms else '' }}" href="/alarms">
+        <div class="card-label">Active alarms</div>
+        <div class="card-value">{{ totals.alarms }}</div>
+        <div class="card-note">{{ "Needs attention" if totals.alarms else "All clear" }}</div>
+    </a>
+    <a class="card" href="/graphics">
+        <div class="card-label">Graphics</div>
+        <div class="card-value">{{ totals.graphics }}</div>
+        <div class="card-note">Live displays</div>
+    </a>
+</div>
+
+<h2 class="section-title">
+    <span>Active alarms</span>
+    {% if totals.alarms %}<a href="/alarms">View all{% if totals.alarms > alarms|length %} {{ totals.alarms }}{% endif %}</a>{% endif %}
+</h2>
+{% if alarms %}
+{{ active_alarms_table(alarms) }}
+{% else %}
+{{ empty("No active alarms.") }}
+{% endif %}
+{% endblock %}

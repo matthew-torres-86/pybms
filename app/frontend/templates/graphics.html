@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty %}
+{% block title %}Graphics{% endblock %}
+{% block content %}
+<h1>Graphics</h1>
+<p class="lede">{{ total }} graphic{{ "" if total == 1 else "s" }}</p>
+
+{% for group in groups %}
+{% if group.folder %}
+<h2 class="folder">{{ group.folder }}</h2>
+{% endif %}
+<div class="graphic-cards">
+    {% for g in group.items %}
+    <div class="graphic-card">
+        <h3><a href="/graphics/{{ g.path | urlencode }}">{{ g.title }}</a></h3>
+        <span class="sub">{{ g.path }} · {{ g.points }} point{{ "" if g.points == 1 else "s" }}</span>
+        <div class="actions">
+            <a href="/graphics/{{ g.path | urlencode }}">Open</a>
+            {% if me.can_edit %}
+            <a href="/graphics/_edit/{{ g.path | urlencode }}">Edit</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+{{ empty("No graphics yet.") }}
+{% endfor %}
+{% endblock %}

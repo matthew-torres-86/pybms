@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, when, empty, pager %}
+{% block title %}Points{% endblock %}
+{% block content %}
+<h1>Points</h1>
+<p class="lede">{{ "{:,}".format(page.total) }} point{{ "" if page.total == 1 else "s" }}{% if filtered %} match{{ "es" if page.total == 1 else "" }}{% endif %}</p>
+
+<form class="filters" method="get" action="/points">
+    <label>Search
+        <input type="search" name="q" value="{{ q }}" placeholder="Name or point number">
+    </label>
+    <label>Device
+        <select name="device">
+            <option value="">All devices</option>
+            {% for d in devices %}
+            <option value="{{ d.id }}"{% if d.id == device_id %} selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <button class="button" type="submit">Filter</button>
+    {% if filtered %}
+    <a class="button secondary" href="/points">Clear</a>
+    {% endif %}
+</form>
+
+{% if rows %}
+<p class="summary">Showing {{ page.first }}–{{ page.last }} of {{ "{:,}".format(page.total) }}</p>
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th class="num">ID</th><th>Name</th><th>Device</th><th class="num">Value</th>
+                <th>Status</th><th>Updated</th><th>Alarm</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in rows %}
+            <tr>
+                <td class="num muted">{{ p.id }}</td>
+                <td>{{ p.name }}{% if not p.enabled %} <span class="sub">(disabled)</span>{% endif %}</td>
+                <td>{% if p.device_id is not none %}<a href="/points?device={{ p.device_id }}">{{ p.device }}</a>{% else %}{{ p.device }}{% endif %}</td>
+                <td class="num nowrap">{{ p.value }}{% if p.units %}<span class="units">{{ p.units }}</span>{% endif %}</td>
+                <td>{{ badge(p.status, p.status_label) }}</td>
+                <td class="nowrap">{{ when(p.updated) }}</td>
+                <td>{% if p.in_alarm %}<a href="/alarms">{{ badge("alarm", "In alarm") }}</a>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{{ pager(pager_items) }}
+{% elif filtered %}
+{{ empty("No point matches these filters.") }}
+{% else %}
+{{ empty("No points yet.") }}
+{% endif %}
+{% endblock %}

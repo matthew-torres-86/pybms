@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} · dart-bms</title>
+    <link rel="stylesheet" href="/app-static/app.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <a class="site-name" href="/">dart-bms</a>
+        <nav class="site-nav" aria-label="Main">
+            {% for item in nav %}
+            <a href="{{ item.href }}"{% if item.key == current_page %} aria-current="page"{% endif %}>{{ item.label }}{% if item.key == "alarms" and alarm_count %}<span class="count-badge" title="{{ alarm_count }} active">{{ alarm_count }}</span>{% endif %}</a>
+            {% endfor %}
+        </nav>
+        <div class="site-user">
+            <span>{{ me.name }}</span>
+            {% if me.role %}
+            <span class="user-role">{{ me.role }}</span>
+            {% endif %}
+            <form method="post" action="{{ logout_action }}">
+                <button class="link-button" type="submit">Sign out</button>
+            </form>
+        </div>
+    </header>
+    <main id="main" class="page">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

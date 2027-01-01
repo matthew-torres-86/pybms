@@ -1,0 +1,44 @@
+{# Small pieces used by several pages. They use only what they are given. #}
+
+{% macro badge(kind, text) %}<span class="badge badge-{{ kind }}">{{ text }}</span>{% endmacro %}
+
+{% macro when(t) %}{% if t.iso %}<time datetime="{{ t.iso }}" title="{{ t.iso }}">{{ t.text }}</time>{% else %}<span class="muted">{{ t.text }}</span>{% endif %}{% endmacro %}
+
+{% macro empty(message) %}<div class="empty">{{ message }}</div>{% endmacro %}
+
+{% macro pager(items) %}
+{% if items %}
+<nav class="pager" aria-label="Pages">
+    {% for item in items %}
+    {% if item.get("gap") %}
+    <span class="gap">…</span>
+    {% elif item.get("current") %}
+    <span aria-current="page">{{ item.label }}</span>
+    {% else %}
+    <a href="{{ item.url }}">{{ item.label }}</a>
+    {% endif %}
+    {% endfor %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{# One alarm per row. Used by the home page and the alarms page. #}
+{% macro active_alarms_table(alarms) %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Point</th><th>Alarm</th><th>Condition</th><th>In alarm since</th></tr>
+        </thead>
+        <tbody>
+            {% for a in alarms %}
+            <tr>
+                <td><a href="/points?q={{ a.point_id }}">{{ a.point }}</a></td>
+                <td>{{ a.name or "—" }}</td>
+                <td>{{ a.condition }}</td>
+                <td class="nowrap">{{ when(a.since) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endmacro %}

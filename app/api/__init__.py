@@ -8,7 +8,7 @@ from app.api.bacnet_routes import router as bacnet_router
 from app.api.devices_routes import router as devices_router
 from app.api.points_routes import router as points_router
 from app.auth.saml import create_saml_router
-from app.graphics.graphic_routes import router as graphics_router
+from app.graphics.graphics_routes import router as graphics_router
 from app.graphics.sse_routes import router as sse_router
 
 api_router = APIRouter()

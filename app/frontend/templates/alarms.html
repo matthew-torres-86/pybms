@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_macros.html" import active_alarms_table, when, empty, badge %}
+{% block title %}Alarms{% endblock %}
+{% block head %}
+<meta http-equiv="refresh" content="15">
+{% endblock %}
+{% block content %}
+<h1>Alarms</h1>
+<p class="lede">{{ alarms|length }} active · updated {{ generated }}</p>
+
+<h2 class="section-title"><span>Active</span></h2>
+{% if alarms %}
+{{ active_alarms_table(alarms) }}
+{% else %}
+{{ empty("No active alarms.") }}
+{% endif %}
+
+<h2 class="section-title"><span>Recent events</span></h2>
+{% if events %}
+<div class="table-wrap">
+    <table>
+        <thead>
+            <tr><th>Time</th><th>Point</th><th>Event</th><th class="num">Value</th><th>Message</th></tr>
+        </thead>
+        <tbody>
+            {% for e in events %}
+            <tr>
+                <td class="nowrap">{{ when(e.time) }}</td>
+                <td><a href="/points?q={{ e.point_id }}">{{ e.point }}</a></td>
+                <td>{{ badge(e.state, e.state_label) }}</td>
+                <td class="num">{{ e.value }}</td>
+                <td>{{ e.message or "—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+{{ empty("No alarm events yet.") }}
+{% endif %}
+{% endblock %}

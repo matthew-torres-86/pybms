@@ -43,7 +43,7 @@ async def list_for_point(db: AsyncSession, point_id: int) -> Sequence[AlarmExten
 async def list_active(db: AsyncSession) -> Sequence[AlarmExtension]:
     result = await db.scalars(
         select(AlarmExtension)
-        .where(AlarmExtension.state == "alarm", AlarmExtension.enabled.is_(True))
+        .where(AlarmExtension.state == "ALARM", AlarmExtension.enabled.is_(True))
         .order_by(AlarmExtension.state_since)
     )
     return result.all()

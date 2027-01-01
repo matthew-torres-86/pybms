@@ -1,0 +1,542 @@
+/* dart-bms: the app pages (home, devices, points, alarms, graphics list).
+
+   The colour tokens below are THE SAME as in the graphics' css/graphic.css, and the
+   header has the same size and weight, so going from a page to a graphic looks like
+   staying in one place. tests/frontend/test_style.py fails if the two drift apart. */
+
+:root {
+    color-scheme: light dark;
+    --bg: #f4f6f8;
+    --text: #17212b;
+    --muted: #5b6977;
+    --tag: #ffffff;
+    --line: #b8c2cc;
+    --warn: #b97f00;
+    --alarm: #d63b30;
+    --ok: #1f8a4c;
+    --accent: #1c6ed5;
+    --radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #11161c;
+        --text: #dde5ec;
+        --muted: #8d9cab;
+        --tag: #1d2630;
+        --line: #3a4857;
+        --warn: #e5b84b;
+        --alarm: #ef5a4f;
+        --ok: #4fc08d;
+        --accent: #5aa2f5;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 system-ui, sans-serif;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.skip-link {
+    position: absolute;
+    left: 8px;
+    top: -48px;
+    z-index: 100;
+    padding: 8px 14px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.skip-link:focus {
+    top: 8px;
+}
+
+/* ---- header: the same bar the graphics show ------------------------------------ */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 8px 16px;
+    background: var(--tag);
+    border-bottom: 1px solid var(--line);
+}
+
+.site-header a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-name {
+    font-weight: 650;
+}
+
+.site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.site-nav a {
+    padding: 4px 12px;
+    border-radius: 6px;
+    color: var(--muted);
+}
+
+.site-nav a:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--text);
+}
+
+.site-nav a[aria-current] {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.count-badge {
+    display: inline-block;
+    min-width: 18px;
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--alarm);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+}
+
+.site-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    color: var(--muted);
+}
+
+.site-user form {
+    margin: 0;
+}
+
+.user-role {
+    padding: 0 8px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.link-button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--accent);
+    cursor: pointer;
+    font: inherit;
+}
+
+.link-button:hover {
+    text-decoration: underline;
+}
+
+/* ---- page ------------------------------------------------------------------------ */
+
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 650;
+}
+
+.lede {
+    margin: 0 0 20px;
+    color: var(--muted);
+}
+
+.section-title {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 28px 0 10px;
+    font-size: 16px;
+    font-weight: 650;
+}
+
+.section-title a {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.sub {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/* ---- cards ------------------------------------------------------------------------ */
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 8px;
+}
+
+.card {
+    display: block;
+    padding: 16px 18px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: inherit;
+}
+
+a.card:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+}
+
+.card-label {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.card-value {
+    font-size: 30px;
+    font-weight: 650;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.card-note {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.card.alert {
+    border-color: var(--alarm);
+}
+
+.card.alert .card-value {
+    color: var(--alarm);
+}
+
+/* ---- tables ------------------------------------------------------------------------ */
+
+.table-wrap {
+    overflow-x: auto;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 9px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+tbody tr:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+
+.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+.units {
+    margin-left: 4px;
+    color: var(--muted);
+}
+
+/* ---- badges ---------------------------------------------------------------------- */
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.badge-ok {
+    color: var(--ok);
+    background: color-mix(in srgb, var(--ok) 13%, transparent);
+}
+
+.badge-alarm {
+    color: var(--alarm);
+    background: color-mix(in srgb, var(--alarm) 13%, transparent);
+}
+
+.badge-warn {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 15%, transparent);
+}
+
+.badge-muted {
+    color: var(--muted);
+    background: color-mix(in srgb, var(--muted) 14%, transparent);
+}
+
+/* ---- filters, buttons, pager --------------------------------------------------------- */
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.filters label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+input,
+select {
+    min-width: 0;
+    padding: 6px 10px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+    font: inherit;
+}
+
+.button {
+    display: inline-block;
+    padding: 6px 14px;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.button:hover {
+    text-decoration: none;
+    filter: brightness(1.08);
+}
+
+.button.secondary {
+    background: var(--tag);
+    border-color: var(--line);
+    color: var(--text);
+}
+
+.summary {
+    margin: 0 0 10px;
+    color: var(--muted);
+}
+
+.pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin-top: 14px;
+}
+
+.pager a,
+.pager span {
+    padding: 4px 10px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--text);
+}
+
+.pager a:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+}
+
+.pager span[aria-current="page"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+.pager .gap {
+    background: none;
+    border-color: transparent;
+    color: var(--muted);
+}
+
+.empty {
+    padding: 32px 16px;
+    background: var(--tag);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+    color: var(--muted);
+    text-align: center;
+}
+
+/* ---- the list of graphics ----------------------------------------------------------- */
+
+.folder {
+    margin: 24px 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.graphic-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.graphic-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.graphic-card:hover {
+    border-color: var(--accent);
+}
+
+.graphic-card h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.graphic-card h3 a {
+    color: var(--text);
+}
+
+.graphic-card .actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 8px;
+    font-size: 13px;
+}
+
+/* ---- for the sign-in page: wrap your login form in .auth-page > .auth-card to match ------- */
+
+.auth-page {
+    display: grid;
+    min-height: 100vh;
+    place-items: center;
+    padding: 16px;
+}
+
+.auth-card {
+    display: grid;
+    gap: 14px;
+    width: min(380px, 100%);
+    padding: 28px;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.auth-card h1 {
+    margin: 0;
+}
+
+.auth-card label {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.auth-card .button {
+    padding: 8px 14px;
+}
+
+.auth-error {
+    margin: 0;
+    color: var(--alarm);
+}
+
+@media (max-width: 640px) {
+    .page {
+        padding: 16px;
+    }
+
+    .site-user {
+        margin-left: 0;
+        width: 100%;
+    }
+}

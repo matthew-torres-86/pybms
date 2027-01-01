@@ -10,6 +10,7 @@ from fastapi import (
 from starlette.requests import Request
 
 from app.bacnet import BACnetDriver, COVManager
+from app.bacnet.driver import is_writable
 from app.bacnet.models.bacnet_device import BACnetDevice, DeviceInstanceRange
 from app.bacnet.models.bacnet_object import BACnetObject, ObjectType
 from app.bacnet.models.bacnet_point import BACnetPoint
@@ -145,7 +146,7 @@ async def discover_points_on_a_device(
             device_id=id,
             type=object.object_type.to_point_type(),
             enabled=True,
-            writable=True,
+            writable=is_writable(object.object_type),
             object_type=object.object_type,
             instance=object.instance,
             name=name,

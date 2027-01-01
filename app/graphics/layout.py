@@ -1,7 +1,7 @@
 """
 Shared page furniture for graphics: one header for every page.
 
-The header lives in ONE file, graphics/html/_header.html, and is added to each
+The header lives in ONE file, graphics/html/header.html, and is added to each
 page when the page is SERVED. The page files on disk are never touched, so
 they stay plain, hand-editable HTML (and the page editor keeps working).
 
@@ -28,7 +28,7 @@ import html
 import re
 from urllib.parse import quote
 
-HEADER_FILE = "header.html"
+HEADER_FILE = "_header.html"
 
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
 _BODY_OPEN = re.compile(r"<body\b[^>]*>", re.I)

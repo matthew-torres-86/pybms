@@ -85,6 +85,11 @@ def write_kind_for(object_type: str) -> str | None:
     return _COMMANDABLE.get(re.sub(r"[^a-z]", "", object_type.lower()))
 
 
+def is_writable(object_type: str) -> bool:
+    """True if the object type can be written to."""
+    return write_kind_for(object_type) is not None
+
+
 def bac0_value_text(kind: str, value: Any) -> str:
     """The value as BAC0 wants it written. None means release (relinquish)."""
     if value is None:

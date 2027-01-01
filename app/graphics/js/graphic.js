@@ -25,7 +25,9 @@ document.addEventListener('DOMContentLoaded', () => {
         simulate(points);
     } else {
         connect(points);
-        enableActions(); // click a point for its menu (not in preview mode: no server)
+        // Click a point for its menu. Not in preview mode (no server), and not in the
+        // editor, where a click selects the element and a drag moves it.
+        if (!document.body.hasAttribute('data-editing')) enableActions();
     }
 });
 

@@ -18,12 +18,19 @@ Later elements are drawn on top of earlier ones, so a new image lands on top.
 
 Anything inside an HTML comment is ignored when looking for anchors, so a
 commented-out <point> is never used as an insertion point.
+
+For the drag-and-drop editor it can also number the positioned elements of a
+page (list_elements), move or remove one by that number (set_position,
+remove_element), and fingerprint a page (page_version) so an edit made against
+an out-of-date copy can be refused instead of changing the wrong element.
 """
 
 from __future__ import annotations
 
+import hashlib
 import html
 import re
+from dataclasses import dataclass
 
 # One folder or graphic name. No dots, so ".." and file extensions are impossible.
 NAME_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
@@ -87,6 +94,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
 _COMMENT = re.compile(r"<!--.*?-->", re.S)
 _POINT = re.compile(r"<point\b[^>]*>.*?</point>", re.I | re.S)
 _IMG = re.compile(r"<img\b[^>]*>", re.I)
+_BOUNDIMG = re.compile(r"<boundimg\b[^>]*>.*?</boundimg>", re.I | re.S)
+_BODY_OPEN = re.compile(r"<body\b[^>]*>", re.I)
 _ID_ATTR = re.compile(r"""(?<![\w-])id\s*=\s*["']([^"']+)["']""", re.I)
 
 
@@ -166,28 +175,40 @@ def existing_point_ids(page: str) -> set[int]:
 def _indent_of(page: str, pos: int) -> str:
     line_start = page.rfind("\n", 0, pos) + 1
     match = re.match(r"[ \t]*", page[line_start:])
-    if match:
-        return match.group()
-    return ""
+    return match.group() if match else ""
 
 
 def _insert_after(page: str, start: int, end: int, tag: str) -> str:
     """New line right after [start:end], indented like the line `start` is on."""
-    return page[:end] + "\n" + _indent_of(page, start) + tag + page[end:]
+    indent = _indent_of(page, start)
+    return page[:end] + "\n" + indent + tag.replace("\n", "\n" + indent) + page[end:]
 
 
 def _insert_before_line(page: str, pos: int, tag: str) -> str:
     line_start = page.rfind("\n", 0, pos) + 1
-    return page[:line_start] + _indent_of(page, pos) + tag + "\n" + page[line_start:]
+    indent = _indent_of(page, pos)
+    return (
+        page[:line_start]
+        + indent
+        + tag.replace("\n", "\n" + indent)
+        + "\n"
+        + page[line_start:]
+    )
 
 
 def _insert_before_body_end(page: str, tag: str) -> str:
     pos = page.lower().rfind("</body>")
     if pos == -1:
-        return page.rstrip("\n") + "\n    " + tag + "\n"
+        return page.rstrip("\n") + "\n    " + tag.replace("\n", "\n    ") + "\n"
     line_start = page.rfind("\n", 0, pos) + 1
     if page[line_start:pos].strip() == "":
-        return page[:line_start] + "    " + tag + "\n" + page[line_start:]
+        return (
+            page[:line_start]
+            + "    "
+            + tag.replace("\n", "\n    ")
+            + "\n"
+            + page[line_start:]
+        )
     return page[:pos] + tag + "\n" + page[pos:]
 
 
@@ -205,6 +226,23 @@ def _comment_containing(page: str, keyword: str) -> re.Match | None:
     return None
 
 
+def _pictures(page: str) -> list[tuple[int, int]]:
+    """
+    (start, end) of every picture on the page, in order: each plain <img>, and
+    each <boundimg>...</boundimg> as ONE unit. The <img> tags inside a
+    <boundimg> are its states, not separate pictures, so inserting next to one
+    would add a state to the wrong picture.
+    """
+    masked = _mask_comments(page)
+    bound = [(m.start(), m.end()) for m in _BOUNDIMG.finditer(masked)]
+    loose = [
+        (m.start(), m.end())
+        for m in _IMG.finditer(masked)
+        if not any(start <= m.start() < end for start, end in bound)
+    ]
+    return sorted(bound + loose)
+
+
 def add_point(page: str, tag: str) -> str:
     last = _last_match(_POINT, _mask_comments(page))
     if last:
@@ -214,20 +252,218 @@ def add_point(page: str, tag: str) -> str:
     if note:
         return _insert_after(page, note.start(), note.end(), tag)
 
-    first_image = _IMG.search(_mask_comments(page))
-    if first_image:
-        return _insert_before_line(page, first_image.start(), tag)
+    pictures = _pictures(page)
+    if pictures:
+        return _insert_before_line(page, pictures[0][0], tag)
 
     return _insert_before_body_end(page, tag)
 
 
 def add_image(page: str, tag: str) -> str:
-    last = _last_match(_IMG, _mask_comments(page))
-    if last:
-        return _insert_after(page, last.start(), last.end(), tag)
+    pictures = _pictures(page)
+    if pictures:
+        start, end = pictures[-1]
+        return _insert_after(page, start, end, tag)
 
     note = _comment_containing(page, "equipment")
     if note:
         return _insert_after(page, note.start(), note.end(), tag)
 
     return _insert_before_body_end(page, tag)
+
+
+# ---- building a bound image ----------------------------------------------------
+
+_NUMBER = r"-?\d+(?:\.\d+)?"
+_RANGE = re.compile(rf"({_NUMBER})?(?::({_NUMBER})?)?")
+
+
+def check_value_range(text: str) -> str:
+    """A value-range for a <boundimg> child: "20:40", ":20" (up to 20), "80:" (80 and
+    over) or "5" (exactly 5). Returns it trimmed, or raises ValueError."""
+    text = text.strip()
+    match = _RANGE.fullmatch(text)
+    if not text or match is None or (match[1] is None and match[2] is None):
+        raise ValueError(
+            f"Not a value range: {text!r}. Use forms like 20:40, :20, 80: or 5"
+        )
+    if (
+        match[1] is not None
+        and match[2] is not None
+        and float(match[1]) > float(match[2])
+    ):
+        raise ValueError(
+            f"Range {text!r} runs backwards: the low end is above the high end"
+        )
+    return text
+
+
+def boundimg_block(
+    point_id: int,
+    x: int,
+    y: int,
+    images: list[tuple[str, str | None]],
+    alt: str = "",
+    width: int | None = None,
+    height: int | None = None,
+) -> str:
+    """A whole <boundimg> as several lines. `images` is [(src, value_range or None), ...]
+    in the order they should appear."""
+    parts = [f'point-id="{int(point_id)}"']
+    if alt:
+        parts.append(f'alt="{_attr(alt)}"')
+    parts += ['position="absolute"', f'x="{int(x)}"', f'y="{int(y)}"']
+    if width is not None:
+        parts.append(f'width="{int(width)}"')
+    if height is not None:
+        parts.append(f'height="{int(height)}"')
+    lines = [f"<boundimg {' '.join(parts)}>"]
+    for src, value_range in images:
+        ranged = f'value-range="{_attr(value_range)}" ' if value_range else ""
+        lines.append(f'    <img {ranged}src="{_attr(src)}" />')
+    lines.append("</boundimg>")
+    return "\n".join(lines)
+
+
+# ---- finding, moving and removing elements -----------------------------------------
+
+_OPEN_TAG = re.compile(r"<(?:point|boundimg|img)\b[^>]*>", re.I)
+_ATTRIBUTE = re.compile(
+    r"""\s+([^\s"'<>/=]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'<>=`]+))?"""
+)
+
+
+@dataclass(frozen=True)
+class Element:
+    index: int  # its number on the page: the editor's element id
+    kind: str  # "point" | "boundimg" | "img"
+    start: int  # the whole element, including children and closing tag
+    end: int
+    open_end: int  # where its opening tag ends
+
+
+def _value_spans(open_tag: str) -> dict[str, tuple[int, int]]:
+    """Where each attribute's value sits inside an opening tag. Scans one attribute
+    at a time, so text inside a quoted value (label="a x=5") is never mistaken for one.
+    """
+    tag_name = re.match(r"<[A-Za-z][\w-]*", open_tag)
+    position = tag_name.end() if tag_name else 0
+    spans: dict[str, tuple[int, int]] = {}
+    while True:
+        match = _ATTRIBUTE.match(open_tag, position)
+        if match is None:
+            return spans
+        name = match[1].lower()
+        if match[2] is not None and name not in spans:
+            spans[name] = (match.start(2), match.end(2))
+        position = match.end()
+
+
+def list_elements(page: str) -> list[Element]:
+    """Every element the editor can move, in page order: each <point>, each
+    <boundimg> (as one), and each <img> that is not inside a <boundimg>, provided
+    it has both x and y. Numbered from 0."""
+    masked = _mask_comments(page)
+    bound = [(m.start(), m.end()) for m in _BOUNDIMG.finditer(masked)]
+    found = [("point", m.start(), m.end()) for m in _POINT.finditer(masked)]
+    found += [("boundimg", start, end) for start, end in bound]
+    found += [
+        ("img", m.start(), m.end())
+        for m in _IMG.finditer(masked)
+        if not any(start <= m.start() < end for start, end in bound)
+    ]
+
+    elements: list[Element] = []
+    for kind, start, end in sorted(found, key=lambda item: item[1]):
+        opening = _OPEN_TAG.match(masked, start)
+        if opening is None:
+            continue
+        spans = _value_spans(page[start : opening.end()])
+        if "x" in spans and "y" in spans:
+            elements.append(Element(len(elements), kind, start, end, opening.end()))
+    return elements
+
+
+def _element(page: str, index: int) -> Element:
+    elements = list_elements(page)
+    if not isinstance(index, int) or not 0 <= index < len(elements):
+        raise IndexError(f"No element {index} (this page has {len(elements)})")
+    return elements[index]
+
+
+def stamp_elements(page: str) -> str:
+    """Add data-eid="N" to every movable element, for the edit page only. The file
+    on disk is never stamped."""
+    for element in reversed(list_elements(page)):
+        at = element.start + 1 + len(element.kind)  # just after "<point"
+        page = page[:at] + f' data-eid="{element.index}"' + page[at:]
+    return page
+
+
+def set_position(page: str, index: int, x: int, y: int) -> str:
+    """Change x and y on element `index` and nothing else. IndexError if there is no such element."""
+    element = _element(page, index)
+    tag = page[element.start : element.open_end]
+    spans = _value_spans(tag)
+    for name, value in sorted(
+        (("x", x), ("y", y)), key=lambda item: -spans[item[0]][0]
+    ):
+        begin, end = spans[name]
+        tag = tag[:begin] + f'"{int(value)}"' + tag[end:]
+    return page[: element.start] + tag + page[element.open_end :]
+
+
+def remove_element(page: str, index: int) -> str:
+    """Remove element `index`. If it sat on lines of its own, the lines go too, so no blank gaps build up."""
+    element = _element(page, index)
+    line_start = page.rfind("\n", 0, element.start) + 1
+    line_end = page.find("\n", element.end)
+    line_end = len(page) if line_end == -1 else line_end
+    if (
+        page[line_start : element.start].strip() == ""
+        and page[element.end : line_end].strip() == ""
+    ):
+        return page[:line_start] + page[line_end + 1 :]
+    return page[: element.start] + page[element.end :]
+
+
+def page_version(page: str) -> str:
+    """A fingerprint of the page text. An edit carries the version it was made against."""
+    return hashlib.sha256(page.encode("utf-8")).hexdigest()[:16]
+
+
+# ---- the edit page ----------------------------------------------------------------------
+
+
+def prepare_for_editing(
+    page: str, *, graphic: str, version: str, base: str = "/graphics/"
+) -> str:
+    """Turn a page into its edit-mode version: a <base> so links work from the edit
+    URL, the graphic's name and version as <meta> tags, the editor's script and
+    styles, and data-editing on <body> (which also switches off the click-a-point menu).
+    """
+    assets = (
+        f'    <meta name="graphic-path" content="{_attr(graphic)}">\n'
+        f'    <meta name="graphic-version" content="{_attr(version)}">\n'
+        '    <link rel="stylesheet" href="css/editor.css">\n'
+        '    <script src="js/editor.js" defer></script>\n'
+    )
+
+    masked = _mask_comments(page)
+    head_open = re.search(r"<head\b[^>]*>", masked, re.I)
+    head_close = re.search(r"</head\s*>", masked, re.I)
+    if head_close:
+        page = page[: head_close.start()] + assets + page[head_close.start() :]
+    else:  # no <head>: the assets go at the end of the body instead
+        page = _insert_before_body_end(page, assets.strip())
+    if head_open and head_close and not re.search(r"<base\b", masked, re.I):
+        page = (
+            page[: head_open.end()]
+            + f'\n    <base href="{_attr(base)}">'
+            + page[head_open.end() :]
+        )
+
+    body = _BODY_OPEN.search(_mask_comments(page))
+    if body:
+        page = page[: body.end() - 1] + " data-editing" + page[body.end() - 1 :]
+    return page

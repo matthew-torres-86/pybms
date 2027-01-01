@@ -25,8 +25,18 @@ Mounting at /graphics (not /api/graphics) matters: a page served at
 Values are rendered into the HTML on the server so the page is complete on first
 paint and without JavaScript. graphic.js then keeps them live over the SSE stream.
 
-The POST routes rewrite files on disk, so they ALWAYS require login (see
-EDITOR_ONLY), whatever you decide for the read routes.
+The drag-and-drop editor:
+
+  GET    /graphics/_edit/{path}                 the page plus the editor
+  GET    /graphics/_api/points?q=               points for the palette
+  GET    /graphics/_api/images?q=               image files for the palette
+  PATCH  /graphics/{path}/elements/{n}          move element n          (x, y, version)
+  DELETE /graphics/{path}/elements/{n}?version= remove element n
+  POST   /graphics/{path}/boundimages           add a bound image
+
+The routes that change a graphic, and the editor page, rewrite files that run in
+every operator's browser, so they ALWAYS require an editing role (see
+ROLES_THAT_CAN_EDIT_GRAPHICS and EDITOR_ONLY), whatever you decide for the read routes.
 """
 
 import asyncio
@@ -35,9 +45,10 @@ import os
 import re
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field, field_validator
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 # REQUIRED by the write routes below. Adjust the import path to wherever your
@@ -46,6 +57,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user
 from app.db.crud.points import get_points_by_point_ids  # your get_points_by_point_ids
 from app.db.engine import get_db  # adjust likewise
+from app.db.models.point import Point
 from app.graphics import editor, layout
 from app.point.state_text import state_label
 from config import get_logger
@@ -80,8 +92,34 @@ router = APIRouter(
     # dependencies=[Depends(get_current_user)],  # pages AND assets require login
 )
 
-# <point> / <img> edits require login even if the read routes above do not.
-EDITOR_ONLY = [Depends(get_current_user)]
+# Who may change graphics. Editing rewrites files that run in every operator's
+# browser, so it takes more than a login. Adjust to the roles your User model uses.
+ROLES_THAT_CAN_EDIT_GRAPHICS = {"admin"}
+
+
+def can_edit_graphics(user) -> bool:
+    role = getattr(user, "role", None)
+    role = getattr(role, "value", role)  # works for plain strings and Enum roles
+    return str(role).lower() in ROLES_THAT_CAN_EDIT_GRAPHICS  # no role at all -> False
+
+
+def _actor(user) -> str:
+    for attribute in ("username", "email", "name", "id"):
+        value = getattr(user, attribute, None)
+        if value:
+            return str(value)
+    return "unknown"
+
+
+async def require_graphics_editor(user=Depends(get_current_user)):
+    if not can_edit_graphics(user):
+        raise HTTPException(status_code=403, detail="Your role cannot edit graphics")
+    return user
+
+
+# The editor page and every route that changes a graphic need this, even if the
+# read routes above do not require a login at all.
+EDITOR_ONLY = [Depends(require_graphics_editor)]
 
 # ---- <point> tag rendering --------------------------------------------------
 
@@ -201,6 +239,99 @@ def _header_for(name: str, page: str) -> str | None:
         title=layout.page_title(page),
         nav=layout.nav_html(_graphic_paths(), current=name, base=GRAPHICS_URL),
     )
+
+
+def _list_images(query: str, limit: int) -> list[str]:
+    """Image files under the graphics folder whose path contains `query`, for the editor's palette.
+    Skips html/ (pages, css, js) and any folder starting with "_" or "."."""
+    needle = query.strip().lower()
+    found: list[str] = []
+    for folder, subfolders, files in os.walk(GRAPHICS_DIR):
+        at_top = Path(folder) == GRAPHICS_DIR
+        subfolders[:] = sorted(
+            d
+            for d in subfolders
+            if not d.startswith((".", "_")) and not (at_top and d == "html")
+        )
+        for name in sorted(files):
+            if Path(name).suffix.lower() not in IMAGE_SUFFIXES:
+                continue
+            relative = (Path(folder) / name).relative_to(GRAPHICS_DIR).as_posix()
+            if needle in relative.lower():
+                found.append(relative)
+                if len(found) >= limit:
+                    return found
+    return found
+
+
+async def _list_points(db: AsyncSession, query: str, limit: int) -> list[dict]:
+    """Points for the editor's palette: by number, or by part of the name."""
+    statement = select(Point).order_by(Point.id).limit(limit)
+    query = query.strip()
+    name_column = getattr(Point, "name", None)
+    if query.isdigit():
+        statement = statement.where(Point.id == int(query))
+    elif query and name_column is not None:
+        escaped = query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        statement = statement.where(name_column.ilike(f"%{escaped}%", escape="\\"))
+    rows = (await db.scalars(statement)).all()
+    return [
+        {
+            "id": p.id,
+            "name": _text(getattr(p, "name", None)),
+            "units": _text(getattr(p, "units", None)),
+        }
+        for p in rows
+    ]
+
+
+# ---- the editor: its page and its lookups ---------------------------------------
+# These MUST stay above the catch-all below, or the catch-all would answer for
+# them. Their names start with "_", which no graphic can have.
+
+
+@router.get("/_edit/{graphic:path}")
+async def edit_graphic(
+    graphic: str,
+    user=Depends(require_graphics_editor),
+    db: AsyncSession = Depends(get_db),
+):
+    """The page as people see it, plus the editor: every movable element is
+    numbered (data-eid), and the file's current version is embedded so a later
+    edit can be refused if someone else changed the file in between."""
+    path = _graphic_file(graphic)
+    raw = path.read_text(encoding="utf-8")
+    page = editor.prepare_for_editing(
+        editor.stamp_elements(raw),
+        graphic=graphic,
+        version=editor.page_version(raw),
+        base=GRAPHICS_URL,
+    )
+    rows = await get_points_by_point_ids(db, sorted(_point_ids(page)))
+    points = {p.id: p for p in rows}
+    return HTMLResponse(
+        layout.apply_layout(render_points(page, points), _header_for(graphic, page)),
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get("/_api/points")
+async def palette_points(
+    q: str = Query("", max_length=80),
+    limit: int = Query(50, ge=1, le=200),
+    user=Depends(require_graphics_editor),
+    db: AsyncSession = Depends(get_db),
+):
+    return await _list_points(db, q, limit)
+
+
+@router.get("/_api/images")
+async def palette_images(
+    q: str = Query("", max_length=120),
+    limit: int = Query(60, ge=1, le=200),
+    user=Depends(require_graphics_editor),
+):
+    return await asyncio.to_thread(_list_images, q, limit)
 
 
 @router.get("")
@@ -398,3 +529,142 @@ async def add_image_to_graphic(graphic: str, data: ImagePlacement):
         await asyncio.to_thread(_replace, path, editor.add_image(page, tag))
 
     return {"path": graphic, "url": f"/graphics/{graphic}", "added": tag}
+
+
+# =============================================================================
+# Editing from the drag-and-drop editor: move, delete, add a bound image
+#
+# Move and delete carry the file version the page was loaded with. If the file
+# has changed since (another editor, a hand edit), they are refused with 409
+# rather than applied to whatever now has that number.
+# =============================================================================
+
+
+class MoveElement(BaseModel):
+    version: str = Field(min_length=1, max_length=64)
+    x: int = Field(ge=0, le=20000)
+    y: int = Field(ge=0, le=20000)
+
+
+class BoundImageRow(BaseModel):
+    src: str = Field(max_length=300, pattern=NO_CONTROL_CHARS)
+    value_range: str | None = Field(None, max_length=40)
+
+    @field_validator("value_range")
+    @classmethod
+    def _valid_range(cls, value: str | None) -> str | None:
+        if value is None or not value.strip():
+            return None
+        return editor.check_value_range(value)  # a ValueError becomes a 422
+
+
+class BoundImagePlacement(BaseModel):
+    point_id: int = Field(ge=1)
+    x: int = Field(ge=0, le=20000)
+    y: int = Field(ge=0, le=20000)
+    width: int | None = Field(None, ge=1, le=20000)
+    height: int | None = Field(None, ge=1, le=20000)
+    alt: str | None = Field(None, max_length=100, pattern=NO_CONTROL_CHARS)
+    images: list[BoundImageRow] = Field(min_length=1, max_length=20)
+
+
+def _check_version(page: str, version: str) -> None:
+    if editor.page_version(page) != version:
+        raise HTTPException(
+            status_code=409,
+            detail="This graphic was changed by someone else. Reload the page to continue.",
+        )
+
+
+@router.patch("/{graphic:path}/elements/{eid}")
+async def move_element(
+    graphic: str, eid: int, data: MoveElement, user=Depends(require_graphics_editor)
+):
+    path = _graphic_file(graphic)
+    async with _edit_lock:
+        page = await asyncio.to_thread(path.read_text, "utf-8")
+        _check_version(page, data.version)
+        try:
+            updated = editor.set_position(page, eid, data.x, data.y)
+        except IndexError:
+            raise HTTPException(
+                status_code=404,
+                detail="That element no longer exists. Reload the page.",
+            )
+        await asyncio.to_thread(_replace, path, updated)
+    logger.warning(
+        "GRAPHIC EDIT by=%s graphic=%s move element=%s to x=%s y=%s",
+        _actor(user),
+        graphic,
+        eid,
+        data.x,
+        data.y,
+    )
+    return {"version": editor.page_version(updated)}
+
+
+@router.delete("/{graphic:path}/elements/{eid}")
+async def delete_element(
+    graphic: str,
+    eid: int,
+    version: str = Query(..., min_length=1, max_length=64),
+    user=Depends(require_graphics_editor),
+):
+    path = _graphic_file(graphic)
+    async with _edit_lock:
+        page = await asyncio.to_thread(path.read_text, "utf-8")
+        _check_version(page, version)
+        try:
+            updated = editor.remove_element(page, eid)
+        except IndexError:
+            raise HTTPException(
+                status_code=404,
+                detail="That element no longer exists. Reload the page.",
+            )
+        await asyncio.to_thread(_replace, path, updated)
+    logger.warning(
+        "GRAPHIC EDIT by=%s graphic=%s delete element=%s", _actor(user), graphic, eid
+    )
+    return {"version": editor.page_version(updated)}
+
+
+@router.post("/{graphic:path}/boundimages", status_code=201)
+async def add_bound_image_to_graphic(
+    graphic: str,
+    data: BoundImagePlacement,
+    user=Depends(require_graphics_editor),
+    db: AsyncSession = Depends(get_db),
+):
+    path = _graphic_file(graphic)
+
+    rows = await get_points_by_point_ids(db, [data.point_id])
+    if not rows:
+        raise HTTPException(
+            status_code=404, detail=f"Point {data.point_id} does not exist"
+        )
+    images = [(_image_src(row.src), row.value_range) for row in data.images]
+    alt = (
+        data.alt
+        if data.alt is not None
+        else (_text(getattr(rows[0], "name", None)) or "")
+    )
+
+    block = editor.boundimg_block(
+        data.point_id,
+        data.x,
+        data.y,
+        images,
+        alt=alt,
+        width=data.width,
+        height=data.height,
+    )
+    async with _edit_lock:
+        page = await asyncio.to_thread(path.read_text, "utf-8")
+        await asyncio.to_thread(_replace, path, editor.add_image(page, block))
+    logger.warning(
+        "GRAPHIC EDIT by=%s graphic=%s add boundimg point=%s",
+        _actor(user),
+        graphic,
+        data.point_id,
+    )
+    return {"path": graphic, "url": f"/graphics/{graphic}", "added": block}

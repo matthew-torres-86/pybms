@@ -1,0 +1,226 @@
+/* Styles for the graphic editor (see js/editor.js). Loaded only on /graphics/_edit/... */
+
+/* Leave room for the palette. Padding does not move the page's x/y origin, so
+   the coordinates written to the file mean exactly what they do on the live page. */
+body[data-editing] {
+    padding-right: 320px;
+}
+
+/* Everything movable: a faint outline so you can see what you can grab */
+body[data-editing] [data-eid] {
+    cursor: grab;
+    outline: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent);
+    outline-offset: 2px;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none; /* let a finger drag instead of scrolling */
+}
+
+body[data-editing] [data-eid] img {
+    -webkit-user-drag: none;
+}
+
+/* Grab the whole bound image, not the picture inside it */
+body[data-editing] boundimg[data-eid] > img {
+    pointer-events: none;
+}
+
+body[data-editing] [data-eid].editor-selected {
+    outline: 2px solid var(--accent);
+    cursor: grabbing;
+}
+
+/* ---- the palette ---- */
+
+.editor-palette {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 200;
+    box-sizing: border-box;
+    width: 320px;
+    padding: 12px 14px 24px;
+    overflow-y: auto;
+    color: var(--text);
+    background: var(--tag);
+    border-left: 1px solid var(--line);
+}
+
+.editor-palette h2 {
+    margin: 0 0 4px;
+    font-size: 17px;
+}
+
+.editor-back {
+    display: inline-block;
+    margin-bottom: 8px;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.editor-note {
+    margin: 6px 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.editor-status {
+    min-height: 1.4em;
+    margin: 4px 0 10px;
+    font-size: 13px;
+}
+
+.editor-status.ok {
+    color: var(--ok);
+}
+
+.editor-status.error {
+    color: var(--alarm);
+}
+
+.editor-section {
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+}
+
+.editor-section > summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.editor-section input {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 6px 8px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+.editor-list {
+    margin: 8px 0 0;
+    padding: 0;
+    max-height: 260px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.editor-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: grab;
+}
+
+.editor-item:hover {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.editor-content {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.editor-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.editor-thumb {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex: none;
+}
+
+.editor-empty {
+    padding: 6px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.editor-button {
+    padding: 4px 10px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.editor-button.primary {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+/* ---- the bound-image window ---- */
+
+dialog.editor-dialog {
+    width: min(94vw, 520px);
+    padding: 18px 20px;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+dialog.editor-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.editor-dialog h2 {
+    margin: 0 0 10px;
+    font-size: 17px;
+}
+
+.editor-dialog .write-row {
+    grid-template-columns: 90px 1fr;
+}
+
+.editor-dialog input {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 6px 8px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+}
+
+.editor-rows {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.editor-row {
+    display: grid;
+    grid-template-columns: 1fr 90px auto;
+    gap: 6px;
+}
+
+.editor-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 6px 0;
+}

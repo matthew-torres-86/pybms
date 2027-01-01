@@ -19,6 +19,16 @@ class PointConfig(Base):
     state_text: Optional[dict[int, str]]
 
 
+class PointUpdate(Base, ABC):
+    name: Optional[str] = None
+    description: Optional[str] = None
+    type: Optional[PointType] = None
+    enabled: Optional[bool] = None
+    writable: Optional[bool] = None
+    state_text: Optional[dict[int, str]] = None
+    units: Optional[str] = None
+
+
 class Point(Base, ABC):
     name: str
     device_id: int
@@ -94,10 +104,19 @@ class WriteResult(BaseModel):
     message: str  # ready to show to the user
 
 
+class StateOption(BaseModel):
+    value: bool | int  # false/true for a binary point, the state number for an enum
+    text: str
+
+
 class PointMenu(BaseModel):
     point_id: int
     label: str | None
     value: Any
+    text: str | None = None  # the value's state text, if the point has one
+    states: list[StateOption] | None = (
+        None  # named choices for the Write window, if it has state text
+    )
     units: str | None
     kind: (
         str | None

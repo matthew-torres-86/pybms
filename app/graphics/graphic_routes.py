@@ -46,7 +46,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user
 from app.db.crud.points import get_points_by_point_ids  # your get_points_by_point_ids
 from app.db.engine import get_db  # adjust likewise
-from app.graphics import editor
+from app.graphics import editor, layout
+from app.point.state_text import state_label
 from config import get_logger
 
 logger = get_logger(__name__)
@@ -74,6 +75,7 @@ ASSET_TYPES = {
 }
 
 router = APIRouter(
+    prefix="/graphics",
     tags=["graphics"],
     # dependencies=[Depends(get_current_user)],  # pages AND assets require login
 )
@@ -134,6 +136,12 @@ def render_points(page: str, points: dict) -> str:
 
         if value is None:
             attrs = _add_class(attrs, "bad")
+
+        # A point with state text shows its words ("Running"), not On/Off or a number
+        text = state_label(point.config, value) if point is not None else None
+        if text:
+            attrs = _add_class(attrs, "state")
+            return f"<point{attrs}>{html.escape(text)}</point>"
         return f"<point{attrs}>{_format(value, decimals)}</point>"
 
     return POINT_TAG.sub(fill, page)
@@ -172,30 +180,50 @@ def _static(path: str) -> FileResponse:
 # ---- routes ---------------------------------------------------------------------
 
 
-@router.get("/graphics")
-async def list_graphics() -> list[dict[str, str]]:
+def _graphic_paths() -> list[str]:
+    """Every graphic, as "building-a/floor-2/ahu1". Partials such as _header.html are not graphics."""
     if not HTML_DIR.is_dir():
         return []
-    paths = sorted(
+    paths = (
         p.relative_to(HTML_DIR).with_suffix("").as_posix()
         for p in HTML_DIR.rglob("*.html")
     )
-    return [{"path": p, "url": f"/graphics/{p}"} for p in paths]
+    return sorted(p for p in paths if not layout.is_partial(p))
 
 
-@router.get("/graphic/{path:path}")
+def _header_for(name: str, page: str) -> str | None:
+    """The shared header, filled in for this page. None if there is no _header.html."""
+    partial = HTML_DIR / layout.HEADER_FILE
+    if not partial.is_file():
+        return None
+    return layout.fill_header(
+        partial.read_text(encoding="utf-8"),
+        title=layout.page_title(page),
+        nav=layout.nav_html(_graphic_paths(), current=name, base=GRAPHICS_URL),
+    )
+
+
+@router.get("")
+async def list_graphics() -> list[dict[str, str]]:
+    return [{"path": p, "url": f"/graphics/{p}"} for p in _graphic_paths()]
+
+
+@router.get("/{path:path}")
 async def serve_graphics(path: str, db: AsyncSession = Depends(get_db)):
     if path == "":  # /graphics/
         return await list_graphics()
 
     if Path(path).suffix.lower() in ("", ".html"):
         name = path.removesuffix(".html")
+        if layout.is_partial(name):  # _header.html and friends are furniture, not pages
+            raise HTTPException(status_code=404, detail="Not found")
         page = _safe(HTML_DIR, f"{name}.html").read_text(encoding="utf-8")
 
         rows = await get_points_by_point_ids(db, sorted(_point_ids(page)))
         points = {p.id: p for p in rows}
         return HTMLResponse(
-            render_points(page, points),
+            # values first, then the shared header around the finished page
+            layout.apply_layout(render_points(page, points), _header_for(name, page)),
             headers={"Cache-Control": "no-store"},  # values change every few seconds
         )
 
@@ -305,7 +333,7 @@ def _replace(path: Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-@router.post("/api/graphic", status_code=201, dependencies=EDITOR_ONLY)
+@router.post("", status_code=201, dependencies=EDITOR_ONLY)
 async def create_graphic(data: GraphicCreate):
     last = data.path.rsplit("/", 1)[-1]  # "ahu1" for "building-a/floor-2/ahu1"
     title = data.title or last.replace("-", " ").replace("_", " ").title()
@@ -325,9 +353,7 @@ async def create_graphic(data: GraphicCreate):
     return {"path": data.path, "url": f"/graphics/{data.path}"}
 
 
-@router.post(
-    "/api/graphic/{graphic:path}/points", status_code=201, dependencies=EDITOR_ONLY
-)
+@router.post("/{graphic:path}/points", status_code=201, dependencies=EDITOR_ONLY)
 async def add_point_to_graphic(
     graphic: str, data: PointPlacement, db: AsyncSession = Depends(get_db)
 ):
@@ -360,9 +386,7 @@ async def add_point_to_graphic(
     return {"path": graphic, "url": f"/graphics/{graphic}", "added": tag}
 
 
-@router.post(
-    "/api/graphic/{graphic:path}/images", status_code=201, dependencies=EDITOR_ONLY
-)
+@router.post("/{graphic:path}/images", status_code=201, dependencies=EDITOR_ONLY)
 async def add_image_to_graphic(graphic: str, data: ImagePlacement):
     path = _graphic_file(graphic)
     src = _image_src(data.src)

@@ -82,10 +82,16 @@ class ProtocolDriver(ABC):
         self,
         device: Device,
         point: PollPoint,
-        value: float | bool | str,
+        value: float | bool | str | None,
         priority: int | None = None,
     ) -> None:
         raise NotWritable(f"{self.protocol} driver does not support writes")
+
+    def write_kind(self, point: PollPoint) -> str | None:
+        """analog / binary / multistate if this object can take a command, else None.
+        (The database's `writable` flag is checked separately, by the write service.)"""
+        object_type = point.config.get("object_type")
+        return object_type
 
 
 class DriverManager:

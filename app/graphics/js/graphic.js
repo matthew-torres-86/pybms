@@ -9,6 +9,8 @@
 //    true or 1 = second) or by each image's value-range (see "bound images" below).
 // 4. Clicking a point opens a menu of what the signed-in user may do with it.
 //    Today that is "Write", which opens a form to send a value to the equipment.
+//    A point with state text ("Running"/"Stopped") shows those words everywhere:
+//    on the graphic, in the menu and in the Write form.
 //
 // Add ?sim to the page URL to preview with fake values and no server.
 // In sim mode, any value above 65 shows as an alarm.
@@ -60,12 +62,19 @@ function collectPoints() {
     return points;
 }
 
-function show(el, value) {
+// `text` is the point's state text ("Running"), sent by the server when the point
+// has some for this value. It is shown instead of the value, and the units are
+// hidden (the "state" class), since "Running %" would make no sense.
+function show(el, value, text) {
     const missing = value === null || value === undefined;
+    const named = !missing && typeof text === 'string' && text !== '';
     el.classList.toggle('bad', missing);
+    el.classList.toggle('state', named);
 
     if (missing) {
         el.textContent = '—';
+    } else if (named) {
+        el.textContent = text;
     } else if (typeof value === 'boolean') {
         el.textContent = value ? 'On' : 'Off';
     } else if (typeof value === 'number') {
@@ -206,9 +215,9 @@ function prepareBound(el) {
 }
 
 // Show a value on whatever kind of element displays it
-function render(el, value) {
+function render(el, value, text) {
     if (isBound(el)) showImage(el, value);
-    else show(el, value);
+    else show(el, value, text);
 }
 
 // ---- live data ------------------------------------------------------------
@@ -223,7 +232,7 @@ function connect(points) {
         const message = JSON.parse(event.data);
         for (const [id, point] of Object.entries(message.points ?? {})) {
             for (const el of points.get(id) ?? []) {
-                if ('value' in point) render(el, point.value);
+                if ('value' in point) render(el, point.value, point.text);
                 if ('alarm' in point) setAlarm(el, point.alarm);
             }
         }
@@ -424,7 +433,16 @@ function openWriteDialog(info) {
 
     // the value control depends on the kind of point
     let control;
-    if (kind === 'binary') {
+    if (Array.isArray(info.states) && info.states.length > 0) {
+        // the point has state text: choose by name
+        control = h('select');
+        for (const state of info.states) {
+            const option = h('option', '', state.text);
+            option.value = String(state.value); // "true" or "false" for binary, "1", "2" ... for an enum
+            option.selected = state.value === info.value;
+            control.append(option);
+        }
+    } else if (kind === 'binary') {
         control = h('select');
         for (const [value, text] of [['true', 'On'], ['false', 'Off']]) {
             const option = h('option', '', text);
@@ -469,7 +487,7 @@ function openWriteDialog(info) {
 
     form.append(
         h('h2', '', `Write ${info.label ?? `point ${info.point_id}`}`),
-        h('p', 'write-current', `Current value: ${formatValue(info.value, info.units)}`),
+        h('p', 'write-current', `Current value: ${info.text || formatValue(info.value, info.units)}`),
         labelled('New value', control, kind === 'analog' ? info.units : null),
         labelled('Priority', priority),
         message,

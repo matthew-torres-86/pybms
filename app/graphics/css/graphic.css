@@ -80,6 +80,11 @@ point.bad::after {
     content: none;
 }
 
+/* A named state ("Running") replaces the value, so the units no longer apply */
+point.state::after {
+    content: none;
+}
+
 /* In alarm: red. Keep this AFTER .bad so an alarm with no current reading stays red. */
 point.alarm {
     color: var(--alarm);
@@ -287,4 +292,78 @@ dialog.write-dialog::backdrop {
 .write-button:disabled {
     opacity: 0.5;
     cursor: default;
+}
+
+/* ---- Shared header and canvas (added when a page is served; see layout.py) ----
+   The header sits in normal flow. The canvas below it is the positioned
+   container for the page, so x and y on points and images are measured from
+   the top-left of the canvas, exactly as they were from the top of the page. */
+
+body:has(> .graphic-canvas) {
+    display: flex;
+    flex-direction: column;
+}
+
+.graphic-canvas {
+    position: relative;
+    flex: 1;
+}
+
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    padding: 8px 16px;
+    background: var(--tag);
+    border-bottom: 1px solid var(--line);
+}
+
+.site-header a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-name {
+    font-weight: 650;
+}
+
+.graphic-nav details {
+    position: relative;
+}
+
+.graphic-nav summary {
+    cursor: pointer;
+}
+
+.graphic-nav ul {
+    position: absolute;
+    z-index: 50; /* above the point tags (10) on the canvas */
+    min-width: 240px;
+    max-height: 70vh;
+    margin: 6px 0 0;
+    padding: 4px;
+    overflow: auto;
+    list-style: none;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+}
+
+.graphic-nav li a {
+    display: block;
+    padding: 5px 10px;
+    border-radius: 4px;
+}
+
+.graphic-nav li a:hover,
+.graphic-nav li a:focus-visible {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    outline: none;
+}
+
+.graphic-nav li a[aria-current="page"] {
+    font-weight: 600;
+    color: var(--accent);
 }

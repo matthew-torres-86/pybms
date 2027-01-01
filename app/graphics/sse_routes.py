@@ -4,10 +4,12 @@ Server-Sent Events endpoint that streams live point values to browser graphics.
   GET /api/stream/points?ids=1,2,3
 
 Events:
-  event: snapshot   data: {"points": {id: {value, status, time, alarm}}, "unknown": [ids]}
+  event: snapshot   data: {"points": {id: {value, text, status, time, alarm}}, "unknown": [ids]}
   event: update     data: {"points": {id: {...}}}
 
-An update entry carries only what changed: from the poller {value, quality, time},
+`text` is the point's state text for its value (config["state_text"]), or null.
+
+An update entry carries only what changed: from the poller {value, text, quality, time},
 from the alarm engine {alarm}. The two are merged per point on the bus, so one
 update may hold either or both. `alarm` is true while any enabled alarm on the
 point is in the ALARM state.
@@ -31,6 +33,7 @@ from app.db.crud.points import get_points_by_point_ids
 # from app.auth import get_current_user  # adjust: import it from wherever your other routes do
 from app.db.engine import AsyncSessionLocal  # your session factory
 from app.db.models.point import Point
+from app.point.state_text import state_label
 from app.services.bus import PointBus
 
 router = APIRouter(prefix="/api")
@@ -44,8 +47,11 @@ logger = get_logger(__name__)
 
 def _entry(point: Point, alarm: bool) -> dict[str, Any]:
     good = point.status == "OK"
+    value = point.present_value if good else None
     return {
-        "value": point.present_value if good else None,
+        "value": value,
+        # The words to show for this value ("Running"), or null to show the value itself
+        "text": state_label(point.config, value),
         "status": point.status,
         "time": point.value_updated_at.isoformat() if point.value_updated_at else None,
         "alarm": alarm,

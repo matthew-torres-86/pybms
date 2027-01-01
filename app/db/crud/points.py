@@ -45,38 +45,30 @@ async def list_points(
     return list(result.scalars().all())
 
 
-# async def update_device(
-#     db: AsyncSession,
-#     device_id: int,
-#     name: Optional[str] = None,
-#     vendor: Optional[str] = None,
-#     model: Optional[str] = None,
-#     last_seen: Optional[datetime] = None,
-#     is_online: Optional[bool] = None,
-# ) -> Optional[BACnetDeviceRecord]:
-#     """Update a device."""
-#     device = await get_device_by_id(db, device_id)
-#     if not device:
-#         return None
+async def update_point(
+    db: AsyncSession,
+    id: int,
+    name: Optional[str] = None,
+    state_text: Optional[dict[int, str]] = None,
+    units: Optional[str] = None,
+) -> Optional[Point]:
+    """Update a point."""
+    point = await get_point_by_id(db, id)
+    if not point:
+        return None
 
-#     if name is not None:
-#         device.name = name
+    if name is not None:
+        point.name = name
 
-#     if vendor is not None:
-#         device.vendor = vendor
+    if state_text is not None:
+        point.config["state_text"] = state_text
 
-#     if model is not None:
-#         device.model = model
+    if units is not None:
+        point.config["units"] = units
 
-#     if last_seen is not None:
-#         device.last_seen = last_seen
-
-#     if is_online is not None:
-#         device.is_online = is_online
-
-#     await db.commit()
-#     await db.refresh(device)
-#     return device
+    await db.commit()
+    await db.refresh(point)
+    return point
 
 
 async def delete_point(db: AsyncSession, _id: int) -> bool:

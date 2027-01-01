@@ -38,6 +38,7 @@ from app.device.base import (
 )
 from app.device.registry import device_type_registry
 from app.graphics.sse_routes import PointBus
+from app.point.state_text import state_label
 from config import get_logger
 
 logger = get_logger(__name__)
@@ -234,6 +235,11 @@ class Poller:
             for point, value in zip(outcome.job.points, outcome.values):
                 updates[point.id] = {
                     "value": value.value if value.status == "OK" else None,
+                    "text": (
+                        state_label(point.config, value.value)
+                        if value.status == "OK"
+                        else None
+                    ),  # new
                     "quality": value.status,
                     "time": value.timestamp.isoformat(),
                 }

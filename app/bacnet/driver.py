@@ -234,7 +234,7 @@ class BACnetDriver(ProtocolDriver):
         self,
         device: Device,
         point: PollPoint,
-        value: float | bool | str,
+        value: float | bool | str | None,
         priority: int | None = None,
     ) -> None:
         """Write `value` at `priority` (default 8). A value of None releases
@@ -257,14 +257,13 @@ class BACnetDriver(ProtocolDriver):
                 bac0_value_text(kind, value),
                 DEFAULT_PRIORITY if priority is None else priority,
             )
-            print(args)
         except (ValueError, KeyError) as exc:
             raise WriteFailed(
                 f"The point's BACnet settings are not valid: {exc}"
             ) from exc
 
         try:
-            await self.bacnet._write(args)
+            await asyncio.wait_for(self.bacnet._write(args), self.write_timeout_s)
         except TimeoutError:
             raise WriteFailed("The device did not answer in time") from None
         except Exception as exc:  # BAC0 raises several distinct types

@@ -29,7 +29,10 @@ from app.db.crud.points import get_points_by_point_ids
 from app.db.models.point import Point
 from app.device.base import DriverManager, DriverUnavailable, PollPoint, ProtocolDriver
 from app.device.registry import device_type_registry
+from app.point.state_text import state_label, state_options
 from config import get_logger
+
+logger = get_logger(__name__)
 
 NUMERIC = "NUMERIC"
 BOOLEAN = "BOOLEAN"
@@ -170,9 +173,6 @@ def describe_value(value: Any) -> str:
     return str(value)
 
 
-logger = get_logger(__name__)
-
-
 @dataclass(slots=True)
 class Target:
     point: Point
@@ -211,6 +211,19 @@ async def load_target(
     return Target(point, device, poll_point, driver)
 
 
+def write_kind(target: Target) -> str | None:
+    """analog / binary / multistate if this point may be written, otherwise None."""
+    point = target.point
+    # getattr with a False default: a point model without the flag is never writable
+    if (
+        target.driver is None
+        or not getattr(point, "enabled", True)
+        or not getattr(point, "writable", False)
+    ):
+        return None
+    return target.driver.write_kind(target.poll_point)
+
+
 def _limits(target: Target) -> tuple[float | None, float | None]:
     config = target.point.config
     return _number(config.get("min_value")), _number(config.get("max_value"))
@@ -220,16 +233,29 @@ def _current_value(point: Point) -> Any:
     return point.present_value if getattr(point, "status", None) == "OK" else None
 
 
+def _shown(target: Target, value: Any) -> str:
+    """A value the way the graphic shows it: its state text if the point has one."""
+    return state_label(target.point.config, value) or describe_value(value)
+
+
 # ---- menu ---------------------------------------------------------------------
 
 
 def menu(target: Target, can_write: bool) -> dict[str, Any]:
-    kind = target.point.type if can_write else None
+    kind = write_kind(target) if can_write else None
     minimum, maximum = _limits(target)
+    value = _current_value(target.point)
+    config = target.point.config
     return {
         "point_id": target.point.id,
         "label": _text(getattr(target.point, "name", None)),
-        "value": _current_value(target.point),
+        "value": value,
+        "text": state_label(
+            config, value
+        ),  # "Running" for true, say; None if there is no state text
+        "states": state_options(
+            config, kind
+        ),  # the named choices for the Write window, or None
         "units": _text(getattr(target.point, "units", None)),
         "kind": kind,
         "actions": ["write"] if kind else [],  # "trend" and others get added here later
@@ -262,15 +288,15 @@ async def write(
     raw_priority: Any,
     actor: str,
 ) -> dict[str, Any]:
-    kind = target.point.type
+    kind = write_kind(target)
     if kind is None:
         raise NotAllowed("This point cannot be written")
     driver = target.driver
-    assert driver is not None  # kind is None without a driver
+    assert driver is not None  # write_kind() is None without a driver
 
     priority = check_priority(raw_priority)  # InvalidWrite -> 422
     minimum, maximum = _limits(target)
-    value = coerce_value(kind, raw_value, minimum, maximum)
+    value = None if release else coerce_value(kind, raw_value, minimum, maximum)
 
     record = {
         "point_id": target.point.id,
@@ -317,17 +343,17 @@ async def write(
         confirmed = True  # nothing specific to compare: the point falls back to a lower priority
         message = f"Released priority {priority}."
         if after is not None:
-            message += f" The point now reads {describe_value(after)}."
+            message += f" The point now reads {_shown(target, after)}."
     elif after is None:
         confirmed = False
         message = "Sent, but the new value could not be read back to confirm it."
     elif same_value(kind, value, after):
         confirmed = True
-        message = f"Written. The point reads {describe_value(after)}."
+        message = f"Written. The point reads {_shown(target, after)}."
     else:
         confirmed = False
         message = (
-            f"Sent at priority {priority}, but the point reads {describe_value(after)}. "
+            f"Sent at priority {priority}, but the point reads {_shown(target, after)}. "
             "A higher-priority command may be in control, or the device ignored the write."
         )
 

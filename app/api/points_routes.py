@@ -9,9 +9,9 @@ from fastapi import (
     Request,
 )
 
-from app.api.models.point import PointMenu, WriteRequest, WriteResult
+from app.api.models.point import PointMenu, PointUpdate, WriteRequest, WriteResult
 from app.auth.dependencies import get_current_user
-from app.db.crud.points import get_point_by_id, insert_point, list_points
+from app.db.crud.points import get_point_by_id, insert_point, list_points, update_point
 from app.db.engine import AsyncSession, get_db
 from app.device.base import DriverManager
 from app.point.protocols import AnyPoint, point_registry
@@ -74,6 +74,26 @@ async def save_points_to_db(
     """Save multiple points to the database."""
     rows = [await insert_point(db, point.to_db(), device_id) for point in points]
     return [point_registry.from_db(row) for row in rows]
+
+
+@router.patch("/point/{point_id}", response_model=AnyPoint)
+async def update_point_in_db(
+    point_id: int,
+    point: PointUpdate,
+    db: AsyncSession = Depends(get_db),
+):
+    """Update a point in the database."""
+    print(point)
+    row = await update_point(
+        db,
+        point_id,
+        name=point.name,
+        state_text=point.state_text,
+        units=point.units,
+    )
+    if row is None:
+        raise HTTPException(status_code=404, detail=f"Point {point_id} not found")
+    return point_registry.from_db(row)
 
 
 def can_write(user) -> bool:

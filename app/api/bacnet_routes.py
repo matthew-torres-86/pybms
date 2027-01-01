@@ -9,6 +9,7 @@ from fastapi import (
 )
 from starlette.requests import Request
 
+from app.auth import User, get_current_user, require_role
 from app.bacnet import BACnetDriver, COVManager
 from app.bacnet.driver import is_writable
 from app.bacnet.models.bacnet_device import BACnetDevice, DeviceInstanceRange
@@ -33,7 +34,8 @@ async def get_cov(request: Request) -> COVManager:
 
 @router.get("/discover", response_model=list[BACnetDevice])
 async def discover_devices(
-    # admin: User = Depends(require_role("admin")),
+    admin: User = Depends(require_role("admin")),
+    user: User = Depends(get_current_user),
     global_broadcast: bool = False,
     range_start: int | None = 0,
     range_end: int | None = 4194303,
@@ -95,7 +97,7 @@ async def discover_devices(
 @router.get("/device/{id}/objects")
 async def discover_objects_on_a_device(
     id: int,
-    # user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     bacnet: BACnetDriver = Depends(get_bacnet),
     db: AsyncSession = Depends(get_db),
 ) -> list[BACnetObject]:
@@ -116,7 +118,7 @@ async def discover_objects_on_a_device(
 @router.get("/device/{id}/points")
 async def discover_points_on_a_device(
     id: int,
-    # user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     bacnet: BACnetDriver = Depends(get_bacnet),
     db: AsyncSession = Depends(get_db),
 ) -> list[BACnetPoint]:
@@ -165,7 +167,7 @@ async def get_object_present_value(
     id: int,
     object_type: ObjectType,
     object_instance: int,
-    # user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     bacnet: BACnetDriver = Depends(get_bacnet),
 ) -> bool | float | int | str | None:

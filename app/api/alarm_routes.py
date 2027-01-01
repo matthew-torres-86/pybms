@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.models.alarm import AlarmCreate, AlarmEventRead, AlarmRead, AlarmUpdate
+from app.auth import get_current_user  # adjust, then enable the dependency below
 from app.db.crud.alarms import (
     create_alarm,
     get_alarm,
@@ -22,8 +23,6 @@ from app.db.crud.alarms import (
     list_events,
     list_for_point,
 )
-
-# from app.auth import get_current_user  # adjust, then enable the dependency below
 from app.db.engine import get_db  # adjust to your dependency
 
 router = APIRouter(
@@ -41,7 +40,9 @@ async def _reload_engine(request: Request) -> None:
 
 
 @router.get("/points/{point_id}/alarms", response_model=list[AlarmRead])
-async def list_point_alarms(point_id: int, db: AsyncSession = Depends(get_db)):
+async def list_point_alarms(
+    point_id: int, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)
+):
     return await list_for_point(db, point_id)
 
 
@@ -51,6 +52,7 @@ async def create_point_alarm(
     data: AlarmCreate,
     request: Request,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     try:
         ext = await create_alarm(db, point_id, data)
@@ -66,6 +68,7 @@ async def update_alarm(
     data: AlarmUpdate,
     request: Request,
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     ext = await get_alarm(db, alarm_id)
     if ext is None:
@@ -80,7 +83,10 @@ async def update_alarm(
 
 @router.delete("/alarms/{alarm_id}", status_code=204)
 async def delete_alarm(
-    alarm_id: int, request: Request, db: AsyncSession = Depends(get_db)
+    alarm_id: int,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     ext = await get_alarm(db, alarm_id)
     if ext is None:
@@ -91,7 +97,9 @@ async def delete_alarm(
 
 
 @router.get("/alarms/active", response_model=list[AlarmRead])
-async def active_alarms(db: AsyncSession = Depends(get_db)):
+async def active_alarms(
+    db: AsyncSession = Depends(get_db), user=Depends(get_current_user)
+):
     return await list_active(db)
 
 
@@ -101,5 +109,6 @@ async def alarm_events(
     extension_id: int | None = None,
     limit: int = Query(100, ge=1, le=1000),
     db: AsyncSession = Depends(get_db),
+    user=Depends(get_current_user),
 ):
     return await list_events(db, point_id, extension_id, limit)

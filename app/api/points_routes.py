@@ -10,6 +10,7 @@ from fastapi import (
 )
 
 from app.api.models.point import PointMenu, PointUpdate, WriteRequest, WriteResult
+from app.auth import User, get_current_user
 from app.auth.dependencies import get_current_user
 from app.db.crud.points import get_point_by_id, insert_point, list_points, update_point
 from app.db.engine import AsyncSession, get_db
@@ -33,7 +34,7 @@ ROLES_THAT_CAN_WRITE = {"operator", "admin"}
 
 @router.get("/points", response_model=list[AnyPoint])
 async def get_points_from_db(
-    # user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """List known devices from cache. Requires authentication."""
@@ -43,7 +44,7 @@ async def get_points_from_db(
 @router.get("/point/{point_id}", response_model=AnyPoint)
 async def get_point_by_id_from_db(
     point_id: int,
-    # user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Get point details. Requires authentication."""
@@ -58,6 +59,7 @@ async def get_point_by_id_from_db(
 async def save_point_to_db(
     point: AnyPoint,
     device_id: int,
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Save a point to the database."""
@@ -69,6 +71,7 @@ async def save_point_to_db(
 async def save_points_to_db(
     points: list[AnyPoint],
     device_id: int,
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Save multiple points to the database."""
@@ -80,6 +83,7 @@ async def save_points_to_db(
 async def update_point_in_db(
     point_id: int,
     point: PointUpdate,
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     """Update a point in the database."""
@@ -125,7 +129,7 @@ def get_drivers(request: Request) -> DriverManager:
 @router.get("/points/{point_id}/menu", response_model=PointMenu)
 async def point_menu(
     point_id: int,
-    user=Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     drivers: DriverManager = Depends(get_drivers),
 ):
@@ -140,7 +144,7 @@ async def point_menu(
 async def write_point(
     point_id: int,
     data: WriteRequest,
-    user=Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     drivers: DriverManager = Depends(get_drivers),
 ):

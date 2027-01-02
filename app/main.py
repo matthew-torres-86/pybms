@@ -18,6 +18,7 @@ from app.device.base import DriverManager
 from app.frontend.setup import register_frontend
 from app.graphics.sse_routes import PointBus
 from app.settings import get_settings
+from app.trends import wiring
 from config import get_logger
 
 logger = get_logger(__name__)
@@ -57,16 +58,24 @@ async def lifespan(app: FastAPI):
     alarms = AlarmEngine(AsyncSessionLocal)
     await alarms.start(bus)
 
+    store = wiring.open_store()  # reads TIMESERIES_DATABASE_URL
+    trends = wiring.build_engine(AsyncSessionLocal, store)
+    await trends.start(bus)
+
     app.state.alarms = alarms
     app.state.bacnet = bacnet_driver
     app.state.drivers = drivers
     app.state.bus = bus
+    app.state.trend_store = store  # the routes read samples through this
+    app.state.trends = trends
 
     yield
 
     poller_task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await poller_task
+    await trends.stop()
+    await store.close()
     await bacnet_driver.stop()
     await shutdown()
 

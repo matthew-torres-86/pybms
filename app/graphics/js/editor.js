@@ -24,7 +24,7 @@
 const EDITOR_GRID = 5; // pixels
 const EDITOR_MAX = 20000; // the largest x or y the server accepts
 const EDITOR_MIME = 'application/x-graphic-item';
-const EDITOR_BASE = '/graphics/';
+const EDITOR_BASE = '';
 const EDITOR_DRAG_THRESHOLD = 3; // pixels a press must travel before it counts as a drag
 const EDITOR_MIN_SIZE = 5; // the smallest an image can be made, in pixels
 const EDITOR_HANDLE = 12; // the resize square, in pixels

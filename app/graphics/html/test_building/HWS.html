@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <base href="/graphics/">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="js/graphic.js"></script>
@@ -12,8 +13,21 @@
 
     <!-- Live points. id = the point ID in your database.
          Optional: label, units, decimals. -->
+    <point id="6" label="HWS-T" position="absolute" x="570" y="150"></point>
+    <point id="7" label="HWR-T" position="absolute" x="570" y="370"></point>
+    <point id="10" label="SYS-ENA" position="absolute" x="225" y="45"></point>
+    <point id="9" label="HWS-SP" position="absolute" x="570" y="115"></point>
+    <point id="8" label="HWP-O" position="absolute" x="945" y="35"></point>
 
     <!-- Equipment (x and y are pixels from the top-left of the page) -->
+    <img src="images/WaterSystems/Piping/HWS/HWS-Horizontal.svg#svgView(preserveAspectRatio(none))" alt="HWS-Horizontal" position="absolute" x="420" y="165" width="500" height="125"/>
+    <boundimg point-id="8" alt="HWP-O" position="absolute" x="920" y="75" height="185">
+        <img value-range="0:0" src="images/WaterSystems/Pumps/Inline-Pump-Black-Horizontal-OFF.svg" />
+        <img value-range="1:100" src="images/WaterSystems/Pumps/Inline-Pump-Black-Horizontal-ON-Right.svg" />
+    </boundimg>
+    <img src="images/WaterSystems/Boilers/Boiler-Weil-On.svg" alt="Boiler-Weil-On" position="absolute" x="135" y="80" height="370"/>
+    <img src="images/WaterSystems/Piping/HWR/HWR-Horizontal.svg#svgView(preserveAspectRatio(none))" alt="HWR-Horizontal" position="absolute" x="420" y="275" width="1000" height="100"/>
+    <img src="images/WaterSystems/Piping/HWS/HWS-Horizontal.svg#svgView(preserveAspectRatio(none))" alt="HWS-Horizontal" position="absolute" x="1065" y="185" width="350" height="100"/>
 
 </body>
 </html>

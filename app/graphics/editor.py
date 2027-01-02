@@ -135,6 +135,25 @@ def point_tag(
     return f"<point {' '.join(parts)}></point>"
 
 
+# An SVG can be fitted to its box WITHOUT keeping its proportions (so a pipe can be made longer without also
+# getting thicker) by ending its address with #svgView(preserveAspectRatio(none)). The browser reads that, and
+# the file on disk is untouched. This is the only kind of "#..." ending an image address may have.
+SVG_VIEW = re.compile(r"#svgView\([A-Za-z0-9(), ]{1,80}\)")
+
+
+def split_svg_view(src: str) -> tuple[str, str]:
+    """An image address as (the path to the file, the #svgView(...) ending or ""). Anything else is left
+    exactly as it was: an address with no such ending, or a file name that simply contains a "#".
+    ValueError, in plain words, if the ending is there but the file is not an svg."""
+    found = SVG_VIEW.search(src)
+    if found is None or found.end() != len(src):
+        return src, ""
+    path = src[: found.start()]
+    if not path.lower().endswith(".svg"):
+        raise ValueError("A #svgView(...) ending only works on an svg file.")
+    return path, found.group(0)
+
+
 def image_tag(
     src: str,
     x: int,
@@ -458,6 +477,26 @@ def page_version(page: str) -> str:
 # ---- the edit page ----------------------------------------------------------------------
 
 
+def with_base(page: str, base: str = "/graphics/") -> str:
+    """Make every relative link in the page (images/..., css/..., js/...) mean "from the graphics folder",
+    wherever the page itself is. The editor writes image paths that way, so a page in a subfolder
+    (building-a/ahu1) must be read that way too, or its images are looked for in building-a/images/ and
+    not found. A page that already has a <base> is left alone; so is one with no <head> to put it in.
+
+    This is used both when a page is served and when it is opened for editing, so the two always agree.
+    """
+    masked = _mask_comments(page)
+    head_open = re.search(r"<head\b[^>]*>", masked, re.I)
+    head_close = re.search(r"</head\s*>", masked, re.I)
+    if not (head_open and head_close) or re.search(r"<base\b", masked, re.I):
+        return page
+    return (
+        page[: head_open.end()]
+        + f'\n    <base href="{_attr(base)}">'
+        + page[head_open.end() :]
+    )
+
+
 def prepare_for_editing(
     page: str, *, graphic: str, version: str, base: str = "/graphics/"
 ) -> str:
@@ -472,19 +511,12 @@ def prepare_for_editing(
         '    <script src="js/editor.js" defer></script>\n'
     )
 
-    masked = _mask_comments(page)
-    head_open = re.search(r"<head\b[^>]*>", masked, re.I)
-    head_close = re.search(r"</head\s*>", masked, re.I)
+    head_close = re.search(r"</head\s*>", _mask_comments(page), re.I)
     if head_close:
         page = page[: head_close.start()] + assets + page[head_close.start() :]
     else:  # no <head>: the assets go at the end of the body instead
         page = _insert_before_body_end(page, assets.strip())
-    if head_open and head_close and not re.search(r"<base\b", masked, re.I):
-        page = (
-            page[: head_open.end()]
-            + f'\n    <base href="{_attr(base)}">'
-            + page[head_open.end() :]
-        )
+    page = with_base(page, base)
 
     body = _BODY_OPEN.search(_mask_comments(page))
     if body:

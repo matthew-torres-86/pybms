@@ -379,7 +379,12 @@ async def serve_graphics(path: str, db: AsyncSession = Depends(get_db)):
         points = {p.id: p for p in rows}
         return HTMLResponse(
             # values first, then the shared header around the finished page
-            layout.apply_layout(render_points(page, points), _header_for(name, page)),
+            # (a <base> first, so images/... means "from the graphics folder" for a page in a subfolder too,
+            # exactly as it does in the editor)
+            layout.apply_layout(
+                editor.with_base(render_points(page, points), GRAPHICS_URL),
+                _header_for(name, page),
+            ),
             headers={"Cache-Control": "no-store"},  # values change every few seconds
         )
 
@@ -456,20 +461,26 @@ def _graphic_target(graphic: str) -> Path:
 
 
 def _image_src(src: str) -> str:
-    """Check an image path and return it as the page should write it."""
-    if Path(src).suffix.lower() not in IMAGE_SUFFIXES:
+    """Check an image path and return it as the page should write it. An svg's address may end in
+    #svgView(preserveAspectRatio(none)) (see editor.split_svg_view): the file is checked without it, and the
+    ending is kept."""
+    try:
+        path, ending = editor.split_svg_view(src)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    if Path(path).suffix.lower() not in IMAGE_SUFFIXES:
         raise HTTPException(
             status_code=422, detail="src must be an svg, png, jpg, gif or webp file"
         )
     try:
         file = _safe(
-            GRAPHICS_DIR, src
+            GRAPHICS_DIR, path
         )  # blocks "..", absolute paths and symlink escapes
     except HTTPException:
         raise HTTPException(
-            status_code=422, detail=f"No such image in the graphics folder: {src}"
+            status_code=422, detail=f"No such image in the graphics folder: {path}"
         )
-    return file.relative_to(GRAPHICS_DIR).as_posix()
+    return file.relative_to(GRAPHICS_DIR).as_posix() + ending
 
 
 def _text(value: object) -> str | None:

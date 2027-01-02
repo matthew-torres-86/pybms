@@ -16,16 +16,14 @@ from app.db.crud.points import get_point_by_id, insert_point, list_points, updat
 from app.db.engine import AsyncSession, get_db
 from app.device.base import DriverManager
 from app.point.protocols import AnyPoint, point_registry
+from app.point.service import DriverUnavailable, load_target, menu, write
 from app.point.writes import (
-    DriverUnavailable,
     InvalidWrite,
     NotAllowed,
     NotFound,
     WriteFailed,
-    load_target,
-    menu,
-    write,
 )
+from app.trends.menu import actions_for as trend_actions
 
 router = APIRouter(prefix="/api", tags=["points"])
 # Roles that may write to equipment. Adjust to the roles your User model uses.
@@ -137,7 +135,10 @@ async def point_menu(
         target = await load_target(db, drivers, point_id)
     except NotFound as exc:
         raise HTTPException(status_code=404, detail=str(exc))
-    return menu(target, can_write=can_write(user))
+
+    info = menu(target, can_write=can_write(user))
+    info["actions"] = [*info["actions"], *await trend_actions(db, point_id)]
+    return info
 
 
 @router.post("/points/{point_id}/write", response_model=WriteResult)

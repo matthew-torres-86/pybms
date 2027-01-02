@@ -42,9 +42,10 @@ def to_db_time(dialect: str, when: datetime) -> str | datetime:
 
 
 def from_db_time(value: str | datetime) -> datetime:
-    """A time from the database, as a timezone-aware UTC datetime."""
     if isinstance(value, str):
-        value = datetime.strptime(value, SQLITE_TIME_FORMAT)
+        value = datetime.fromisoformat(
+            value.strip()
+        )  # accepts "+00:00", "T", "Z", short fractions
     return (
         value.replace(tzinfo=timezone.utc)
         if value.tzinfo is None

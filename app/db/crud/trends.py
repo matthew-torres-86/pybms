@@ -10,9 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models.point import (
-    Point,  # as in app/alarm/crud.py: adjust if yours differs
-)
+from app.db.models.point import Point
 from app.trends.models import TrendExtension
 from app.trends.records import TrendSetup
 from app.trends.sampling import DISCRETE_KINDS
@@ -26,6 +24,18 @@ class TrendExists(Exception):
 async def get_for_point(db: AsyncSession, point_id: int) -> TrendExtension | None:
     return await db.scalar(
         select(TrendExtension).where(TrendExtension.point_id == point_id)
+    )
+
+
+async def has_trend(db: AsyncSession, point_id: int) -> bool:
+    """Does this point have a trend extension (enabled or not)? One cheap indexed lookup."""
+    return (
+        await db.scalar(
+            select(TrendExtension.id)
+            .where(TrendExtension.point_id == point_id)
+            .limit(1)
+        )
+        is not None
     )
 
 
@@ -56,9 +66,9 @@ async def create(db: AsyncSession, point_id: int, data: TrendCreate) -> TrendExt
 async def update(
     db: AsyncSession, ext: TrendExtension, data: TrendUpdate
 ) -> TrendExtension:
-    if data.enabled is not None and "enabled" in data.model_fields_set:
+    if "enabled" in data.model_fields_set and data.enabled is not None:
         ext.enabled = data.enabled
-    if data.config is not None and "config" in data.model_fields_set:
+    if "config" in data.model_fields_set and data.config is not None:
         ext.config = data.config.to_stored()  # replaces the whole config
     await db.commit()
     await db.refresh(ext)

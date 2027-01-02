@@ -1,10 +1,18 @@
 # docker-compose.mock.yml
 services:
-  mock:
+  mock_ahu:
     image: python:3.12
     network_mode: bridge
     working_dir: /workspaces/dart-bms
     volumes:
       - .:/workspaces/dart-bms
     command: >
-      sh -c "pip install BAC0 && python3 -m bacnet_device"
+      sh -c "pip install BAC0 && python3 -m ahu_bacnet_device"
+  mock_hws:
+    image: python:3.12
+    network_mode: bridge
+    working_dir: /workspaces/dart-bms
+    volumes:
+      - .:/workspaces/dart-bms
+    command: >
+      sh -c "pip install BAC0 && python3 -m hws_bacnet_device"

@@ -7,8 +7,10 @@
 // 3. Shows, inside every <boundimg point-id="..."> tag, the one child <img>
 //    that matches the point's value: by position (false or 0 = first image,
 //    true or 1 = second) or by each image's value-range (see "bound images" below).
-// 4. Clicking a point opens a menu of what the signed-in user may do with it.
-//    Today that is "Write", which opens a form to send a value to the equipment.
+// 4. Clicking a point opens a menu of what the signed-in user may do with it:
+//    "Write", which opens a form to send a value to the equipment, and "Trend",
+//    for a point whose values are being recorded, which opens a line chart of them
+//    (js/trend.js, fetched the first time it is asked for).
 //    A point with state text ("Running"/"Stopped") shows those words everywhere:
 //    on the graphic, in the menu and in the Write form.
 //
@@ -288,15 +290,25 @@ function simulate(points) {
 // lists the actions.
 //
 // The server decides which actions are offered. The page only shows the ones it
-// knows how to run, so adding "Trend" later means adding one line to ACTIONS
-// (and having the server list "trend").
+// knows how to run, so adding another means adding one line to ACTIONS (and having
+// the server list it).
 
 const MENU_URL = (id) => `/api/points/${encodeURIComponent(id)}/menu`;
 const WRITE_URL = (id) => `/api/points/${encodeURIComponent(id)}/write`;
 
+// Where trend.js is: beside this file. (document.currentScript is only set while this
+// file is first running, so it is read now.)
+const TREND_SCRIPT = (() => {
+    try {
+        return new URL('trend.js', document.currentScript.src).href;
+    } catch {
+        return '/graphics/js/trend.js';
+    }
+})();
+
 const ACTIONS = {
     write: { label: 'Write', run: openWriteDialog },
-    // trend: { label: 'Trend', run: openTrend },
+    trend: { label: 'Trend', run: openTrend },
 };
 
 let openMenu = null; // the menu on screen, if any
@@ -376,6 +388,46 @@ function showMenu(info, x, y) {
 function closeMenu() {
     if (openMenu) openMenu.remove();
     openMenu = null;
+}
+
+// ---- the Trend window -----------------------------------------------------
+//
+// The chart code is a separate file, fetched the first time it is needed, so a graphic
+// nobody trends from never downloads it.
+
+let trendLoading = null; // the download in progress or done, so it is only asked for once
+
+function loadTrendScript() {
+    if (window.BmsTrend) return Promise.resolve(window.BmsTrend);
+    if (!trendLoading) {
+        trendLoading = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = TREND_SCRIPT;
+            script.onload = () => resolve(window.BmsTrend);
+            script.onerror = () => {
+                trendLoading = null; // try again next time
+                reject(new Error('trend.js could not be loaded'));
+            };
+            document.head.append(script);
+        });
+    }
+    return trendLoading;
+}
+
+async function openTrend(info) {
+    try {
+        (await loadTrendScript()).open(info);
+    } catch {
+        notice('The trend could not be loaded. Check your connection and try again.');
+    }
+}
+
+// A short message at the bottom of the screen, for something a click needed that failed
+function notice(text) {
+    const box = h('div', 'point-notice', text);
+    box.setAttribute('role', 'alert');
+    document.body.append(box);
+    setTimeout(() => box.remove(), 5000);
 }
 
 // ---- the Write window -----------------------------------------------------

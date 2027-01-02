@@ -392,3 +392,260 @@ body:has(> .graphic-canvas) {
     font-weight: 600;
     color: var(--accent);
 }
+
+/* The Trend window: a line chart of a point's recorded values (js/trend.js) */
+
+dialog.trend-dialog {
+    width: min(96vw, 1000px);
+    max-height: 94vh;
+    padding: 16px 20px 14px;
+    overflow: auto;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+dialog.trend-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.trend-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.trend-title {
+    margin: 0;
+    font-size: 18px;
+}
+
+.trend-sub {
+    min-height: 1.3em;
+    margin: 4px 0 12px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.trend-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 14px;
+    margin-bottom: 10px;
+}
+
+.trend-custom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+    margin: 0;
+}
+
+.trend-custom[hidden],
+.trend-tip[hidden] {
+    display: none;
+}
+
+.trend-field {
+    display: grid;
+    gap: 3px;
+}
+
+.trend-label {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.trend-select,
+.trend-field input {
+    padding: 5px 8px;
+    font: inherit;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.trend-button {
+    padding: 6px 12px;
+    font: inherit;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.trend-button:hover {
+    border-color: var(--accent);
+}
+
+.trend-button.primary {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.trend-chart {
+    position: relative;
+    min-height: 220px;
+}
+
+.trend-chart[aria-busy="true"] {
+    opacity: 0.55;
+}
+
+.trend-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.trend-grid line {
+    stroke: var(--line);
+    stroke-width: 1;
+    opacity: 0.5;
+}
+
+.trend-grid line.major {
+    opacity: 0.9;
+}
+
+.trend-axis text {
+    fill: var(--muted);
+    font-size: 11px;
+}
+
+.trend-axis text.major,
+.trend-axis .trend-units {
+    fill: var(--text);
+    font-weight: 600;
+}
+
+.trend-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.trend-band {
+    fill: color-mix(in srgb, var(--accent) 18%, transparent);
+    stroke: none;
+}
+
+.trend-cursor line {
+    stroke: var(--muted);
+    stroke-dasharray: 3 3;
+}
+
+.trend-cursor circle {
+    fill: var(--accent);
+    stroke: var(--tag);
+    stroke-width: 2;
+}
+
+.trend-overlay {
+    fill: transparent;
+    cursor: crosshair;
+    outline: none;
+}
+
+.trend-overlay:focus-visible {
+    fill: color-mix(in srgb, var(--accent) 6%, transparent);
+    stroke: var(--accent);
+}
+
+.trend-tip {
+    position: absolute;
+    z-index: 2;
+    padding: 6px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.25);
+}
+
+.trend-tip-when,
+.trend-tip-range {
+    color: var(--muted);
+}
+
+.trend-tip-value {
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.trend-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    min-height: 1.3em;
+    margin: 10px 0 0;
+    font-size: 13px;
+}
+
+.trend-stat b {
+    font-weight: 500;
+    color: var(--muted);
+}
+
+.trend-status {
+    min-height: 1.3em;
+    margin: 8px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.trend-status.error {
+    color: var(--alarm);
+}
+
+.trend-status.warn {
+    color: var(--warn);
+}
+
+.trend-empty {
+    display: grid;
+    place-content: center;
+    min-height: 220px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.trend-link {
+    padding: 0;
+    font: inherit;
+    color: var(--accent);
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* A short message, for when something a click needed could not be loaded */
+
+.point-notice {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    z-index: 1100;
+    max-width: min(92vw, 420px);
+    padding: 10px 16px;
+    transform: translateX(-50%);
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--alarm);
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.3);
+}

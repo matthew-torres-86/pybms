@@ -24,7 +24,7 @@ class Bucket(NamedTuple):
     avg: float
     min: float
     max: float
-    count: int
+    # count: int
 
 
 @dataclass(frozen=True, slots=True)

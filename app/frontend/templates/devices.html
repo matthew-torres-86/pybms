@@ -1,6 +1,14 @@
 {% extends "base.html" %}
 {% from "_macros.html" import badge, when, empty %}
 {% block title %}Devices{% endblock %}
+{% block head %}
+{% if can_discover is defined and can_discover %}
+<script src="/app-static/discover.js" defer></script>
+{% endif %}
+{% if can_edit_devices is defined and can_edit_devices %}
+<script src="/app-static/device-edit.js" defer></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <h1>Devices</h1>
 <p class="lede">{{ total }} device{{ "" if total == 1 else "s" }} configured</p>
@@ -13,6 +21,9 @@
     {% if q %}
     <a class="button secondary" href="/devices">Clear</a>
     {% endif %}
+    {% if can_discover is defined and can_discover %}
+    <button class="button push-right" type="button" data-discover>Discover devices</button>
+    {% endif %}
 </form>
 
 {% if rows %}
@@ -22,6 +33,7 @@
             <tr>
                 <th>Name</th><th>Protocol</th><th>Address</th><th>Details</th>
                 <th class="num">Points</th><th>Status</th><th>Last seen</th>
+                {% if can_edit_devices is defined and can_edit_devices %}<th><span class="visually-hidden">Actions</span></th>{% endif %}
             </tr>
         </thead>
         <tbody>
@@ -37,6 +49,15 @@
                 <td class="num">{{ d.points }}</td>
                 <td>{{ badge(d.health, d.health_label) }}</td>
                 <td class="nowrap">{{ when(d.last_seen) }}</td>
+                {% if can_edit_devices is defined and can_edit_devices %}
+                <td class="nowrap">
+                    <button class="link-button" type="button" data-edit-device aria-label="Edit {{ d.name }}"
+                        data-id="{{ d.edit.id }}" data-name="{{ d.edit.name }}" data-description="{{ d.edit.description }}"
+                        data-enabled="{{ 'true' if d.edit.enabled else 'false' }}" data-bacnet="{{ 'true' if d.edit.bacnet else 'false' }}"
+                        data-protocol="{{ d.edit.protocol }}" data-address="{{ d.edit.address }}" data-port="{{ d.edit.port }}"
+                        data-network="{{ d.edit.network }}" data-instance="{{ d.edit.instance }}" data-vendor="{{ d.edit.vendor }}">Edit</button>
+                </td>
+                {% endif %}
             </tr>
             {% endfor %}
         </tbody>
@@ -45,6 +66,6 @@
 {% elif q %}
 {{ empty("No device matches “" ~ q ~ "”.") }}
 {% else %}
-{{ empty("No devices yet.") }}
+{{ empty("No devices yet." ~ (" Use “Discover devices” to find them on the network." if can_discover is defined and can_discover else "")) }}
 {% endif %}
 {% endblock %}

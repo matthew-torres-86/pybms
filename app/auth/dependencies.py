@@ -69,3 +69,43 @@ async def require_operator(user: User = Depends(require_role("operator"))) -> Us
 async def require_admin(user: User = Depends(require_role("admin"))) -> User:
     """Dependency that requires admin role."""
     return user
+
+
+ROLES_THAT_CAN_DISCOVER_DEVICES = {"admin"}
+
+
+def can_discover_devices(user) -> bool:
+    role = getattr(user, "role", None)
+    role = getattr(role, "value", role)  # plain strings and Enum roles both work
+    return (
+        str(role).lower() in ROLES_THAT_CAN_DISCOVER_DEVICES
+    )  # no role at all -> False
+
+
+ROLES_THAT_CAN_EDIT_DEVICES = {"admin"}
+
+
+def can_edit_devices(user) -> bool:
+    role = getattr(user, "role", None)
+    role = getattr(role, "value", role)  # plain strings and Enum roles both work
+    return str(role).lower() in ROLES_THAT_CAN_EDIT_DEVICES  # no role at all -> False
+
+
+def actor(user) -> str:
+    """Who to name in the log."""
+    for attribute in ("username", "email", "name", "id"):
+        value = getattr(user, attribute, None)
+        if value:
+            return str(value)
+    return "unknown"
+
+
+ROLES_THAT_CAN_DISCOVER_POINTS = {
+    "admin"
+}  # searching the network and adding points to the database
+
+
+def can_discover_points(user) -> bool:
+    role = getattr(user, "role", None)
+    role = getattr(role, "value", role)
+    return str(role).lower() in ROLES_THAT_CAN_DISCOVER_POINTS

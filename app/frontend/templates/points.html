@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% from "_macros.html" import badge, when, empty, pager %}
 {% block title %}Points{% endblock %}
+{% block head %}
+{% if can_discover_points is defined and can_discover_points %}
+<script src="/app-static/discover-points.js" defer></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <h1>Points</h1>
 <p class="lede">{{ "{:,}".format(page.total) }} point{{ "" if page.total == 1 else "s" }}{% if filtered %} match{{ "es" if page.total == 1 else "" }}{% endif %}</p>
@@ -20,6 +25,10 @@
     <button class="button" type="submit">Filter</button>
     {% if filtered %}
     <a class="button secondary" href="/points">Clear</a>
+    {% endif %}
+    {% if can_discover_points is defined and can_discover_points %}
+    <button class="button push-right" type="button" data-discover-points
+        data-devices="{{ discover_points_devices }}" data-selected="{{ device_id if device_id is not none else '' }}">Discover points</button>
     {% endif %}
 </form>
 
@@ -52,6 +61,6 @@
 {% elif filtered %}
 {{ empty("No point matches these filters.") }}
 {% else %}
-{{ empty("No points yet.") }}
+{{ empty("No points yet." ~ (" Use “Discover points” to find them on a device." if can_discover_points is defined and can_discover_points else "")) }}
 {% endif %}
 {% endblock %}

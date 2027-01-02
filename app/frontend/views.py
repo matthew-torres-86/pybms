@@ -12,6 +12,7 @@ Standard library only.
 
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -172,6 +173,69 @@ def device_health(
     return ("alarm", "Offline")
 
 
+def _text(value: Any) -> str:
+    return "" if value is None else str(value)
+
+
+def device_edit_fields(device: Any) -> dict[str, Any]:
+    """What the Edit window starts from, as plain text, so the page can hand it over as attributes.
+    Only a BACnet device has an address, port and network number to change."""
+    config = _get(device, "config")
+    config = config if isinstance(config, dict) else {}
+    protocol = protocol_name(_get(device, "protocol"))
+    bacnet = protocol == "BACnet/IP"
+    return {
+        "id": _get(device, "id"),
+        "name": _text(_get(device, "name")),
+        "description": _text(_get(device, "description")),
+        "enabled": bool(_get(device, "enabled", True)),
+        "protocol": protocol,
+        "bacnet": bacnet,
+        "address": _text(config.get("address")) if bacnet else "",
+        "port": _text(config.get("port")) if bacnet else "",
+        "network": (
+            _text(config.get("network_number", config.get("network"))) if bacnet else ""
+        ),
+        "instance": _text(config.get("instance")) if bacnet else "",
+        "vendor": _text(config.get("vendor_name")) if bacnet else "",
+    }
+
+
+POINT_DEVICE_KEY = "id"
+
+
+def _whole_number(text: str) -> int | None:
+    return int(text) if text.isdigit() else None
+
+
+def discover_point_devices(pairs: Any) -> list[dict[str, Any]]:
+    """The devices the Discover points window can search: the BACnet ones that have an instance, each with
+    the number the API uses for it (`key`) and how many points the database already holds for it.
+    (device_edit_fields gives only a BACnet device an instance, so any other kind has none and is skipped.)
+    """
+    found = []
+    for device, count in pairs:
+        fields = device_edit_fields(device)
+        instance = _whole_number(fields["instance"])
+        if instance is None:
+            continue
+        found.append(
+            {
+                "id": fields["id"],
+                "name": fields["name"] or f"Device {fields['id']}",
+                "instance": instance,
+                "key": instance if POINT_DEVICE_KEY == "instance" else fields["id"],
+                "points": int(count or 0),
+            }
+        )
+    return found
+
+
+def json_for_attribute(value: Any) -> str:
+    """JSON for a data-* attribute. The template escapes it, so quotes and markup inside are safe."""
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+
+
 def device_row(device: Any, point_count: int, now: datetime) -> dict[str, Any]:
     enabled = bool(_get(device, "enabled", True))
     last_seen = _get(device, "last_seen")
@@ -188,6 +252,7 @@ def device_row(device: Any, point_count: int, now: datetime) -> dict[str, Any]:
         "health": kind,
         "health_label": label,
         "last_seen": when(last_seen, now),
+        "edit": device_edit_fields(device),
     }
 
 

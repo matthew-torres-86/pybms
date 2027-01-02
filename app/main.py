@@ -74,8 +74,6 @@ async def lifespan(app: FastAPI):
     poller_task.cancel()
     with contextlib.suppress(asyncio.CancelledError):
         await poller_task
-    await trends.stop()
-    await store.close()
     await bacnet_driver.stop()
     await shutdown()
 

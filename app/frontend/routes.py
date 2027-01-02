@@ -20,6 +20,11 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user  # adjust to wherever your dependency lives
+from app.auth.dependencies import (
+    can_discover_devices,
+    can_discover_points,
+    can_edit_devices,
+)
 from app.db.engine import get_db  # adjust likewise
 from app.frontend import queries, views
 from app.frontend.templating import render
@@ -124,6 +129,10 @@ async def devices_page(
             rows=views.filter_devices(rows, q),
             total=len(rows),
             q=q.strip(),
+            can_discover=can_discover_devices(
+                user
+            ),  # only the buttons: the API checks the role itself
+            can_edit_devices=can_edit_devices(user),
         )
     )
 
@@ -153,6 +162,14 @@ async def points_page(
         )
 
     device_names = await queries.device_names(db)
+    can_discover = can_discover_points(
+        user
+    )  # only the button: the API checks the role itself
+    discover_devices = (
+        views.discover_point_devices(await queries.devices_with_point_counts(db))
+        if can_discover
+        else []
+    )
     in_alarm = await queries.alarmed(db, [p.id for p in rows])
     table = [
         views.point_row(
@@ -179,6 +196,8 @@ async def points_page(
             device_id=device_id,
             devices=[{"id": i, "name": n} for i, n in device_names.items()],
             filtered=bool(q) or device_id is not None,
+            can_discover_points=can_discover,
+            discover_points_devices=views.json_for_attribute(discover_devices),
         )
     )
 

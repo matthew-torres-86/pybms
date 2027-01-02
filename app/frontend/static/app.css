@@ -491,6 +491,332 @@ select {
     font-size: 13px;
 }
 
+/* ---- the Discover devices window (static/discover.js) ---------------------------------- */
+
+.push-right {
+    margin-left: auto;
+}
+
+dialog.discover-dialog {
+    width: min(96vw, 860px);
+    max-height: 92vh;
+    padding: 18px 22px 16px;
+    overflow: auto;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+dialog.discover-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.discover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.discover-title {
+    margin: 0;
+    font-size: 18px;
+}
+
+/* a long list of devices scrolls here, and the header and the buttons stay where they are */
+.discover-body {
+    max-height: 58vh;
+    overflow: auto;
+}
+
+.discover-lede {
+    margin: 6px 0 14px;
+    color: var(--muted);
+}
+
+.discover-form {
+    display: grid;
+    gap: 14px;
+}
+
+.discover-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.discover-fieldset legend {
+    padding: 0;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.discover-choice {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 8px;
+    align-items: start;
+}
+
+.discover-choice input {
+    margin-top: 3px;
+}
+
+.discover-hint {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.discover-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+}
+
+.discover-field {
+    display: grid;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.discover-field input {
+    width: 130px;
+}
+
+.discover-busy {
+    display: grid;
+    place-content: center;
+    gap: 6px;
+    min-height: 150px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.discover-summary {
+    margin: 0 0 10px;
+}
+
+.discover-table td {
+    vertical-align: middle;
+}
+
+.discover-table input[type="text"] {
+    width: 100%;
+    min-width: 160px;
+}
+
+.discover-table input[type="text"]:disabled {
+    opacity: 0.55;
+}
+
+.discover-table tr.refused td {
+    background: color-mix(in srgb, var(--alarm) 9%, transparent);
+}
+
+.discover-reason {
+    margin-top: 4px;
+    color: var(--alarm);
+    font-size: 12px;
+}
+
+.discover-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin: 0 0 8px;
+}
+
+.discover-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.discover-status {
+    min-height: 1.3em;
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.discover-status.error {
+    color: var(--alarm);
+}
+
+.discover-status.warn {
+    color: var(--warn);
+}
+
+.discover-list {
+    margin: 4px 0 12px;
+    padding-left: 20px;
+}
+
+.discover-list .bad {
+    color: var(--alarm);
+}
+
+/* the filter box in the row above (Discover points, static/discover-points.js) */
+
+.discover-tools input[type="search"] {
+    flex: 1 1 220px;
+    min-width: 0;
+    font: inherit;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+/* ---- the Edit device window (static/device-edit.js) ------------------------------------ */
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+dialog.edit-dialog {
+    width: min(96vw, 520px);
+    max-height: 92vh;
+    padding: 18px 22px 16px;
+    overflow: auto;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+dialog.edit-dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.edit-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.edit-title {
+    margin: 0;
+    font-size: 18px;
+}
+
+.edit-facts {
+    margin: 4px 0 14px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.edit-form {
+    display: grid;
+    gap: 12px;
+}
+
+.edit-field {
+    display: grid;
+    gap: 4px;
+    font-size: 13px;
+}
+
+.edit-field > span:first-child {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.edit-field input,
+.edit-field textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: var(--tag);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.edit-field textarea {
+    resize: vertical;
+}
+
+.edit-hint {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.edit-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.edit-group {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.edit-group legend {
+    padding: 0 6px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.edit-notes {
+    display: grid;
+    gap: 4px;
+}
+
+.edit-note {
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 13px;
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    border-radius: 6px;
+}
+
+.edit-status {
+    min-height: 1.3em;
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.edit-status.error {
+    color: var(--alarm);
+}
+
+.edit-status.warn {
+    color: var(--warn);
+}
+
+.edit-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
 /* ---- for the sign-in page: wrap your login form in .auth-page > .auth-card to match ------- */
 
 .auth-page {
